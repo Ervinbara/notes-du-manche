@@ -32,5 +32,6 @@ foreach ($p in $raccourcis) {
 }
 
 Write-Host "`nC'est installé. L'app s'ouvre : la prochaine fois, clique sur « Notes du manche » sur ton Bureau ou dans le menu Démarrer."
-Start-Process "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" -WindowStyle Hidden -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', (Join-Path $racine 'outils\serveur.ps1'))
+# Arguments en une seule chaîne entre guillemets : le chemin peut contenir des espaces
+Start-Process "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" -WindowStyle Hidden -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + (Join-Path $racine 'outils\serveur.ps1') + '"')
 Start-Sleep -Seconds 4
