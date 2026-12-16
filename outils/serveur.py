@@ -98,6 +98,70 @@ def mettre_a_jour():
         pass
 
 
+# ---------- Rappels de séance ----------
+TITRES = {"matin": "Séance du matin", "soir": "Séance du soir"}
+MESSAGE = "C'est l'heure de prendre ta guitare : ton programme t'attend."
+MARQUE_CRON = "# notes-du-manche-rappel"
+AGENTS = os.path.expanduser("~/Library/LaunchAgents")
+
+
+def afficher_rappel(seance):
+    """Lancé à l'heure du rappel : propose d'ouvrir l'app."""
+    titre = TITRES.get(seance, "Ta séance de guitare")
+    commencer = False
+    if sys.platform == "darwin":
+        script = (f'display dialog "{MESSAGE}" with title "{titre}" '
+                  'buttons {"Plus tard", "Commencer"} default button "Commencer" giving up after 900')
+        r = subprocess.run(["osascript", "-e", script], capture_output=True, text=True)
+        commencer = "Commencer" in r.stdout
+    elif shutil.which("zenity"):
+        r = subprocess.run(["zenity", "--question", f"--title={titre}", f"--text={MESSAGE}",
+                            "--ok-label=Commencer", "--cancel-label=Plus tard"])
+        commencer = r.returncode == 0
+    elif shutil.which("notify-send"):
+        subprocess.run(["notify-send", "-a", "Notes du manche", titre, MESSAGE])
+    if commencer:
+        main()
+
+
+def programmer_rappels(cfg):
+    """Programme (ou retire) un rappel quotidien par séance, pour l'utilisateur seulement."""
+    seances = ([("matin", cfg["m"]), ("soir", cfg["s"])] if cfg.get("s") else [("seance", cfg["m"])]) if cfg.get("on") else []
+    commande = [sys.executable, os.path.abspath(__file__), "--rappel"]
+    if sys.platform == "darwin":
+        import glob
+        import plistlib
+        uid = str(os.getuid())
+        for ancien in glob.glob(os.path.join(AGENTS, "fr.notesdumanche.rappel-*.plist")):
+            subprocess.run(["launchctl", "bootout", f"gui/{uid}", ancien], capture_output=True)
+            os.remove(ancien)
+        os.makedirs(AGENTS, exist_ok=True)
+        for nom, heure in seances:
+            h, m = (int(x) for x in heure.split(":"))
+            chemin = os.path.join(AGENTS, f"fr.notesdumanche.rappel-{nom}.plist")
+            with open(chemin, "wb") as f:
+                plistlib.dump({"Label": f"fr.notesdumanche.rappel-{nom}", "ProgramArguments": commande + [nom],
+                               "StartCalendarInterval": {"Hour": h, "Minute": m}}, f)
+            r = subprocess.run(["launchctl", "bootstrap", f"gui/{uid}", chemin], capture_output=True)
+            if r.returncode != 0:
+                subprocess.run(["launchctl", "load", chemin], capture_output=True)
+    elif sys.platform.startswith("linux"):
+        import shlex
+        if not shutil.which("crontab"):
+            raise RuntimeError("crontab introuvable")
+        r = subprocess.run(["crontab", "-l"], capture_output=True, text=True)
+        lignes = [l for l in (r.stdout if r.returncode == 0 else "").splitlines() if MARQUE_CRON not in l]
+        uid = os.getuid()
+        env = (f"DISPLAY={os.environ.get('DISPLAY', ':0')} WAYLAND_DISPLAY={os.environ.get('WAYLAND_DISPLAY', 'wayland-0')} "
+               f"XDG_RUNTIME_DIR=/run/user/{uid} DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/{uid}/bus")
+        for nom, heure in seances:
+            h, m = (int(x) for x in heure.split(":"))
+            lignes.append(f"{m} {h} * * * {env} {' '.join(shlex.quote(x) for x in commande + [nom])} {MARQUE_CRON}")
+        subprocess.run(["crontab", "-"], input="\n".join(lignes) + "\n", text=True, check=True)
+    else:
+        raise RuntimeError("sur Windows, ouvre l'app avec son lanceur Windows")
+
+
 class Gestion(http.server.SimpleHTTPRequestHandler):
     extensions_map = {
         **http.server.SimpleHTTPRequestHandler.extensions_map,
@@ -118,6 +182,29 @@ class Gestion(http.server.SimpleHTTPRequestHandler):
             self.wfile.write(corps)
             return
         super().do_GET()
+
+    def do_POST(self):
+        dernier[0] = time.time()
+        if self.path.split("?")[0] != "/__rappels" or self.headers.get("X-NDM") != "1":
+            self.send_error(403)
+            return
+        import json
+        import re
+        try:
+            cfg = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
+            heure = re.compile(r"([01]\d|2[0-3]):[0-5]\d")
+            if not heure.fullmatch(str(cfg.get("m", ""))) or (cfg.get("s") and not heure.fullmatch(str(cfg["s"]))):
+                raise ValueError("heure invalide")
+            programmer_rappels(cfg)
+            rep = {"ok": True}
+        except Exception as e:
+            rep = {"ok": False, "err": str(e)[:120]}
+        corps = json.dumps(rep, ensure_ascii=False).encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(corps)))
+        self.end_headers()
+        self.wfile.write(corps)
 
     def end_headers(self):
         self.send_header("Cache-Control", "no-cache")
@@ -154,4 +241,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) > 2 and sys.argv[1] == "--rappel":
+        afficher_rappel(sys.argv[2])
+    else:
+        main()

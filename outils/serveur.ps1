@@ -1,7 +1,7 @@
 ﻿# Notes du manche : petit serveur local pour Windows (aucune installation nécessaire).
 # Il sert le dossier de l'app sur http://localhost:4790/, ouvre l'app dans sa propre fenêtre,
 # puis s'arrête tout seul quelques minutes après la fermeture de l'app.
-param([int]$Port = 4790, [switch]$SansNavigateur)
+param([int]$Port = 4790, [switch]$SansNavigateur, [string]$Rappel = '')
 
 $racine = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 # Port personnel facultatif (outils\port.txt, jamais publié) : garde la même adresse, donc la même progression.
@@ -9,6 +9,64 @@ $fport = Join-Path $PSScriptRoot 'port.txt'
 if (-not $PSBoundParameters.ContainsKey('Port') -and (Test-Path $fport)) { $lu = (Get-Content $fport -Raw).Trim(); if ($lu -match '^\d{4,5}$') { $Port = [int]$lu } }
 $base = "http://localhost:$Port/"
 $inactif = 180   # secondes sans nouvelle de l'app avant l'arrêt
+
+# ---------- Rappels de séance ----------
+# Commande qui ouvre l'app sans fenêtre de console (raccourcis, notification, tâches planifiées).
+$cmdApp = '--headless powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $PSCommandPath + '"'
+$conhost = "$env:WINDIR\System32\conhost.exe"
+$dossierTaches = '\Notes du manche\'
+
+# Lancé par une tâche planifiée : affiche la notification puis s'arrête.
+if ($Rappel) {
+  $titre = switch ($Rappel) { 'matin' { 'Séance du matin' } 'soir' { 'Séance du soir' } default { 'Ta séance de guitare' } }
+  [void][Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime]
+  [void][Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime]
+  $xml = @"
+<toast activationType="protocol" launch="notesdumanche:ouvrir" scenario="reminder">
+  <visual><binding template="ToastGeneric">
+    <text>$titre</text>
+    <text>C'est l'heure de prendre ta guitare : ton programme t'attend.</text>
+  </binding></visual>
+  <actions>
+    <action content="Commencer" activationType="protocol" arguments="notesdumanche:ouvrir"/>
+    <action content="Plus tard" activationType="system" arguments="dismiss"/>
+  </actions>
+</toast>
+"@
+  $doc = New-Object Windows.Data.Xml.Dom.XmlDocument
+  $doc.LoadXml($xml)
+  [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('NotesDuManche').Show([Windows.UI.Notifications.ToastNotification]::new($doc))
+  exit
+}
+
+# Nom et icône de l'app dans les notifications, et lien « notesdumanche: » qui ouvre l'app (bouton Commencer).
+function Register-Notifications {
+  $id = 'HKCU:\Software\Classes\AppUserModelId\NotesDuManche'
+  New-Item -Path $id -Force | Out-Null
+  Set-ItemProperty $id DisplayName 'Notes du manche'
+  Set-ItemProperty $id IconUri (Join-Path $racine 'icones\icone-192.png')
+  $proto = 'HKCU:\Software\Classes\notesdumanche'
+  New-Item -Path "$proto\shell\open\command" -Force | Out-Null
+  Set-ItemProperty $proto '(default)' 'URL:Notes du manche'
+  Set-ItemProperty $proto 'URL Protocol' ''
+  Set-ItemProperty "$proto\shell\open\command" '(default)' ('"' + $conhost + '" ' + $cmdApp)
+}
+
+# Programme (ou retire) les tâches planifiées de l'utilisateur : une par séance, tous les jours.
+function Set-Rappels($cfg) {
+  Get-ScheduledTask -TaskPath $dossierTaches -ErrorAction SilentlyContinue | Unregister-ScheduledTask -Confirm:$false -ErrorAction SilentlyContinue
+  if (-not $cfg.on) { return }
+  Register-Notifications
+  $seances = @()
+  if ($cfg.s) { $seances += , @('matin', $cfg.m); $seances += , @('soir', $cfg.s) } else { $seances += , @('seance', $cfg.m) }
+  foreach ($s in $seances) {
+    $action = New-ScheduledTaskAction -Execute $conhost -Argument ($cmdApp + ' -Rappel ' + $s[0]) -WorkingDirectory $racine
+    $declencheur = New-ScheduledTaskTrigger -Daily -At $s[1]
+    $reglages = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 5)
+    $nom = switch ($s[0]) { 'matin' { 'Rappel du matin' } 'soir' { 'Rappel du soir' } default { 'Rappel de séance' } }
+    Register-ScheduledTask -TaskPath $dossierTaches -TaskName $nom -Action $action -Trigger $declencheur -Settings $reglages -Description 'Notes du manche : rappel de ta séance de guitare. Se règle dans l''app, onglet Programme.' -Force | Out-Null
+  }
+}
 
 function Test-Serveur {
   try { (Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 ($base + '__ping')).Content -eq 'notes-du-manche' } catch { $false }
@@ -93,6 +151,22 @@ function Send-Texte($ctx, [int]$code, [string]$texte, [string]$type = 'text/plai
 function Invoke-Requete($ctx) {
   $chemin = [Uri]::UnescapeDataString($ctx.Request.Url.AbsolutePath)
   if ($chemin -eq '/__ping') { Send-Texte $ctx 200 'notes-du-manche'; return }
+  if ($chemin -eq '/__rappels') {
+    # Réservé à l'app elle-même : en-tête X-NDM obligatoire (une autre page web ne peut pas l'envoyer ici).
+    if ($ctx.Request.HttpMethod -ne 'POST' -or $ctx.Request.Headers['X-NDM'] -ne '1') { Send-Texte $ctx 403 'Interdit'; return }
+    try {
+      $corps = (New-Object IO.StreamReader($ctx.Request.InputStream, [Text.Encoding]::UTF8)).ReadToEnd() | ConvertFrom-Json
+      $h = '^([01]\d|2[0-3]):[0-5]\d$'
+      if ($corps.m -notmatch $h -or ($corps.s -and $corps.s -notmatch $h)) { throw 'heure invalide' }
+      Set-Rappels $corps
+      Send-Texte $ctx 200 '{"ok":true}' 'application/json'
+    } catch {
+      $msg = ($_.Exception.Message -replace '["\\\r\n]', ' ').Trim()
+      if ($msg.Length -gt 120) { $msg = $msg.Substring(0, 120) }
+      Send-Texte $ctx 200 ('{"ok":false,"err":"' + $msg + '"}') 'application/json; charset=utf-8'
+    }
+    return
+  }
   $local = [IO.Path]::GetFullPath((Join-Path $racine ($chemin.TrimStart('/') -replace '/', '\')))
   if (-not $local.StartsWith($racine, [StringComparison]::OrdinalIgnoreCase)) { Send-Texte $ctx 403 'Interdit'; return }
   if (Test-Path $local -PathType Container) {

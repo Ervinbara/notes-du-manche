@@ -484,6 +484,16 @@ input[type=range]{accent-color:var(--acc);width:min(220px,100%)}
 .pg-m{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--mut)}
 .pg-m button{width:32px;height:32px;border-radius:50%;border:2px solid #3a3d44;background:var(--bg);font:800 18px/1 var(--disp)}
 .pg-foot{gap:12px;margin-top:22px;align-items:center}
+.pg-rem{margin-top:34px;padding-top:4px;border-top:1px solid var(--line)}
+.rm-row{gap:14px 22px;align-items:center;flex-wrap:wrap}
+.rm-ck{display:flex;gap:10px;align-items:center;font-weight:600;cursor:pointer}
+.rm-ck input{width:20px;height:20px;accent-color:var(--acc)}
+.rm-t{display:flex;gap:10px;align-items:center;color:var(--mut);font-weight:600}
+.rm-t input{min-height:44px;border-radius:5px;border:2px solid #3a3d44;background:var(--bg);color:var(--ink);font-family:inherit;font-size:17px;font-weight:600;padding:0 10px;color-scheme:dark}
+.rm-t input:hover{border-color:var(--mut)}.rm-t input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.rm-t input:disabled{opacity:.45}
+.rm-t[hidden]{display:none}
+#rm-msg{margin-top:12px;max-width:72ch}
 .pg-bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;width:min(980px,calc(100% - 24px));padding:12px 14px 12px 20px;border-radius:12px;background:#24262c;border:2px solid #3a3d44;box-shadow:0 12px 40px #0009}
 .pb-i{display:grid;gap:2px;margin-right:auto;min-width:0}.pb-i b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #pb-c{font:800 22px/1 var(--disp);color:var(--acc);font-variant-numeric:tabular-nums}#pb-c.over{color:var(--ok)}
@@ -657,6 +667,15 @@ button.nn-row:hover{border-color:var(--mut)}
       <div class="row pg-top"><button class="btn p" type="button" id="pg-go">Lancer la séance</button><p id="pg-sum" class="mut"></p></div>
       <div id="pg-list"></div>
       <div class="row pg-foot"><select class="s" id="pg-add" aria-label="Ajouter un bloc"></select><button class="btn" type="button" id="pg-edit">Changer d'objectif ou de temps</button></div>
+      <section class="pg-rem" aria-labelledby="rm-h">
+        <h3 class="pg-ses" id="rm-h">Rappels</h3>
+        <div class="row rm-row">
+          <label class="rm-ck"><input type="checkbox" id="rm-on"> Me rappeler ma séance chaque jour</label>
+          <label class="rm-t" id="rm-ml"><span id="rm-mt">Matin</span><input type="time" id="rm-m" value="10:00" required></label>
+          <label class="rm-t" id="rm-sl"><span>Soir</span><input type="time" id="rm-s" value="18:00" required></label>
+        </div>
+        <p class="hint" id="rm-msg" aria-live="polite"></p>
+      </section>
       <p class="hint" style="margin-top:14px">« Commencer » ouvre l'outil déjà réglé, avec un minuteur en bas de l'écran. Rien ne t'empêche de travailler librement dans les autres onglets : le programme est un guide, pas une obligation.</p>
     </div></div>
   </div>
@@ -2926,8 +2945,36 @@ $('#rp-del').onclick=()=>{const c=rps();P.set.mine=P.set.mine.filter(x=>x.id!==c
 /* downloaded copy: installable app that also works offline (needs manifest.webmanifest and sw.js beside this page) */
 if(window.top===window&&/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator)
   fetch('manifest.webmanifest',{method:'HEAD',cache:'no-store'}).then(r=>{if(!r.ok)return;const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.appendChild(l);navigator.serviceWorker.register('sw.js').catch(()=>{})}).catch(()=>{});
-/* the launchers' local server stops by itself a few minutes after the app is closed */
-if(/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)){const hb=()=>fetch('__ping',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{if(t==='notes-du-manche')setTimeout(hb,30000)}).catch(()=>{});hb()}
+/* the launchers' local server stops by itself a few minutes after the app is closed; REM_SRV says whether it is there */
+var REM_SRV=new Promise(res=>{if(!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))return res(false);let first=true;
+  const hb=()=>fetch('__ping',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const ok=t==='notes-du-manche';if(first){first=false;res(ok)}if(ok)setTimeout(hb,30000)}).catch(()=>{if(first){first=false;res(false)}});hb()});
+/* daily reminders: scheduled on the computer through the launcher's server, or shown by the open app otherwise */
+P.set.rem={on:false,m:'10:00',s:'18:00',...(P.set.rem||{})};
+var remOS=null,remErr='',remSent='';
+const remTwo=()=>!!(P.prog&&P.prog.ses>1);
+function remDraw(){const r=P.set.rem,two=remTwo();if(!$('#rm-on'))return;
+  $('#rm-on').checked=r.on;$('#rm-m').value=r.m;$('#rm-s').value=r.s;$('#rm-sl').hidden=!two;$('#rm-mt').textContent=two?'Matin':'Heure';
+  $('#rm-m').disabled=$('#rm-s').disabled=!r.on;
+  const when=two?r.m.replace(':','h')+' et '+r.s.replace(':','h'):r.m.replace(':','h');
+  $('#rm-msg').textContent=!r.on?'Coche la case pour recevoir un rappel chaque jour à l\'heure choisie'+(two?' : un pour la séance du matin, un pour celle du soir.':'.')
+    :remOS===null?'Enregistrement du rappel…'
+    :remOS?'Rappel programmé sur cet ordinateur tous les jours à '+when+', même quand l\'app est fermée. Clique sur « Commencer » dans la notification pour ouvrir l\'app.'
+    :remErr?'Le rappel n\'a pas pu être programmé sur l\'ordinateur ('+remErr+'). Tant que l\'app est ouverte, tu seras quand même prévenu à '+when+'.'
+    :'Ici, le rappel de '+when+' ne s\'affiche que si l\'app est ouverte. Pour être prévenu même app fermée, installe l\'app sur ton ordinateur avec son lanceur : voir github.com/Ervinbara/notes-du-manche.'}
+async function remSync(){const r=P.set.rem,two=remTwo(),sig=JSON.stringify([r.on,r.m,two?r.s:'']);remSent=sig;remOS=null;remErr='';remDraw();
+  if(await REM_SRV){try{const x=await (await fetch('__rappels',{method:'POST',headers:{'Content-Type':'application/json','X-NDM':'1'},body:JSON.stringify({on:r.on,m:r.m,s:two?r.s:''})})).json();remOS=!!x.ok;remErr=x.ok?'':(x.err||'erreur inconnue')}catch(e){remOS=false;remErr='le lanceur ne répond pas'}}
+  else remOS=false;
+  if(sig===remSent)remDraw()}
+function remKick(){const r=P.set.rem;if(typeof REM_SRV==='undefined'||!r)return;remDraw();if(JSON.stringify([r.on,r.m,remTwo()?r.s:''])!==remSent)remSync()}
+$('#rm-on').onchange=e=>{P.set.rem.on=e.target.checked;save();if(e.target.checked&&'Notification' in window&&Notification.permission==='default')Notification.requestPermission().catch(()=>{});remKick()};
+for(const [id,k] of [['#rm-m','m'],['#rm-s','s']])$(id).onchange=e=>{if(!/^\d\d:\d\d$/.test(e.target.value))return;P.set.rem[k]=e.target.value;save();remKick()};
+/* open app at reminder time with no scheduled task (online page, file, or task refused) */
+setInterval(()=>{const r=P.set.rem;if(!r.on||remOS!==false)return;const d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),two=remTwo();
+  for(const [t,lab] of [[r.m,two?'Séance du matin':'Ta séance de guitare'],[two?r.s:null,'Séance du soir']]){if(!t||t!==hm)continue;const key=today()+' '+t;if(P.set.remLast===key)continue;P.set.remLast=key;save();
+    const body='C\'est l\'heure de prendre ta guitare : ton programme t\'attend.';
+    try{if('Notification' in window&&Notification.permission==='granted'){const n=new Notification(lab,{body,icon:'icones/icone-192.png',tag:'ndm-rappel'});n.onclick=()=>{window.focus();location.hash='#programme';n.close()}}}catch(e){}
+    document.title='⏰ '+lab+' · Notes du manche';setTimeout(()=>{document.title='Notes du manche'},60000)}},20000);
+remKick();
 /* start delay: time to get both hands back on the guitar before an exercise starts */
 P.set.cd=P.set.cd||0;
 const CD_IDS=new Set(['sc-play','lk-play','lk-drill','sh-play','sh-met','m-go','so-all','so-play','so-ph-play','rp-play']);
@@ -3126,6 +3173,7 @@ function drawPg(){const p=P.prog,w=!p||PG.wiz;$('#pg-wiz').hidden=!w;$('#pg-main
   let h='';for(let s=0;s<p.ses;s++){if(p.ses>1)h+='<h3 class="pg-ses">'+(s?'Séance du soir':'Séance du matin')+'</h3>';
     h+=all.map((b,i)=>b.s!==s?'':pgCard(b,i)).join('')}
   $('#pg-list').innerHTML=h;
+  if(typeof remKick==='function')remKick();
   $('#pg-add').innerHTML='<option value="">Ajouter un bloc…</option>'+Object.entries(PGK).map(([k,v])=>'<option value="'+k+'">'+v.n+'</option>').join('')}
 function pgCard(b,i){const f=pgInfo(b),dn=pgDone(b.id),k=b.k,adj=k!=='tune';
   return '<article class="pg-b'+(dn?' done':'')+'" data-id="'+b.id+'"><label class="pg-ck"><input type="checkbox" data-a="done"'+(dn?' checked':'')+' aria-label="Bloc fait"><span></span></label>'+

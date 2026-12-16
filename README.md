@@ -68,6 +68,18 @@ Le propriétaire du dépôt peut la mettre en ligne gratuitement avec **GitHub P
 
 ---
 
+## Rappels de séance
+
+Dans **Programme**, en bas de la page, coche **Me rappeler ma séance chaque jour** et choisis l'heure : 10h00 par défaut, et 18h00 pour la séance du soir si ton programme a deux séances par jour.
+
+- **App ouverte avec son lanceur ou l'installation en une commande :** le rappel est programmé dans l'ordinateur et arrive **même quand l'app est fermée** (notification Windows, fenêtre sur Mac, notification ou fenêtre sur Linux). Le bouton **Commencer** ouvre l'app.
+- **Version en ligne ou fichier ouvert directement :** le rappel ne s'affiche que si l'app est ouverte à ce moment-là.
+- Pour arrêter les rappels, décoche la case. La désinstallation Windows les retire aussi.
+
+L'ordinateur doit être allumé à l'heure du rappel.
+
+---
+
 ## Mises à jour : rien à faire
 
 - **Avec un lanceur ou une installation par commande :** à chaque ouverture, l'app vérifie s'il existe une nouvelle version sur GitHub et la télécharge toute seule (quelques secondes). Ta progression et ton dossier `imports/` ne sont jamais touchés. Sans connexion, l'app s'ouvre simplement avec la version déjà là.

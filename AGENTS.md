@@ -51,6 +51,7 @@ Pour l'essayer sans rien installer, s'il existe une version en ligne : `https://
 ## Autres demandes fréquentes
 
 - **« Ajoute ce morceau / cette partition »** : copie le fichier `.musicxml`, `.xml`, `.mxl`, `.tab` ou `.txt` dans le dossier `imports/` de l'installation, puis relance l'app ; il apparaît dans Répertoire › Mes imports. Un fichier Guitar Pro doit d'abord être exporté en MusicXML (Guitar Pro, MuseScore ou TuxGuitar). Ne transcris pas et ne publie pas de morceau protégé : ce dossier reste privé sur son ordinateur.
+- **« Rappelle-moi de jouer » / « programme un rappel à 9h »** : les rappels se règlent dans l'app, onglet Programme, section Rappels (case à cocher et heures ; 10h00 et 18h00 par défaut). Ouvre l'app avec son lanceur et guide la personne ; ne crée pas de tâche planifiée toi-même, l'app s'en charge.
 - **« Mets à jour »** : rien à faire, la mise à jour se fait à chaque ouverture. Pour forcer : supprimer `outils/.version` puis relancer.
 - **« Sauvegarde ma progression » / « change d'ordinateur »** : dans l'app, Progrès › Sauvegarder ta progression › Télécharger ma progression, puis Importer un fichier sur l'autre appareil. La progression est stockée dans le navigateur, pas dans le dossier.
 - **« Désinstalle »** : Windows, lancer `outils/Desinstaller (Windows).cmd` puis supprimer le dossier ; macOS, supprimer le dossier ; Linux, supprimer le dossier et `~/.local/share/applications/notes-du-manche.desktop`. Préviens que la progression reste dans le navigateur tant que ses données ne sont pas effacées.
