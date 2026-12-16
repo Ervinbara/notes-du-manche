@@ -15,10 +15,14 @@ import time
 import urllib.request
 import webbrowser
 
-PORT = 4790
-URL = f"http://localhost:{PORT}/"
 INACTIF = 180  # secondes sans nouvelle de l'app avant l'arrêt
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# Port personnel facultatif (outils/port.txt, jamais publié) : garde la même adresse, donc la même progression.
+try:
+    PORT = int(open(os.path.join(RACINE, "outils", "port.txt")).read().strip())
+except Exception:
+    PORT = 4790
+URL = f"http://localhost:{PORT}/"
 dernier = [time.time()]
 
 

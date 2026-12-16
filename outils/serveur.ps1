@@ -4,6 +4,9 @@
 param([int]$Port = 4790, [switch]$SansNavigateur)
 
 $racine = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+# Port personnel facultatif (outils\port.txt, jamais publié) : garde la même adresse, donc la même progression.
+$fport = Join-Path $PSScriptRoot 'port.txt'
+if (-not $PSBoundParameters.ContainsKey('Port') -and (Test-Path $fport)) { $lu = (Get-Content $fport -Raw).Trim(); if ($lu -match '^\d{4,5}$') { $Port = [int]$lu } }
 $base = "http://localhost:$Port/"
 $inactif = 180   # secondes sans nouvelle de l'app avant l'arrêt
 
