@@ -668,7 +668,7 @@ button.nn-row:hover{border-color:var(--mut)}
       <div id="pg-list"></div>
       <div class="row pg-foot"><select class="s" id="pg-add" aria-label="Ajouter un bloc"></select><button class="btn" type="button" id="pg-edit">Changer d'objectif ou de temps</button></div>
       <section class="pg-rem" aria-labelledby="rm-h">
-        <h3 class="pg-ses" id="rm-h">Rappels</h3>
+        <h2 class="pg-ses" id="rm-h">Rappels</h2>
         <div class="row rm-row">
           <label class="rm-ck"><input type="checkbox" id="rm-on"> Me rappeler ma séance chaque jour</label>
           <label class="rm-t" id="rm-ml"><span id="rm-mt">Matin</span><input type="time" id="rm-m" value="10:00" required></label>
@@ -3170,7 +3170,7 @@ function drawPg(){const p=P.prog,w=!p||PG.wiz;$('#pg-wiz').hidden=!w;$('#pg-main
   const all=p.blocks,done=all.filter(b=>pgDone(b.id)).length,mins=all.reduce((a,b)=>a+b.min,0);
   $('#pg-sum').textContent=done===all.length&&all.length?'Séance du jour terminée. Bravo, à demain !':done+' bloc'+(done>1?'s':'')+' fait'+(done>1?'s':'')+' sur '+all.length+' · '+mins+' min au total';
   $('#pg-go').textContent=done?'Continuer la séance':'Lancer la séance';$('#pg-go').hidden=done===all.length;
-  let h='';for(let s=0;s<p.ses;s++){if(p.ses>1)h+='<h3 class="pg-ses">'+(s?'Séance du soir':'Séance du matin')+'</h3>';
+  let h='';for(let s=0;s<p.ses;s++){if(p.ses>1)h+='<h2 class="pg-ses">'+(s?'Séance du soir':'Séance du matin')+'</h2>';
     h+=all.map((b,i)=>b.s!==s?'':pgCard(b,i)).join('')}
   $('#pg-list').innerHTML=h;
   if(typeof remKick==='function')remKick();
