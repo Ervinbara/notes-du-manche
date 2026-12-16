@@ -105,7 +105,8 @@ C'est tout : chaque utilisateur la reçoit à sa prochaine ouverture de l'app.
 - Chaque personne a **sa propre progression**, enregistrée dans son navigateur. Rien n'est partagé, rien n'est envoyé.
 - **Changer d'ordinateur ou de navigateur :** dans **Progrès › Sauvegarder ta progression**, clique sur **Télécharger ma progression**, puis sur l'autre appareil **Importer un fichier**. Le fichier contient aussi tes morceaux importés. Les deux progressions sont fusionnées : pour chaque case, la plus avancée est gardée.
 - ⚠️ La progression est liée à **la façon d'ouvrir l'app** : lanceur, version installée, GitHub Pages ou double-clic sur `index.html` ne partagent pas la même mémoire. Choisis-en une et garde-la, ou passe de l'une à l'autre avec le bouton de sauvegarde.
-- Vider les données de navigation du navigateur efface aussi la progression : fais une sauvegarde de temps en temps.
+- **Sauvegarde automatique :** quand l'app est ouverte avec son lanceur, une copie de ta progression (avec tes réglages et tes morceaux importés) est enregistrée toute seule dans le sous-dossier `sauvegardes/` du dossier de l'app, avec une copie par jour pour les 14 derniers jours. Si le navigateur perd ta progression (données de navigation effacées, autre navigateur), l'app te propose de la restaurer en un clic. Ce dossier ne part jamais sur GitHub.
+- En ligne (GitHub Pages) ou en ouvrant directement `index.html`, il n'y a pas de copie automatique : utilise le bouton **Télécharger ma progression** de temps en temps.
 
 ## Tes propres morceaux
 
@@ -118,7 +119,7 @@ Dépose tes partitions dans le dossier **`imports/`** : MusicXML (`.musicxml`, `
 ## Le micro
 
 L'accordeur et les exercices qui écoutent ton jeu ont besoin du micro : le navigateur demande l'autorisation la première fois. Le son est analysé sur place et n'est ni enregistré ni envoyé.
-Avec une guitare électrique, le plus fiable est de passer par une interface audio USB plutôt que de faire écouter l'ampli au micro de l'ordinateur.
+Avec une guitare électrique, le plus fiable est de passer par une interface audio USB plutôt que de faire écouter l'ampli au micro de l'ordinateur. Choisis-la dans le menu **Entrée audio** : sous le volume du micro dans **Joue-la**, ou dans les options de l'accordeur (**Outils**). L'app retient ton choix.
 
 ---
 

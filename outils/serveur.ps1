@@ -167,6 +167,31 @@ function Invoke-Requete($ctx) {
     }
     return
   }
+  if ($chemin -eq '/__sauvegarde') {
+    # Copie automatique de la progression dans le dossier de l'app (sauvegardes\), réservée à l'app (en-tête X-NDM).
+    if ($ctx.Request.Headers['X-NDM'] -ne '1') { Send-Texte $ctx 403 'Interdit'; return }
+    $dos = Join-Path $racine 'sauvegardes'
+    $fic = Join-Path $dos 'progression.json'
+    $utf8 = New-Object Text.UTF8Encoding($false)
+    if ($ctx.Request.HttpMethod -eq 'POST') {
+      try {
+        $corps = (New-Object IO.StreamReader($ctx.Request.InputStream, [Text.Encoding]::UTF8)).ReadToEnd()
+        if ($corps.Length -gt 30MB -or $corps -notmatch '^\s*\{"v":1,') { throw 'contenu invalide' }
+        New-Item -ItemType Directory -Force $dos | Out-Null
+        [IO.File]::WriteAllText("$fic.tmp", $corps, $utf8)
+        Move-Item -LiteralPath "$fic.tmp" $fic -Force
+        # Une copie par jour, les 14 derniers jours
+        Copy-Item -LiteralPath $fic (Join-Path $dos ('progression-' + (Get-Date -Format 'yyyy-MM-dd') + '.json')) -Force
+        Get-ChildItem -LiteralPath $dos -Filter 'progression-*.json' | Sort-Object Name -Descending | Select-Object -Skip 14 | Remove-Item -Force
+        Send-Texte $ctx 200 '{"ok":true}' 'application/json'
+      } catch { Send-Texte $ctx 200 '{"ok":false}' 'application/json' }
+      return
+    }
+    if (-not (Test-Path -LiteralPath $fic)) { Send-Texte $ctx 404 '{}' 'application/json'; return }
+    $date = (Get-Item -LiteralPath $fic).LastWriteTimeUtc.ToString('o')
+    Send-Texte $ctx 200 ('{"date":"' + $date + '","data":' + [IO.File]::ReadAllText($fic, $utf8) + '}') 'application/json; charset=utf-8'
+    return
+  }
   $local = [IO.Path]::GetFullPath((Join-Path $racine ($chemin.TrimStart('/') -replace '/', '\')))
   if (-not $local.StartsWith($racine, [StringComparison]::OrdinalIgnoreCase)) { Send-Texte $ctx 403 'Interdit'; return }
   if (Test-Path $local -PathType Container) {

@@ -356,6 +356,11 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 .g-beats{display:flex!important;grid-auto-flow:column;gap:8px}.g-beats[hidden]{display:none!important}
 .g-beats i{width:16px;height:16px;border-radius:50%;background:#3a3d44}.g-beats i.on{background:var(--acc)}
 .g-btns{display:flex!important;gap:10px;margin-left:auto}
+.bk-bar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;max-width:1100px;margin:16px auto 0;padding:14px 18px;border:2px solid var(--acc);border-radius:8px;background:var(--pan)}
+.bk-bar[hidden]{display:none}
+.bk-bar p{max-width:70ch}
+.mic-l{display:grid;gap:4px}
+.mic-in{max-width:320px}
 #g-fb.ok{color:var(--ok)}#g-fb.ko{color:var(--ko)}
 input[type=range]{accent-color:var(--acc);width:min(220px,100%)}
 .gt-l{display:grid;gap:10px;margin-top:14px}.gt-l div{display:flex;align-items:center;gap:14px}.gt-l span:not(.m){color:var(--mut)}.gt-l b{color:var(--ink);margin-right:10px;font-size:18px}
@@ -640,6 +645,7 @@ button.nn-row:hover{border-color:var(--mut)}
 </header>
 
 <main>
+<div class="bk-bar" id="bk-bar" hidden role="status"><p id="bk-bt"></p><div class="row" style="gap:10px"><button class="btn p" type="button" id="bk-yes">Restaurer</button><button class="btn" type="button" id="bk-no">Non merci</button></div></div>
 <section id="v-programme" hidden>
   <div id="pg-wiz">
     <div class="band"><div class="in">
@@ -768,6 +774,7 @@ button.nn-row:hover{border-color:var(--mut)}
         <div id="g-tune"><span class="hint">Justesse</span><span class="g-cents"><i id="g-needle"></i></span></div>
         <div><span class="hint">Volume du micro</span><span class="g-meter" id="g-vm" title="Le trait marque le volume minimum pour que la note soit écoutée"><i id="g-vol"></i></span></div>
         <p class="g-why" id="g-why" aria-live="polite">J'attends une note.</p>
+        <label class="mic-l"><span class="hint">Entrée audio</span><select class="s mic-in" aria-label="Entrée audio"><option value="">Micro par défaut</option></select></label>
         <div class="g-beats" id="g-beats" hidden></div>
         <div class="g-btns"><button class="btn p" type="button" id="g-tgo" hidden>Lancer le métronome</button><button class="btn" type="button" id="g-micoff">Couper le micro</button></div>
       </div>
@@ -956,6 +963,7 @@ button.nn-row:hover{border-color:var(--mut)}
         <label class="row" style="gap:8px" for="t-tun">Accordage <select class="s" id="t-tun">
           <option value="std">Standard (Mi La Ré Sol Si Mi)</option><option value="dropd">Drop D (Ré La Ré Sol Si Mi)</option><option value="half">Un demi-ton plus bas</option><option value="whole">Un ton plus bas</option><option value="openg">Open G (Ré Sol Ré Sol Si Ré)</option><option value="dadgad">DADGAD (Ré La Ré Sol La Ré)</option></select></label>
         <label class="ck" style="margin:0"><input type="checkbox" id="t-auto"> Reconnaître la corde automatiquement</label>
+        <label class="row" style="gap:8px">Entrée audio <select class="s mic-in" aria-label="Entrée audio"><option value="">Micro par défaut</option></select></label>
       </div>
       <p class="hint">Touche une corde ci-dessus pour entendre la note de référence. Sans reconnaissance automatique, elle choisit aussi la corde à accorder.</p>
     </div>
@@ -1262,6 +1270,7 @@ r| 8 8 8 g 8+2 | 8 8 8 g 8+2</pre>
     <div id="tests" style="margin-top:16px"></div>
     <h2 style="margin-top:48px">Sauvegarder ta progression</h2>
     <p class="mut" style="margin-top:10px;max-width:68ch" id="bk-h">Télécharge ta progression (avec tes morceaux importés) pour la garder en lieu sûr ou la reprendre sur un autre appareil ou un autre navigateur. À l'import, elle est fusionnée avec celle d'ici : pour chaque case, la plus avancée des deux est gardée.</p>
+    <p class="hint" id="bk-auto" style="margin-top:8px;max-width:68ch"></p>
     <div class="row" style="margin-top:18px">
       <button class="btn p" type="button" id="exp">Télécharger ma progression</button>
       <input type="file" id="imp-f" accept=".json,application/json" class="sr">
@@ -1303,7 +1312,7 @@ function sName(s){return 'corde '+(s+1)+' ('+nm(OPEN[s])+(s===0?' aigu':s===5?' 
 
 /* ---------- saving: this device + the account ---------- */
 let db=null,ref=null,ready=false,writing=false,dirty=false,tm=null;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}dirty=true;clearTimeout(tm);tm=setTimeout(flush,2500)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}if(typeof bkSched==='function')bkSched();dirty=true;clearTimeout(tm);tm=setTimeout(flush,2500)}
 function flush(){if(!ready||writing||!dirty)return;writing=true;dirty=false;Promise.resolve(ref.set({v:1,stats:P.stats,days:P.days,hist:P.hist,conf:P.conf,tests:P.tests,placed:P.placed,done:P.done,gt:P.gt,prog:P.prog||null})).catch(()=>{dirty=true}).finally(()=>{writing=false;if(dirty)setTimeout(flush,3000)})}
 function merge(r){if(!r)return;const st=r.stats||{};for(const k in st){if(!P.stats[k]||(st[k].n||0)>(P.stats[k].n||0))P.stats[k]=st[k]}for(const d of r.days||[])if(!P.days.includes(d))P.days.push(d);
   const h=r.hist||{};for(const d in h)if(!P.hist[d]||(h[d].n||0)>(P.hist[d].n||0))P.hist[d]=h[d];
@@ -2024,11 +2033,28 @@ function yin(buf,sr,d){const W=2048,tMin=Math.max(2,Math.floor(sr/900)),tMax=Mat
 
 async function gStart(es){const err=$(typeof es==='string'?es:'#g-err');err.textContent='';
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){err.textContent='Le micro n\'est pas accessible ici. Ouvre l\'application depuis le raccourci du bureau pour utiliser cet onglet.';return}
-  try{G.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
+  try{G.stream=await micOpen()}
   catch(e){err.textContent=(e&&(e.name==='NotAllowedError'||e.name==='SecurityError'))?'L\'accès au micro a été refusé. Autorise-le dans le navigateur (icône à gauche de l\'adresse), ou ouvre l\'application depuis le raccourci du bureau.':(e&&e.name==='NotFoundError')?'Aucun micro trouvé. Branche un micro ou utilise celui de l\'ordinateur.':'Le micro n\'a pas pu démarrer ici. Ouvre l\'application depuis le raccourci du bureau.';return}
-  const a=ac(),src=a.createMediaStreamSource(G.stream);G.an=a.createAnalyser();G.an.fftSize=4096;src.connect(G.an);G.an2=a.createAnalyser();G.an2.fftSize=16384;G.an2.smoothingTimeConstant=0;src.connect(G.an2);G.fbuf=new Float32Array(8192);
+  const a=ac(),src=a.createMediaStreamSource(G.stream);G.src=src;G.an=a.createAnalyser();G.an.fftSize=4096;src.connect(G.an);G.an2=a.createAnalyser();G.an2.fftSize=16384;G.an2.smoothingTimeConstant=0;src.connect(G.an2);G.fbuf=new Float32Array(8192);
   G.buf=new Float32Array(4096);G.d=new Float32Array(2100);G.on=true;G.armed=true;G.cnt=0;
-  if(!G.q&&gs().mode!=='tempo')gNew();drawG();micUI();loopG()}
+  if(!G.q&&gs().mode!=='tempo')gNew();drawG();micUI();micList();loopG()}
+/* audio input choice: an electric guitar through a USB interface is heard far better than an amp through the laptop mic */
+const MIC_C={echoCancellation:false,noiseSuppression:false,autoGainControl:false};
+async function micOpen(){const id=P.set.micId||'';
+  if(id){try{return await navigator.mediaDevices.getUserMedia({audio:{...MIC_C,deviceId:{exact:id}}})}catch(e){if(e&&(e.name==='NotAllowedError'||e.name==='SecurityError'))throw e;P.set.micId='';save()}}
+  return navigator.mediaDevices.getUserMedia({audio:MIC_C})}
+async function micList(){if(!navigator.mediaDevices||!navigator.mediaDevices.enumerateDevices)return;let ds=[];
+  try{ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'&&d.deviceId&&d.deviceId!=='default'&&d.deviceId!=='communications')}catch(e){}
+  const cur=P.set.micId||'',esc=t=>t.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+  const h='<option value="">Micro par défaut</option>'+ds.map((d,i)=>'<option value="'+esc(d.deviceId)+'"'+(d.deviceId===cur?' selected':'')+'>'+esc(d.label||('Entrée '+(i+1)))+'</option>').join('');
+  document.querySelectorAll('.mic-in').forEach(s=>{s.innerHTML=h;s.value=ds.some(d=>d.deviceId===cur)?cur:''})}
+async function micSwitch(id){P.set.micId=id;save();document.querySelectorAll('.mic-in').forEach(s=>s.value=id);if(!G.on)return;
+  let st;try{st=await micOpen()}catch(e){return}
+  if(G.stream)G.stream.getTracks().forEach(t=>t.stop());if(G.src)try{G.src.disconnect()}catch(e){}
+  G.stream=st;const src=ac().createMediaStreamSource(st);G.src=src;src.connect(G.an);src.connect(G.an2);G.cnt=0;micList()}
+document.querySelectorAll('.mic-in').forEach(s=>s.addEventListener('change',e=>micSwitch(e.target.value)));
+if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.mediaDevices.addEventListener('devicechange',()=>micList());
+micList();
 function gStop(){G.on=false;cancelAnimationFrame(G.raf);tempoStop();if(G.stream){G.stream.getTracks().forEach(t=>t.stop());G.stream=null}G.an=null;SR.run=null;if($('#v-jouer'))drawG();micUI();if(view()==='gammes')drawSc()}
 
 function loopG(){if(!G.on)return;G.raf=requestAnimationFrame(loopG);const a=AC,buf=G.buf;G.an.getFloatTimeDomainData(buf);
@@ -2975,6 +3001,28 @@ setInterval(()=>{const r=P.set.rem;if(!r.on||remOS!==false)return;const d=new Da
     try{if('Notification' in window&&Notification.permission==='granted'){const n=new Notification(lab,{body,icon:'icones/icone-192.png',tag:'ndm-rappel'});n.onclick=()=>{window.focus();location.hash='#programme';n.close()}}}catch(e){}
     document.title='⏰ '+lab+' · Notes du manche';setTimeout(()=>{document.title='Notes du manche'},60000)}},20000);
 remKick();
+/* automatic backup: with a launcher, a copy of the progression is kept in the app folder (sauvegardes/) and offered back if this browser lost it */
+var BK={t:null,hold:true,date:null,srv:false};
+function bkSched(){if(typeof BK==='undefined'||!BK||BK.hold)return;clearTimeout(BK.t);BK.t=setTimeout(bkSend,15000)}
+function bkSend(){if(!BK.srv||BK.hold)return;clearTimeout(BK.t);const body=localStorage.getItem(KEY);if(!body)return;
+  fetch('__sauvegarde',{method:'POST',headers:{'Content-Type':'application/json','X-NDM':'1'},body,keepalive:body.length<60000}).then(r=>r.json()).then(x=>{if(x.ok){BK.date=new Date();bkDraw()}}).catch(()=>{})}
+const bkWhen=d=>{const t=new Date(),h=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}).replace(':','h');return (d.toDateString()===t.toDateString()?'aujourd\'hui':'le '+d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'}))+' à '+h};
+function bkDraw(){const e=$('#bk-auto');if(!e)return;e.textContent=!BK.srv?'Ouverte avec son lanceur, l\'app garde aussi toute seule une copie de ta progression dans son dossier (sous-dossier « sauvegardes »).'
+  :BK.date?'Sauvegarde automatique : dernière copie '+bkWhen(BK.date)+', dans le sous-dossier « sauvegardes » du dossier de l\'app. Elle comprend aussi tes réglages et tes morceaux importés.'
+  :'Sauvegarde automatique active : une copie est enregistrée dans le sous-dossier « sauvegardes » du dossier de l\'app à chaque séance.'}
+REM_SRV.then(async ok=>{BK.srv=ok;if(!ok){bkDraw();return}
+  const empty=!P.days.length&&!Object.keys(P.stats).length&&!P.prog;let x=null;
+  try{const r=await fetch('__sauvegarde',{headers:{'X-NDM':'1'},cache:'no-store'});if(r.ok)x=await r.json()}catch(e){}
+  if(x&&x.date)BK.date=new Date(x.date);
+  if(empty&&x&&x.data&&x.data.v===1&&(x.data.days||[]).length+Object.keys(x.data.stats||{}).length+(x.data.prog?1:0)>0){
+    const d=x.data,nd=(d.days||[]).length,nm=d.set&&d.set.mine?d.set.mine.length:0,parts=[nd?nd+' jour'+(nd>1?'s':'')+' de pratique':'',d.prog?'ton programme':'',nm?nm+' morceau'+(nm>1?'x':'')+' importé'+(nm>1?'s':''):''].filter(Boolean);
+    $('#bk-bt').innerHTML='<b>Ta progression a été retrouvée.</b> Ce navigateur ne la connaît pas, mais le dossier de l\'app en garde une copie, enregistrée '+bkWhen(new Date(x.date))+(parts.length?' : '+parts.join(', ').replace(/, ([^,]*)$/,' et $1'):'')+'.';
+    $('#bk-bar').hidden=false;
+    $('#bk-yes').onclick=()=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){return}location.reload()};
+    $('#bk-no').onclick=()=>{$('#bk-bar').hidden=true;BK.hold=false;bkSched()};
+    bkDraw();return}
+  BK.hold=false;bkDraw();if(!empty)bkSend()});
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&BK.t)bkSend()});
 /* start delay: time to get both hands back on the guitar before an exercise starts */
 P.set.cd=P.set.cd||0;
 const CD_IDS=new Set(['sc-play','lk-play','lk-drill','sh-play','sh-met','m-go','so-all','so-play','so-ph-play','rp-play']);

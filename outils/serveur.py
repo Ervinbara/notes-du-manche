@@ -181,10 +181,56 @@ class Gestion(http.server.SimpleHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(corps)
             return
+        if self.path.split("?")[0] == "/__sauvegarde":
+            self.sauvegarde_lire()
+            return
         super().do_GET()
+
+    # Copie automatique de la progression dans le dossier de l'app (sauvegardes/), réservée à l'app (en-tête X-NDM).
+    def repondre_json(self, code, corps):
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(corps)))
+        self.end_headers()
+        self.wfile.write(corps)
+
+    def sauvegarde_lire(self):
+        fic = os.path.join(RACINE, "sauvegardes", "progression.json")
+        if self.headers.get("X-NDM") != "1":
+            self.send_error(403)
+        elif not os.path.exists(fic):
+            self.repondre_json(404, b"{}")
+        else:
+            from datetime import datetime, timezone
+            date = datetime.fromtimestamp(os.path.getmtime(fic), timezone.utc).isoformat()
+            with open(fic, "rb") as f:
+                self.repondre_json(200, b'{"date":"' + date.encode() + b'","data":' + f.read() + b"}")
+
+    def sauvegarde_ecrire(self):
+        import glob
+        import shutil as sh
+        try:
+            corps = self.rfile.read(int(self.headers.get("Content-Length") or 0))
+            if len(corps) > 30 * 1024 * 1024 or not corps.lstrip().startswith(b'{"v":1,'):
+                raise ValueError("contenu invalide")
+            dos = os.path.join(RACINE, "sauvegardes")
+            os.makedirs(dos, exist_ok=True)
+            fic = os.path.join(dos, "progression.json")
+            with open(fic + ".tmp", "wb") as f:
+                f.write(corps)
+            os.replace(fic + ".tmp", fic)
+            sh.copyfile(fic, os.path.join(dos, time.strftime("progression-%Y-%m-%d.json")))
+            for vieux in sorted(glob.glob(os.path.join(dos, "progression-*.json")), reverse=True)[14:]:
+                os.remove(vieux)
+            self.repondre_json(200, b'{"ok":true}')
+        except Exception:
+            self.repondre_json(200, b'{"ok":false}')
 
     def do_POST(self):
         dernier[0] = time.time()
+        if self.path.split("?")[0] == "/__sauvegarde" and self.headers.get("X-NDM") == "1":
+            self.sauvegarde_ecrire()
+            return
         if self.path.split("?")[0] != "/__rappels" or self.headers.get("X-NDM") != "1":
             self.send_error(403)
             return

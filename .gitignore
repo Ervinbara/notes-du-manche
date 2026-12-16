@@ -11,3 +11,6 @@ __pycache__/
 # Mémo local de la mise à jour automatique
 outils/.version
 outils/port.txt
+
+# Copies automatiques de ta progression
+sauvegardes/
