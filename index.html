@@ -2991,9 +2991,10 @@ async function remSync(){const r=P.set.rem,two=remTwo(),sig=JSON.stringify([r.on
   if(await REM_SRV){try{const x=await (await fetch('__rappels',{method:'POST',headers:{'Content-Type':'application/json','X-NDM':'1'},body:JSON.stringify({on:r.on,m:r.m,s:two?r.s:''})})).json();remOS=!!x.ok;remErr=x.ok?'':(x.err||'erreur inconnue')}catch(e){remOS=false;remErr='le lanceur ne répond pas'}}
   else remOS=false;
   if(sig===remSent)remDraw()}
-function remKick(){const r=P.set.rem;if(typeof REM_SRV==='undefined'||!r)return;remDraw();if(JSON.stringify([r.on,r.m,remTwo()?r.s:''])!==remSent)remSync()}
-$('#rm-on').onchange=e=>{P.set.rem.on=e.target.checked;save();if(e.target.checked&&'Notification' in window&&Notification.permission==='default')Notification.requestPermission().catch(()=>{});remKick()};
-for(const [id,k] of [['#rm-m','m'],['#rm-s','s']])$(id).onchange=e=>{if(!/^\d\d:\d\d$/.test(e.target.value))return;P.set.rem[k]=e.target.value;save();remKick()};
+/* rappels décochés : on ne retire les tâches de l'ordinateur que sur un geste de l'utilisateur, jamais au chargement (un autre navigateur ou une page de test ne doit pas effacer les rappels) */
+function remKick(user){const r=P.set.rem;if(typeof REM_SRV==='undefined'||!r)return;remDraw();const sig=JSON.stringify([r.on,r.m,remTwo()?r.s:'']);if(sig===remSent)return;if(!r.on&&!user){remSent=sig;return}remSync()}
+$('#rm-on').onchange=e=>{P.set.rem.on=e.target.checked;save();if(e.target.checked&&'Notification' in window&&Notification.permission==='default')Notification.requestPermission().catch(()=>{});remKick(true)};
+for(const [id,k] of [['#rm-m','m'],['#rm-s','s']])$(id).onchange=e=>{if(!/^\d\d:\d\d$/.test(e.target.value))return;P.set.rem[k]=e.target.value;save();remKick(true)};
 /* open app at reminder time with no scheduled task (online page, file, or task refused) */
 setInterval(()=>{const r=P.set.rem;if(!r.on||remOS!==false)return;const d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),two=remTwo();
   for(const [t,lab] of [[r.m,two?'Séance du matin':'Ta séance de guitare'],[two?r.s:null,'Séance du soir']]){if(!t||t!==hm)continue;const key=today()+' '+t;if(P.set.remLast===key)continue;P.set.remLast=key;save();
