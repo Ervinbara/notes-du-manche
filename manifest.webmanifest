@@ -1,0 +1,15 @@
+{
+  "name": "Notes du manche",
+  "short_name": "Notes du manche",
+  "description": "Apprendre le manche de la guitare : notes, accords, gammes, shred et morceaux.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#16171b",
+  "theme_color": "#16171b",
+  "icons": [
+    { "src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

@@ -1,0 +1,12 @@
+# Tes morceaux importés restent sur ton ordinateur : ils ne partent jamais sur GitHub.
+imports/*
+!imports/LISEZMOI.md
+
+# Fichiers système
+.DS_Store
+Thumbs.db
+desktop.ini
+__pycache__/
+
+# Mémo local de la mise à jour automatique
+outils/.version

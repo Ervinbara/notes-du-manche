@@ -1,0 +1,8 @@
+# Fins de ligne : Windows pour les scripts Windows, Unix pour ceux de Mac et Linux
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+*.command text eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+*.png binary
+*.ico binary
