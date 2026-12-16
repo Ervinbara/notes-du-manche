@@ -1357,7 +1357,7 @@ function board(cell,nf){nf=nf||FRETS;const {cols,cen}=geo(nf),inl=[3,5,7,9,12,15
   return h+'</div><div class="fn" style="--cols:'+cols+'">'+Array.from({length:nf+1},(_,f)=>'<span'+(f===0||inl.includes(f)?' class="k"':'')+'>'+f+'</span>').join('')+'</div>'}
 
 /* ---------- pools and mastery ---------- */
-function poolOf(c){if(c.cells)return c.cells;if(c.seq)return c.seq.map(x=>[x[0],x[1]]);const r=[];for(const s of c.str)for(let f=c.from;f<=c.to;f++){if(c.marks&&f!==0&&!INLAY.includes(f))continue;if(c.nat&&!isNat(pcOf(s,f)))continue;r.push([s,f])}return r}
+function poolOf(c){if(c.cells)return c.nat?c.cells.filter(([s,f])=>isNat(pcOf(s,f))):c.cells;if(c.seq)return c.seq.map(x=>[x[0],x[1]]);const r=[];for(const s of c.str)for(let f=c.from;f<=c.to;f++){if(c.marks&&f!==0&&!INLAY.includes(f))continue;if(c.nat&&!isNat(pcOf(s,f)))continue;r.push([s,f])}return r}
 const lvl=(s,f)=>{const x=P.stats[s+'-'+f];return x?x.b:-1};
 function masteryOf(p){if(!p.length)return 0;return p.reduce((a,[s,f])=>a+Math.max(0,lvl(s,f)),0)/(p.length*5)}
 function drawMast(){let n=0;for(let s=0;s<6;s++)for(let f=0;f<=FRETS;f++)if(lvl(s,f)>=4)n++;$('#mN').textContent=n;$('#mBar').style.width=(n/78*100).toFixed(1)+'%'}
@@ -1394,8 +1394,8 @@ function cellT(s,f){const q=T.q,c=cfg();if(!q)return;const k=s+'-'+f;let cls=(T.
   return {cls}}
 function drawT(){$('#tb').innerHTML=board(cellT);drawAns();drawSes()}
 
-function drawAns(){const c=cfg(),q=T.q,box=$('#ans');if(c.mode!=='name'||!q){box.hidden=true;return}box.hidden=false;box.classList.toggle('nat',c.nat);
-  const pcs=c.nat?NAT:[0,1,2,3,4,5,6,7,8,9,10,11];let ni=0;
+function drawAns(){const c=cfg(),q=T.q,box=$('#ans');if(c.mode!=='name'||!q){box.hidden=true;return}box.hidden=false;const nat=c.nat&&isNat(q.pc);box.classList.toggle('nat',nat);
+  const pcs=nat?NAT:[0,1,2,3,4,5,6,7,8,9,10,11];let ni=0;
   box.innerHTML=pcs.map(pc=>{let cls='a'+(isNat(pc)?'':' x');if(q.res){if(pc===q.pc)cls+=' ok';else if(pc===q.res.pick)cls+=' ko'}
     let col;if(isNat(pc)){col=(ni*2+1)+' / span 2';ni++}else col=(ni*2)+' / span 2';
     return '<button type="button" class="'+cls+'" data-pc="'+pc+'" style="--nc:'+colOf(pc)+';grid-column:'+col+'">'+nm(pc,true)+'</button>'}).join('')}
@@ -1430,7 +1430,7 @@ $('#ans').addEventListener('click',e=>{const b=e.target.closest('.a'),q=T.q;if(!
 $('#skip').onclick=()=>{if(T.q&&!T.lock)runTick(false,0,T.q);newQ()};
 $('#reveal').onclick=()=>{if(T.q&&T.q.mode==='all'&&!T.q.done)endAll(true)};
 const KEYS={c:0,d:2,e:4,f:5,g:7,a:9,b:11};
-document.addEventListener('keydown',e=>{if(location.hash&&location.hash!=='#entrainement')return;if(e.target.closest('input,select')||e.ctrlKey||e.metaKey||e.altKey)return;const q=T.q;if(!q||q.mode!=='name'||T.lock)return;const k=KEYS[e.key.toLowerCase()];if(k==null)return;e.preventDefault();const pc=(k+(e.shiftKey?1:0))%12;if(cfg().nat&&!isNat(pc))return;finish(pc===q.pc,{pick:pc})});
+document.addEventListener('keydown',e=>{if(location.hash&&location.hash!=='#entrainement')return;if(e.target.closest('input,select')||e.ctrlKey||e.metaKey||e.altKey)return;const q=T.q;if(!q||q.mode!=='name'||T.lock)return;const k=KEYS[e.key.toLowerCase()];if(k==null)return;e.preventDefault();const pc=(k+(e.shiftKey?1:0))%12;if(cfg().nat&&!isNat(pc)&&isNat(q.pc))return;finish(pc===q.pc,{pick:pc})});
 
 /* ---------- training settings ---------- */
 const HINT={name:'Une case s\'allume : choisis sa note. Le réflexe de base.',find:'On te donne une note et une corde : touche la bonne case.',all:'Une note : touche toutes ses positions. Idéal pour voir les formes d\'octave.'};
