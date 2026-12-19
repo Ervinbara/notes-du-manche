@@ -443,6 +443,8 @@ input[type=range]{accent-color:var(--acc);width:min(220px,100%)}
 .sh-trk{display:block;height:8px;margin:10px 0 14px;border-radius:4px;background:#2a2c32;overflow:hidden}.sh-trk i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s var(--ease)}
 .sh-log{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.sh-log:empty{display:none}
 .sh-log span{display:grid;justify-items:center;padding:6px 10px;border-radius:6px;background:var(--pan2);font-size:12px;color:var(--mut)}.sh-log b{font:800 18px/1.1 var(--disp);color:var(--ink)}
+.sh-zh{margin:4px 0 6px}.sh-zn span{min-width:84px}.sh-zn span.on{box-shadow:inset 0 0 0 1px var(--acc)}.sh-zn span.on b{color:var(--acc)}
+.sh-za{margin:0 0 12px;max-width:56ch}.sh-za:empty{display:none}
 .sh-msg{min-height:1.4em;margin-top:12px;font-weight:600;color:var(--ok)}
 .sh-m h2{margin-bottom:6px}
 .sh-p{list-style:none;counter-reset:p;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px 34px}
@@ -904,7 +906,12 @@ button.nn-row:hover{border-color:var(--mut)}
       <label class="row" style="gap:8px">Sens <select class="s" id="sh-dir"><option value="d">Descendant</option><option value="u">Montant</option><option value="du">Descendant puis montant</option></select></label>
       <p class="hint" id="sh-vi" style="flex-basis:100%;margin:0"></p>
     </div>
-    <div class="row sh-act"><button class="btn p" type="button" id="sh-play">Écouter</button><button class="btn" type="button" id="sh-met">Métronome</button><label class="row" style="gap:8px">Répéter <select class="s" id="sh-rep"><option value="0">En continu</option><option value="1">1 fois</option><option value="2">2 fois</option><option value="4">4 fois</option><option value="8">8 fois</option><option value="16">16 fois</option></select></label><span class="mut" id="sh-cnt" aria-live="polite"></span></div>
+    <div class="row sh-var" id="sh-fx" hidden>
+      <label class="row" style="gap:8px">Case de départ <select class="s" id="sh-f0"></select></label>
+      <label class="ck" id="sh-wl"><input type="checkbox" id="sh-walk"> Promenade : monter d'une case à chaque passage</label>
+      <p class="hint" id="sh-fi" style="flex-basis:100%;margin:0"></p>
+    </div>
+    <div class="row sh-act"><button class="btn p" type="button" id="sh-play">Écouter</button><button class="btn" type="button" id="sh-met">Métronome</button><label class="row" style="gap:8px">Répéter <select class="s" id="sh-rep"><option value="0">En continu</option><option value="1">1 fois</option><option value="2">2 fois</option><option value="4">4 fois</option><option value="8">8 fois</option><option value="16">16 fois</option></select></label><label class="row" style="gap:8px">Départ <select class="s cd-s" aria-label="Délai avant le départ"><option value="0">Immédiat</option><option value="3">Dans 3 s</option><option value="5">Dans 5 s</option><option value="10">Dans 10 s</option></select></label><span class="mut" id="sh-cnt" aria-live="polite"></span></div>
     <div class="scroll"><div id="sh-tabs"></div></div>
     <p class="hint">Tablature : la ligne du haut est la corde de Mi aigu. ↓ coup de médiator vers le bas, ↑ vers le haut, h hammer-on, p pull-off. Un trait plus clair marque chaque temps.</p>
     <div class="grid sh-two">
@@ -912,6 +919,9 @@ button.nn-row:hover{border-color:var(--mut)}
       <div class="grp"><h2>Ton tempo</h2>
         <p id="sh-best"></p><span class="sh-trk"><i id="sh-bar"></i></span>
         <div class="sh-log" id="sh-log"></div>
+        <p class="hint sh-zh">Tempo propre par zone du manche</p>
+        <div class="sh-log sh-zn" id="sh-zn"></div>
+        <p class="sh-za" id="sh-za"></p>
         <p class="hint">Trois fois de suite sans faute au tempo de travail ? Clique sur « Propre » : le tempo est noté et monte de 4 bpm. Ça bave ? « Trop dur » le baisse de 10 %.</p>
         <div class="row"><button class="btn p" type="button" id="sh-ok">Propre</button><button class="btn" type="button" id="sh-ko">Trop dur</button></div>
         <p id="sh-msg" class="sh-msg" aria-live="polite"></p>
@@ -2585,9 +2595,9 @@ const PEN=[[e_,8],[e_,5],[B_,8],[B_,5],[G_,7],[G_,5],[D_,7],[D_,5],[A_,7],[A_,5]
 const NPS=[[E_,5],[E_,7],[E_,8],[A_,5],[A_,7],[A_,8],[D_,5],[D_,7],[D_,9],[G_,5],[G_,7],[G_,9],[B_,6],[B_,8],[B_,10],[e_,7],[e_,8],[e_,10]];
 const R_=null;
 const SHX=[
- {id:'spider',t:'Picking alterné',n:'Araignée chromatique 1-2-3-4',sub:4,a:60,z:140,ev:spider(),
+ {id:'spider',t:'Picking alterné',n:'Araignée chromatique 1-2-3-4',sub:4,a:60,z:140,ev:spider(),walk:1,
   g:'Synchroniser les deux mains et rendre chaque doigt indépendant. L\'échauffement de base.',
-  h:['Un doigt par case : index case 5, majeur 6, annulaire 7, auriculaire 8.','Picking alterné strict : bas, haut, bas, haut, même au changement de corde.','Garde les doigts près de la touche : aucun ne doit s\'envoler entre deux notes.','Variante : change l\'ordre des doigts (1-3-2-4, 1-4-2-3…) pour travailler toutes les combinaisons.']},
+  h:['Un doigt par case : index sur la première case, puis majeur, annulaire et auriculaire sur les trois suivantes.','Picking alterné strict : bas, haut, bas, haut, même au changement de corde.','Garde les doigts près de la touche : aucun ne doit s\'envoler entre deux notes.','Variante : change l\'ordre des doigts (1-3-2-4, 1-4-2-3…) pour travailler toutes les combinaisons.','Promenade : la forme monte d\'une case à chaque passage jusqu\'à la case 12, puis redescend. En bas, les cases sont larges et il faut écarter les doigts ; en haut, elles se serrent et les doigts se gênent : la main apprend à s\'adapter.']},
  {id:'twostr',t:'Picking alterné',n:'Six notes sur deux cordes',sub:6,a:50,z:120,ev:[[B_,5],[B_,6],[B_,8],[e_,5],[e_,7],[e_,8],[e_,7],[e_,5],[B_,8],[B_,6],[B_,5],[B_,6]],
   g:'Le changement de corde, là où le picking alterné accroche le plus.',
   h:['Trois notes par corde : une corde commence par un coup vers le bas, la suivante par un coup vers le haut.','Après la dernière note d\'une corde, laisse le médiator sortir un peu du plan des cordes : il passe au-dessus de la corde suivante au lieu de l\'accrocher.','Accentue la première note de chaque groupe de 6 pour garder le repère du temps.']},
@@ -2603,12 +2613,12 @@ const SHX=[
  {id:'legato',t:'Legato',n:'Trilles legato',sub:4,a:60,z:160,ev:[[5,7],[5,8],[7,8]].flatMap(([a,b])=>[[G_,a],[G_,b,'h'],[G_,a,'p'],[G_,b,'h'],[G_,a,'p'],[G_,b,'h'],[G_,a,'p'],[G_,b,'h']]),
   g:'La force et l\'indépendance des doigts de la main gauche : les notes sortent sans le médiator.',
   h:['Une seule attaque au médiator, puis les doigts font tout : hammer-on (h) en frappant fort juste derrière la frette, pull-off (p) en tirant légèrement la corde vers le sol.','Toutes les notes doivent avoir le même volume : enregistre-toi pour vérifier.','Étouffe les autres cordes avec la paume droite et l\'index gauche.','15 secondes à fond, puis repos : c\'est un exercice de force.']},
- {id:'sweep3',t:'Sweep picking',n:'Sweep sur 3 cordes : La mineur',sub:4,a:50,z:120,ev:[[G_,14,'d'],[B_,13,'d'],[e_,12,'d'],[e_,17,'h'],[e_,12,'p'],[B_,13,'u'],[G_,14,'u'],R_],
+ {id:'sweep3',t:'Sweep picking',n:'Sweep sur 3 cordes : arpège mineur',ar:9,sub:4,a:50,z:120,ev:[[G_,14,'d'],[B_,13,'d'],[e_,12,'d'],[e_,17,'h'],[e_,12,'p'],[B_,13,'u'],[G_,14,'u'],R_],
   g:'Enchaîner les notes d\'un arpège d\'un seul geste du médiator, comme un coup de balai.',
   h:['Un seul mouvement vers le bas en montant l\'arpège, un seul vers le haut en redescendant : le médiator « tombe » de corde en corde.','Chaque doigt gauche se lève dès que sa note est jouée, sinon les notes sonnent ensemble comme un accord.','Très lentement d\'abord : un sweep propre et lent vaut mieux qu\'un sweep rapide qui bave.']},
- {id:'sweep5',t:'Sweep picking',n:'Sweep sur 5 cordes : La mineur',sub:6,a:40,z:100,ev:[[A_,12,'d'],[D_,14,'d'],[G_,14,'d'],[B_,13,'d'],[e_,12,'d'],[e_,17,'h'],[e_,12,'p'],[B_,13,'u'],[G_,14,'u'],[D_,14,'u'],R_,R_],
+ {id:'sweep5',t:'Sweep picking',n:'Sweep sur 5 cordes : arpège mineur',ar:9,sub:6,a:40,z:100,ev:[[A_,12,'d'],[D_,14,'d'],[G_,14,'d'],[B_,13,'d'],[e_,12,'d'],[e_,17,'h'],[e_,12,'p'],[B_,13,'u'],[G_,14,'u'],[D_,14,'u'],R_,R_],
   g:'L\'arpège complet sur cinq cordes, le son néo-classique.',
-  h:['Même principe que sur trois cordes, avec la corde de La en plus.','Annulaire en barré sur les cases 14 des cordes Ré et Sol : fais-le rouler pour qu\'une seule note sonne à la fois.','La paume droite suit le médiator et étouffe les cordes déjà jouées.']},
+  h:['Même principe que sur trois cordes, avec la corde de La en plus.','Annulaire en barré sur les cordes Ré et Sol : fais-le rouler pour qu\'une seule note sonne à la fois.','La paume droite suit le médiator et étouffe les cordes déjà jouées.']},
  {id:'skip',t:'Sauts de corde',n:'Arpège en sauts de corde',sub:6,a:60,z:140,ev:[[D_,7],[D_,10],[B_,5],[B_,10],[B_,5],[D_,10]],
   g:'Sauter une corde sans bruit parasite : de grands intervalles qui sonnent modernes.',
   h:['Le médiator saute par-dessus la corde Sol sans la toucher : vise la corde, ne balaie pas.','Étouffe la corde sautée avec le bout du doigt qui joue sur la corde Ré.','Regarde ta main droite au début, puis apprends à le faire au toucher.']},
@@ -2616,6 +2626,30 @@ const SHX=[
   g:'Jouer plus vite que ton tempo actuel, sur un temps seulement, puis allonger la rafale petit à petit.',
   h:['Joue le groupe de 4 à fond, propre, puis arrête net : la pause compte autant que les notes.','Quand c\'est propre, enchaîne deux groupes, puis trois : tu agrandis la zone de vitesse.','C\'est la méthode la plus efficace pour franchir un palier : la main apprend le geste rapide au lieu de jouer un geste lent « en plus vite ».','Applique-la ensuite au passage le plus dur de tes morceaux.']}
 ];
+/* case de départ : chaque forme fixe se décale sur tout le manche ; zones : grave, milieu, aigu */
+for(const x of SHX)if(!x.var){const b=x.ev,fs=b.filter(Boolean).map(e=>e[1]);x.b=b;x.f0=Math.min(...fs);x.f1=Math.max(...fs);Object.defineProperty(x,'ev',{get(){return shEv(this)},configurable:true})}
+P.set.shf={...(P.set.shf||{})};
+const shStart=x=>{const v=P.set.shf[x.id];return v>=1&&v<=20-(x.f1-x.f0)?v:x.f0};
+function shEv(x,st){const d=(st==null?shStart(x):st)-x.f0;return x.b.map(e=>e?[e[0],e[1]+d,e[2]]:e)}
+function shWalk(x){const a=shStart(x),r=[];if(a<12){for(let i=a;i<=12;i++)r.push(i);for(let i=11;i>a;i--)r.push(i)}else{for(let i=a;i>=1;i--)r.push(i);for(let i=2;i<a;i++)r.push(i)}return r}
+const shWalkOn=x=>!!(x.walk&&P.set.shx.walk);
+const ZN=[['g','Grave','cases 1 à 4','le grave','dans le grave'],['m','Milieu','cases 5 à 9','le milieu','au milieu'],['a','Aigu','cases 10 et plus','l\'aigu','dans l\'aigu']];
+const znF=f=>f<=4?'g':f<=9?'m':'a',znOf=E=>znF(Math.min(...E.filter(Boolean).map(e=>e[1]))),znN=k=>ZN.find(z=>z[0]===k);
+const shZk=x=>shWalkOn(x)?[...new Set(shWalk(x).map(a=>znOf(shEv(x,a))))]:[znOf(x.ev)];
+function shZ(x,st){if(!st.z){st.z={};if(st.best)st.z[znOf(x.ev)]=st.best}return st.z}
+function drawShFx(x){const v=$('#sh-fx');v.hidden=!!x.var;if(x.var)return;const a=shStart(x),mx=20-(x.f1-x.f0);
+  $('#sh-f0').innerHTML=Array.from({length:mx},(_,i)=>'<option value="'+(i+1)+'"'+(i+1===a?' selected':'')+'>Case '+(i+1)+(i+1===x.f0?' (conseillée)':'')+'</option>').join('');
+  $('#sh-wl').hidden=!x.walk;$('#sh-walk').checked=!!P.set.shx.walk;
+  const E=x.ev,fs=E.filter(Boolean).map(e=>e[1]),z=znN(znOf(E));
+  $('#sh-fi').textContent=(x.ar!=null?'Arpège de '+nm(((x.ar+a-x.f0)%12+12)%12)+' mineur, ':'')+'cases '+Math.min(...fs)+' à '+Math.max(...fs)+' : '+z[4]+' du manche ('+z[2]+').'+(shWalkOn(x)?' En promenade, la forme monte d\'une case à chaque passage jusqu\'à la case 12, puis redescend.':'')}
+function drawShZn(x,st){const z=shZ(x,st),cz=shWalkOn(x)?null:znOf(x.ev);
+  $('#sh-zn').innerHTML=ZN.map(([k,n,r])=>'<span'+(k===cz?' class="on"':'')+' title="'+r+'"><b>'+(z[k]||'–')+'</b>'+n+'</span>').join('');
+  const got=ZN.filter(q=>z[q[0]]),miss=ZN.filter(q=>!z[q[0]]).map(q=>q[3]);let t='';
+  if(got.length===1)t='Joue aussi cet exercice dans une autre zone ('+(x.var?'change de position ou de tonalité':'change la case de départ')+') : la comparaison montre où ta main est le moins à l\'aise.';
+  else if(got.length>1){const o=got.slice().sort((p,q)=>z[p[0]]-z[q[0]]),w=o[0],b=o[o.length-1];
+    t=z[b[0]]-z[w[0]]<6?'Ton tempo est régulier sur '+(miss.length?'les zones testées':'tout le manche')+'.':'Ta zone faible : '+w[3]+' ('+z[w[0]]+' bpm, contre '+z[b[0]]+' '+b[4]+'). Commence tes séances par là.';
+    if(miss.length)t+=' Pas encore testé : '+miss.join(', ')+'.'}
+  $('#sh-za').textContent=t}
 P.gt.sh=P.gt.sh||{};
 P.set.shx={id:'spider',loop:true,...(P.set.shx||{})};if(P.set.shx.rep==null)P.set.shx.rep=P.set.shx.loop?0:1;
 const SHP={tm:[],src:[],col:-1};
@@ -2634,12 +2668,12 @@ function drawShVar(x){const v=$('#sh-var');v.hidden=!x.var;if(!x.var)return;cons
   $('#sh-key').innerHTML=Array.from({length:12},(_,r)=>'<option value="'+r+'"'+(r===c.key?' selected':'')+'>'+nm(r)+'</option>').join('');
   $('#sh-pos').innerHTML=Array.from({length:np},(_,i)=>'<option value="'+i+'"'+(i===c.pos?' selected':'')+'>Position '+(i+1)+'</option>').join('');
   $('#sh-dir').value=c.dir;const bx=cascBox(c.key,sc,c.pos),fs=bx.map(b=>b.f);
-  $('#sh-vi').textContent=sc.n+' de '+nm(c.key)+', position '+(c.pos+1)+' sur '+np+' : cases '+Math.min(...fs)+' à '+Math.max(...fs)+'.'}
+  $('#sh-vi').textContent=sc.n+' de '+nm(c.key)+', position '+(c.pos+1)+' sur '+np+' : cases '+Math.min(...fs)+' à '+Math.max(...fs)+', '+znN(znF(Math.min(...fs)))[4]+' du manche.'}
 const shVar=o=>{shStopPlay();Object.assign(shc(),o);save();drawShred()};
 const silence=L=>{for(const x of L){try{x.stop()}catch(e){}}L.length=0};
 const shOf=id=>SHX.find(x=>x.id===id)||SHX[0],shSt=x=>P.gt.sh[x.id]||(P.gt.sh[x.id]={bpm:x.a,best:0,log:{}});
-function picks(x){let d=true;return x.ev.map(ev=>{if(!ev){d=true;return ''}const k=ev[2];if(k==='h'||k==='p'){d=true;return k}if(k==='d'){d=false;return '↓'}if(k==='u'){d=true;return '↑'}const r=d?'↓':'↑';d=!d;return r})}
-function tabOf(x){const per=x.sub*(x.sub===6?2:4),pk=picks(x),lines=[];for(let a=0;a<x.ev.length;a+=per){const sl=x.ev.slice(a,a+per),n=sl.length;
+function picks(E){let d=true;return E.map(ev=>{if(!ev){d=true;return ''}const k=ev[2];if(k==='h'||k==='p'){d=true;return k}if(k==='d'){d=false;return '↓'}if(k==='u'){d=true;return '↑'}const r=d?'↓':'↑';d=!d;return r})}
+function tabOf(x,E){E=E||x.ev;const per=x.sub*(x.sub===6?2:4),pk=picks(E),lines=[];for(let a=0;a<E.length;a+=per){const sl=E.slice(a,a+per),n=sl.length;
     let h='<div class="sh-tab" style="--n:'+n+'"><span class="sh-sl">'+ALLS.map(s=>'<i>'+nm(OPEN[s])+'</i>').join('')+'<i></i></span>';
     sl.forEach((ev,j)=>{const k=a+j;h+='<span class="sh-c'+(j%x.sub===0?' bt':'')+(SHP.col===k?' now':'')+'" data-k="'+k+'">'+ALLS.map(s=>'<i>'+(ev&&ev[0]===s?ev[1]:'')+'</i>').join('')+'<i class="pk">'+pk[k]+'</i></span>'});
     lines.push(h+'</div>')}
@@ -2649,33 +2683,37 @@ function drawShred(){const c=P.set.shx,x=shOf(c.id),st=shSt(x);
   $('#sh-list').innerHTML=ts.map(t=>'<div class="tgp"><span class="gl">'+t+'</span><div class="seg">'+SHX.filter(y=>y.t===t).map(y=>'<button type="button" data-id="'+y.id+'" aria-pressed="'+(y.id===x.id)+'">'+y.n+'</button>').join('')+'</div></div>').join('');
   $('#sh-n').textContent=x.n;$('#sh-g').textContent=x.g;
   $('#sh-meta').textContent=x.t+' · '+(x.sub===6?'6 notes par temps (sextolets)':x.sub===4?'4 notes par temps (doubles croches)':x.sub+' notes par temps')+' · départ conseillé '+x.a+' bpm, objectif '+x.z+' bpm';
-  drawShVar(x);$('#sh-tabs').innerHTML=tabOf(x);
+  drawShVar(x);drawShFx(x);$('#sh-tabs').innerHTML=tabOf(x);
   $('#sh-h').innerHTML=x.h.map(t=>'<li>'+t+'</li>').join('');
   $('#sh-bpm').textContent=st.bpm;$('#sh-rep').value=c.rep;
   $('#sh-play').textContent=SHP.tm.length?'Arrêter':'Écouter';$('#sh-met').textContent=M.on?'Couper le métronome':'Métronome';
   const days=Object.keys(st.log).sort(),first=days.length?st.log[days[0]]:0;
   $('#sh-best').innerHTML=st.best?'Ton tempo propre : <b>'+st.best+' bpm</b>'+(days.length>1?' · '+first+' → '+st.log[days[days.length-1]]+' bpm en '+days.length+' séances':'')+' · objectif '+x.z+' bpm':'Pas encore de tempo enregistré : joue l\'exercice au métronome, et quand c\'est propre trois fois de suite, clique sur « Propre ».';
   $('#sh-log').innerHTML=days.slice(-8).map(d=>'<span><b>'+st.log[d]+'</b>'+new Date(d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+'</span>').join('');
+  drawShZn(x,st);
   $('#sh-bar').style.width=Math.min(100,(st.best||0)/x.z*100).toFixed(1)+'%'}
 function shStopPlay(){SHP.tm.forEach(clearTimeout);SHP.tm=[];if($('#sh-cnt'))$('#sh-cnt').textContent='';silence(SHP.src);SHP.col=-1;$$('#sh-tabs .sh-c.now').forEach(c=>c.classList.remove('now'))}
-function shPlay(){if(SHP.tm.length){shStopPlay();drawShred();return}soloOnly('sh');const x=shOf(P.set.shx.id),st=shSt(x),a=ac(),dt=60/st.bpm/x.sub,t0=a.currentTime+.1,L=x.ev.length;
-  const run=(off)=>{x.ev.forEach((ev,k)=>{if(ev)SHP.src.push(pluck(MIDI[ev[0]]+ev[1],t0+off+k*dt,ev[2]==='h'||ev[2]==='p'?.28:.4,dt*1.3));
+function shPlay(){if(SHP.tm.length){shStopPlay();drawShred();return}soloOnly('sh');const x=shOf(P.set.shx.id),st=shSt(x),a=ac(),dt=60/st.bpm/x.sub,t0=a.currentTime+.1,L=x.ev.length,wk=shWalkOn(x)?shWalk(x):null;
+  const run=(off,E)=>{E.forEach((ev,k)=>{if(ev)SHP.src.push(pluck(MIDI[ev[0]]+ev[1],t0+off+k*dt,ev[2]==='h'||ev[2]==='p'?.28:.4,dt*1.3));
       SHP.tm.push(setTimeout(()=>{SHP.col=k;$$('#sh-tabs .sh-c').forEach(c=>c.classList.toggle('now',+c.dataset.k===k))},Math.max(0,(t0+off+k*dt-a.currentTime)*1000)))})};
-  const reps=+P.set.shx.rep||0,len=L*dt,cnt=$('#sh-cnt');
-  const pass=i=>{if(i)SHP.tm=SHP.tm.slice(-L-4),SHP.src=SHP.src.slice(-L-4);const off=t0+i*len-a.currentTime;run(t0+i*len-t0);cnt.textContent=reps===1?'':'Passage '+(i+1)+(reps?' sur '+reps:'');
-    if(!reps||i+1<reps)SHP.tm.push(setTimeout(()=>{if(SHP.tm.length)pass(i+1)},Math.max(0,(off+len-.25)*1000)));
+  const reps=+P.set.shx.rep||0,per=wk?wk.length:1,total=reps*per,len=L*dt,cnt=$('#sh-cnt');
+  const pass=i=>{if(i)SHP.tm=SHP.tm.slice(-L-6),SHP.src=SHP.src.slice(-L-4);const off=t0+i*len-a.currentTime,E=wk?shEv(x,wk[i%per]):x.ev;run(i*len,E);
+    const lab=wk?'Cases '+wk[i%per]+' à '+(wk[i%per]+x.f1-x.f0)+(reps?' · aller-retour '+(Math.floor(i/per)+1)+' sur '+reps:''):reps===1?'':'Passage '+(i+1)+(reps?' sur '+reps:'');
+    if(wk)SHP.tm.push(setTimeout(()=>{$('#sh-tabs').innerHTML=tabOf(x,E);cnt.textContent=lab},Math.max(0,off*1000)));else cnt.textContent=lab;
+    if(!total||i+1<total)SHP.tm.push(setTimeout(()=>{if(SHP.tm.length)pass(i+1)},Math.max(0,(off+len-.25)*1000)));
     else SHP.tm.push(setTimeout(()=>{SHP.tm=[];SHP.col=-1;cnt.textContent='';drawShred()},(off+len+.3)*1000))};
-  pass(0);drawShred()}
+  pass(0);if(wk)$('#sh-play').textContent='Arrêter';else drawShred()}
 function shBpm(v){const x=shOf(P.set.shx.id),st=shSt(x);st.bpm=Math.max(30,Math.min(260,v));save();if(M.on){P.set.mt.bpm=st.bpm;drawMtVal()}if(SHP.tm.length){shStopPlay();shPlay()}else drawShred()}
 $('#sh-list').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;shStopPlay();P.set.shx.id=b.dataset.id;save();drawShred()});
 $('#sh-dn').onclick=()=>shBpm(shSt(shOf(P.set.shx.id)).bpm-2);$('#sh-up').onclick=()=>shBpm(shSt(shOf(P.set.shx.id)).bpm+2);
 $('#sh-play').onclick=shPlay;
 $('#sh-sc').onchange=e=>shVar({sc:e.target.value,pos:0});$('#sh-key').onchange=e=>shVar({key:+e.target.value});
-$('#sh-pos').onchange=e=>shVar({pos:+e.target.value});$('#sh-dir').onchange=e=>shVar({dir:e.target.value});
+$('#sh-pos').onchange=e=>shVar({pos:+e.target.value});
+$('#sh-f0').onchange=e=>{shStopPlay();P.set.shf[P.set.shx.id]=+e.target.value;save();drawShred()};$('#sh-walk').onchange=e=>{shStopPlay();P.set.shx.walk=e.target.checked;save();drawShred()};$('#sh-dir').onchange=e=>shVar({dir:e.target.value});
 $('#sh-rep').onchange=e=>{P.set.shx.rep=+e.target.value;P.set.shx.loop=P.set.shx.rep!==1;save();if(SHP.tm.length){shStopPlay();shPlay()}};
 $('#sh-met').onclick=()=>{if(M.on){mtStop();drawShred();return}const st=shSt(shOf(P.set.shx.id));Object.assign(P.set.mt,{bpm:st.bpm,sig:4,subd:1});save();mtStart();drawShred()};
-$('#sh-ok').onclick=()=>{const x=shOf(P.set.shx.id),st=shSt(x),d=today();st.best=Math.max(st.best||0,st.bpm);st.log[d]=Math.max(st.log[d]||0,st.bpm);st.bpm+=4;save();if(M.on){P.set.mt.bpm=st.bpm;drawMtVal()}
-  $('#sh-msg').textContent='Noté : '+st.log[d]+' bpm propre aujourd\'hui. Nouveau tempo de travail : '+st.bpm+' bpm.';drawShred()};
+$('#sh-ok').onclick=()=>{const x=shOf(P.set.shx.id),st=shSt(x),d=today();st.best=Math.max(st.best||0,st.bpm);st.log[d]=Math.max(st.log[d]||0,st.bpm);const zk=shZk(x),zz=shZ(x,st);zk.forEach(k=>zz[k]=Math.max(zz[k]||0,st.bpm));st.bpm+=4;save();if(M.on){P.set.mt.bpm=st.bpm;drawMtVal()}
+  $('#sh-msg').textContent='Noté : '+st.log[d]+' bpm propre aujourd\'hui ('+zk.map(k=>znN(k)[3]).join(', ')+'). Nouveau tempo de travail : '+st.bpm+' bpm.';drawShred()};
 $('#sh-ko').onclick=()=>{const st=shSt(shOf(P.set.shx.id));st.bpm=Math.max(30,Math.round(st.bpm*.9));save();if(M.on){P.set.mt.bpm=st.bpm;drawMtVal()}$('#sh-msg').textContent='Tempo baissé à '+st.bpm+' bpm : reprends propre, puis remonte.';drawShred()};
 
 /* ---------- microphone state shown in every view that uses it ---------- */
@@ -3041,7 +3079,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(!CD_IDS.has(b.id))return;const s=+P.set.cd||0;if(!s||/^(Arrêter|Couper|Stop)/i.test(b.textContent.trim()))return;
   e.stopImmediatePropagation();e.preventDefault();cdStart(b,s)},true);
 addEventListener('hashchange',cdCancel);
-$('#cdsel').value=P.set.cd;$('#cdsel').onchange=e=>{P.set.cd=+e.target.value;save()};
+const cdSels=()=>$$('#cdsel,.cd-s');cdSels().forEach(x=>{x.value=P.set.cd;x.onchange=e=>{P.set.cd=+e.target.value;save();cdSels().forEach(y=>y.value=P.set.cd)}});
 
 /* chords in the background: any chord symbol -> a soft voicing */
 function chordMidi(sym){const m=/^([A-G])([#b]?)(.*?)(?:\/([A-G][#b]?))?$/.exec(sym||'');if(!m)return null;const r=pitch(m[1]+m[2]+'3')%12;let q=m[3]||'';
