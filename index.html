@@ -437,6 +437,7 @@ input[type=range]{accent-color:var(--acc);width:min(220px,100%)}
 .sh-c.now{background:#2c2a1c;border-radius:4px}.sh-c.now i:not(.pk):not(:empty){color:var(--acc)}
 .sh-c.now i:not(.pk):not(:empty)::after{background:#2c2a1c}
 .sh-two{margin-top:26px;align-items:start}
+.sh-w{display:grid;gap:10px;margin:0 0 24px;max-width:62ch}.sh-w p{margin:0}.sh-w b{display:block;font:800 12px/1.4 var(--disp);letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin-bottom:2px}
 .sh-h{margin:0;padding-left:20px;display:grid;gap:10px;max-width:62ch}
 .sh-h li::marker{color:var(--acc)}
 #sh-best b{color:var(--acc)}
@@ -915,7 +916,7 @@ button.nn-row:hover{border-color:var(--mut)}
     <div class="scroll"><div id="sh-tabs"></div></div>
     <p class="hint">Tablature : la ligne du haut est la corde de Mi aigu. ↓ coup de médiator vers le bas, ↑ vers le haut, h hammer-on, p pull-off. Un trait plus clair marque chaque temps.</p>
     <div class="grid sh-two">
-      <div class="grp"><h2>Comment le travailler</h2><ul class="sh-h" id="sh-h"></ul></div>
+      <div class="grp"><h2>À quoi ça sert</h2><div class="sh-w" id="sh-w"></div><h2>Comment le travailler</h2><ul class="sh-h" id="sh-h"></ul></div>
       <div class="grp"><h2>Ton tempo</h2>
         <p id="sh-best"></p><span class="sh-trk"><i id="sh-bar"></i></span>
         <div class="sh-log" id="sh-log"></div>
@@ -2632,6 +2633,29 @@ const SHX=[
   g:'Jouer plus vite que ton tempo actuel, sur un temps seulement, puis allonger la rafale petit à petit.',
   h:['Joue le groupe de 4 à fond, propre, puis arrête net : la pause compte autant que les notes.','Quand c\'est propre, enchaîne deux groupes, puis trois : tu agrandis la zone de vitesse.','C\'est la méthode la plus efficace pour franchir un palier : la main apprend le geste rapide au lieu de jouer un geste lent « en plus vite ».','Applique-la ensuite au passage le plus dur de tes morceaux.']}
 ];
+/* why each exercise matters: what it builds, and what it gives on the neck */
+const SHW={
+ spider:['L\'indépendance des quatre doigts, surtout l\'annulaire et l\'auriculaire, les plus faibles, et la synchronisation des deux mains : chaque note doit naître pile avec le coup de médiator.',
+  'Tu joues « un doigt par case » sans bouger la main : c\'est la base de toutes les positions de gamme. Et c\'est un bon détecteur : la zone du manche où l\'araignée bave est celle où tes solos baveront.'],
+ twostr:['Le passage d\'une corde à l\'autre au médiator, sans accroche ni bruit, en gardant le picking alterné.',
+  'Presque tous les traits rapides traversent les cordes. C\'est ce geste, plus que la vitesse de la main gauche, qui fait buter la plupart des guitaristes. C\'est aussi la cellule de base des gammes à trois notes par corde.'],
+ penta6:['Des phrases rapides et bien en place dans les gammes que tu utilises en solo.',
+  'Une cascade, c\'est un plan tout prêt. Travaillée dans chaque position, elle relie les positions entre elles et te donne une phrase à placer tout de suite dans une impro rock ou blues.'],
+ scale4:['La mémoire des positions de gamme sous les doigts, et la capacité de partir de n\'importe quelle note de la gamme.',
+  'Tu ne montes plus la gamme comme une échelle : tu la parcours en motifs, ce qui sonne déjà comme de la musique. Les séquences de 4 sont au cœur de nombreux traits de solo.'],
+ trem:['La vitesse pure et l\'endurance de la main droite, avec un poignet détendu.',
+  'Le trémolo sert à tenir une note ou une mélodie en rafale (surf, metal, guitare espagnole). Et un poignet qui tient la cadence ici rend tous tes autres exercices de picking plus faciles.'],
+ legato:['La force et la précision de la main gauche, qui doit faire sonner les notes sans le médiator.',
+  'Le legato donne des phrases fluides et rapides avec peu d\'effort de la main droite. Il renforce aussi les doigts qui posent les notes partout ailleurs, accords compris.'],
+ sweep3:['La coordination entre un geste de médiator qui traverse les cordes et une main gauche qui pose puis lève chaque note à tour de rôle.',
+  'C\'est la porte d\'entrée des arpèges rapides : trois cordes suffisent pour une montée spectaculaire sur un accord mineur.'],
+ sweep5:['Le même geste sur cinq cordes, avec les deux mains qui étouffent les cordes déjà jouées.',
+  'Tu fais entendre un accord entier note par note, sur deux octaves. En changeant la case de départ, tu le places sur n\'importe quel accord mineur d\'une grille.'],
+ skip:['La précision de la main droite, qui vise une corde en sautant celle d\'à côté.',
+  'Les sauts de corde donnent de grands intervalles, impossibles en jouant des cordes voisines. Tes solos sortent du côté « gamme qui monte » et sonnent plus modernes et plus mélodiques.'],
+ burst:['Le vrai geste rapide, celui qu\'on n\'atteint pas en accélérant petit à petit un geste lent.',
+  'C\'est la méthode pour franchir un palier de vitesse. Une fois le principe compris, tu l\'appliques à n\'importe quel passage difficile de tes morceaux.']};
+SHX.forEach(x=>{x.w=SHW[x.id]||null});
 /* case de départ : chaque forme fixe se décale sur tout le manche ; zones : grave, milieu, aigu */
 for(const x of SHX)if(!x.var){const b=x.ev,fs=b.filter(Boolean).map(e=>e[1]);x.b=b;x.f0=Math.min(...fs);x.f1=Math.max(...fs);Object.defineProperty(x,'ev',{get(){return shEv(this)},configurable:true})}
 P.set.shf={...(P.set.shf||{})};
@@ -2687,7 +2711,7 @@ function tabOf(x,E){E=E||x.ev;const per=x.sub*(x.sub===6?2:4),pk=picks(E),lines=
 function drawShred(){const c=P.set.shx,x=shOf(c.id),st=shSt(x);
   const ts=[...new Set(SHX.map(y=>y.t))];
   $('#sh-list').innerHTML=ts.map(t=>'<div class="tgp"><span class="gl">'+t+'</span><div class="seg">'+SHX.filter(y=>y.t===t).map(y=>'<button type="button" data-id="'+y.id+'" aria-pressed="'+(y.id===x.id)+'">'+y.n+'</button>').join('')+'</div></div>').join('');
-  $('#sh-n').textContent=x.n;$('#sh-g').textContent=x.g;
+  $('#sh-n').textContent=x.n;$('#sh-g').textContent=x.g;$('#sh-w').innerHTML=x.w?'<p><b>Ce que ça développe</b>'+x.w[0]+'</p><p><b>Sur le manche</b>'+x.w[1]+'</p>':'';
   $('#sh-meta').textContent=x.t+' · '+(x.sub===6?'6 notes par temps (sextolets)':x.sub===4?'4 notes par temps (doubles croches)':x.sub+' notes par temps')+' · départ conseillé '+x.a+' bpm, objectif '+x.z+' bpm';
   drawShVar(x);drawShFx(x);$('#sh-tabs').innerHTML=tabOf(x);
   $('#sh-h').innerHTML=x.h.map(t=>'<li>'+t+'</li>').join('');
