@@ -380,6 +380,11 @@ input[type=range]{accent-color:var(--acc);width:min(220px,100%)}
 .sc-run p{margin:0;flex:1 1 320px;font-weight:600}#sc-fb.ok{color:var(--ok)}#sc-fb.ko{color:var(--ko)}
 .sc-trk{flex:0 1 220px;height:6px;background:#2a2c32;border-radius:3px;overflow:hidden}.sc-trk i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
 .m.nx{outline:3px solid var(--acc);outline-offset:3px;animation:ring 1.6s var(--ease) infinite}
+.sc-use{margin-top:26px;border-top:2px solid #2a2c32;padding-top:14px;max-width:80ch}.sc-use h2{margin:0 0 12px}
+.sc-w{display:grid;grid-template-columns:max-content 1fr;gap:10px 22px}.sc-w b{font:800 12px/1.6 var(--disp);letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}.sc-w p{margin:0}.sc-w i{font-style:normal;color:var(--ink);font-weight:700}
+.sc-w .av{color:#e8a0a0}
+@media(max-width:560px){.sc-w{grid-template-columns:1fr;gap:2px}.sc-w p{margin-bottom:10px}}
+.sc-ctx{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:14px}.sc-sug{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sc-sug .mut{font-size:14px}
 .sc-doc{margin-top:26px;border-top:2px solid #2a2c32;padding-top:14px;max-width:80ch}
 .sc-doc summary{cursor:pointer;font:800 20px/1.2 var(--disp);letter-spacing:.03em;text-transform:uppercase;color:var(--mut)}
 .sc-doc summary:hover{color:var(--ink)}
@@ -833,6 +838,7 @@ button.nn-row:hover{border-color:var(--mut)}
   <div class="band cfg"><div class="in">
     <div class="chips" id="sc-roots"></div>
     <div id="sc-list"></div>
+    <div class="sc-ctx"><label class="row" style="gap:8px">Je joue sur… <select class="s" id="sc-ctx"></select></label><div class="sc-sug" id="sc-sug" aria-live="polite"></div></div>
   </div></div>
   <div class="band"><div class="in">
     <div class="chd">
@@ -849,7 +855,7 @@ button.nn-row:hover{border-color:var(--mut)}
     <div class="sc-run" id="sc-run" hidden><p id="sc-fb" aria-live="polite"></p><span class="sc-trk"><i id="sc-p"></i></span><button class="btn" type="button" id="sc-stop">Arrêter</button></div>
     <div class="scroll"><div id="sc-b"></div></div>
     <p class="hint" id="sc-bh" style="margin-top:8px"></p>
-    <details class="sc-doc" id="sc-doc"></details>
+    <div class="sc-use"><h2>Quand l'utiliser</h2><div class="sc-w" id="sc-doc"></div></div>
   </div></div>
   <div class="band lk" id="lk"><div class="in">
     <h2>Relier les gammes</h2>
@@ -2323,6 +2329,42 @@ const SCX=[
 P.set.sc={root:9,id:'pmin',box:0,lab:'iv',spd:90,ud:true,...(P.set.sc||{})};
 P.gt.scb=P.gt.scb||{};
 const scs=()=>P.set.sc,scOf=id=>SCX.find(x=>x.id===id)||SCX[0];
+const SCW={
+ pmin:{gt:'Jimmy Page, Angus Young, Slash.',av:'Sur un accord majeur joyeux, la ♭3 tenue sonne faux : pousse-la en bend vers la 3, ou prends la pentatonique majeure.',nk:[[5],'la 4, en bend vers la 5, puis retour sur la fondamentale : le geste de base du rock.'],br:'Ajoute la ♭5 : gamme blues. Ajoute la 2 et la ♭6 : mineur naturel. Ajoute la 2 et la 6 : dorien.'},
+ pmaj:{gt:'Dickey Betts (Allman Brothers), Mark Knopfler, Albert Lee.',av:'Sur un accord mineur, sa 3 majeure frotte avec l\'accord : change de gamme.',nk:[[4],'la 3 : c\'est elle qui rend la gamme joyeuse. Arrive dessus en glissant depuis la 2.'],br:'Ajoute la 4 et la 7 : gamme majeure. Ajoute la ♭7 à la place de la 7 : mixolydien.'},
+ blues:{gt:'B.B. King, Stevie Ray Vaughan, Eric Clapton.',av:'Ne t\'arrête jamais sur la ♭5 : tenue, elle sonne faux.',nk:[[6],'la ♭5, la note bleue : un passage rapide entre la 4 et la 5.'],br:'C\'est la pentatonique mineure + une note : tes boîtes de penta servent telles quelles.'},
+ bmaj:{gt:'Chuck Berry, B.B. King, Albert Lee.',av:'Sur les accords IV et V du blues, la ♭3 peut frotter : garde-la surtout pour l\'accord I.',nk:[[3],'la ♭3, glissée vers la 3 : le son rock\'n\'roll.'],br:'C\'est la pentatonique majeure + la ♭3. Mélangée à la blues mineure, elle donne le son de B.B. King.'},
+ ion:{gt:'Brian May, Mark Knopfler.',av:'Ne déroule pas la gamme de haut en bas : vise les notes de l\'accord en cours. La 4 tenue frotte sur l\'accord I.',nk:[[4,11],'la 3 dit « majeur », la 7 tire vers la fondamentale juste au-dessus.'],br:'Retire la 4 et la 7 : pentatonique majeure. Ses 6 autres modes utilisent exactement les mêmes notes.'},
+ dor:{gt:'Carlos Santana, David Gilmour.',av:'Si la grille contient un accord sur la ♭6 (Fa en La mineur), la 6 frotte : prends le mineur naturel.',nk:[[9],'la 6 : c\'est la seule note qui le sépare du mineur naturel, fais-la entendre.'],br:'Pentatonique mineure + la 2 et la 6. Baisse la 6 d\'une case : mineur naturel.'},
+ phr:{gt:'Kirk Hammett, Dimebag Darrell, le flamenco.',av:'Sur une grille mineure ordinaire, le ♭2 sonne étrange : garde-le pour les riffs sombres et les accords qui restent.',nk:[[1],'le ♭2, une case au-dessus de la fondamentale : le son espagnol et métal.'],br:'Le mineur naturel avec la 2 baissée d\'une case.'},
+ lyd:{gt:'Joe Satriani, Steve Vai.',av:'Sur un accord de 7 ou une grille majeure classique, la ♯4 sonne faux : réserve-le aux accords majeurs qui durent.',nk:[[6],'la ♯4 : appuie-toi dessus pour le côté flottant, rêveur.'],br:'La gamme majeure avec la 4 montée d\'une case.'},
+ mixo:{gt:'Jerry Garcia, Duane Allman.',av:'Sur un accord 7M (Do7M), la ♭7 frotte avec la 7 de l\'accord : prends la gamme majeure.',nk:[[10],'la ♭7 : elle donne le côté rock et bluesy à une gamme majeure.'],br:'La gamme majeure avec la 7 baissée. Retire la 4 et la ♭7 : pentatonique majeure.'},
+ aeo:{gt:'Gary Moore, Iron Maiden, Kirk Hammett.',av:'Sur un groove dorien ou un accord m6, la ♭6 frotte.',nk:[[8],'la ♭6 : c\'est la note triste. Pose-la puis descends sur la 5.'],br:'Pentatonique mineure + la 2 et la ♭6. Mêmes notes que la gamme majeure trois cases plus haut (La mineur = Do majeur).'},
+ loc:{gt:'Rare en solo : surtout le métal extrême et le jazz.',av:'Sur un accord mineur ordinaire, la ♭5 casse l\'accord : il ne marche que sur un accord m7♭5.',nk:[[6],'la ♭5 : elle rend la gamme instable, impossible à poser.'],br:'Le phrygien avec la 5 baissée d\'une case.'},
+ harm:{gt:'Yngwie Malmsteen, Randy Rhoads.',av:'Sur les accords I et IV, la 7 peut sonner forcée : sers-t\'en surtout sur l\'accord V (Mi7 en La mineur).',nk:[[11],'la 7, une case sous la fondamentale : elle crée la tension, résous-la sur la fondamentale.'],br:'Le mineur naturel avec la 7 montée d\'une case.'},
+ mel:{gt:'Allan Holdsworth, Pat Metheny, Frank Gambale.',av:'Si la grille contient l\'accord sur la ♭6 (Fa en La mineur), la 6 frotte.',nk:[[9,11],'la 6 et la 7 : un mineur qui monte vers la lumière.'],br:'Le mineur naturel avec la 6 et la 7 montées. Ou la gamme majeure avec la 3 baissée.'},
+ phd:{gt:'Dick Dale, Yngwie Malmsteen, le flamenco.',av:'Pas pour tout un morceau mineur : elle marche sur l\'accord V majeur, ou sur un riff qui reste sur un seul accord majeur.',nk:[[1,4],'le ♭2 et la 3 : l\'écart d\'un ton et demi entre eux donne le son oriental.'],br:'Le 5e mode du mineur harmonique : en La mineur harmonique, sur l\'accord Mi, c\'est le phrygien dominant de Mi.'}
+};
+SCX.forEach(x=>Object.assign(x,SCW[x.id]||{}));
+const SCTX=[
+ ['','choisis ce que tu accompagnes'],
+ ['min','un accord mineur',[['pmin','la plus sûre'],['dor','plus groovy'],['aeo','plus sombre']]],
+ ['maj','un accord majeur',[['pmaj','la plus sûre'],['ion','plus complète'],['lyd','plus rêveuse']]],
+ ['dom','un accord de 7 (A7, E7…)',[['mixo','la plus juste'],['bmaj','son blues'],['pmin','son rock, avec des bends']]],
+ ['blues','une grille blues',[['pmin','la plus sûre'],['blues','plus de grain'],['bmaj','pour un shuffle joyeux']]],
+ ['rock','du rock, du hard rock',[['pmin','la plus sûre'],['blues','plus bluesy'],['mixo','sur les riffs majeurs']]],
+ ['métal','du métal',[['aeo','la plus sûre'],['phr','plus sombre'],['harm','néoclassique']]],
+ ['funk','du funk',[['dor','sur un accord mineur'],['mixo','sur un accord de 7'],['pmin','la plus sûre']]],
+ ['jazz','du jazz, de la fusion',[['dor','sur m7'],['mel','plus moderne'],['lyd','sur 7M']]],
+ ['pop','de la pop, de la chanson',[['ion','la plus juste'],['pmaj','la plus sûre']]],
+ ['ballad','une ballade mélancolique',[['aeo','la plus juste'],['pmin','la plus sûre'],['dor','plus douce']]],
+ ['orient','du néoclassique, de l\'oriental',[['harm','en mineur'],['phd','sur l\'accord majeur']]]
+];
+P.set.scx=P.set.scx||'';
+function drawScCtx(){const c=scs(),k=P.set.scx,t=SCTX.find(x=>x[0]===k)||SCTX[0];
+  $('#sc-ctx').innerHTML=SCTX.map(x=>'<option value="'+x[0]+'"'+(x[0]===k?' selected':'')+'>'+x[1]+'</option>').join('');
+  $('#sc-sug').innerHTML=t[2]?t[2].map(([id,w])=>'<button type="button" class="chip" data-sg="'+id+'" aria-pressed="'+(id===c.id)+'">'+scOf(id).n+' <span class="mut">· '+w+'</span></button>').join('')+'<span class="mut">Fondamentale : la note de ton accord ou de ta tonalité (Lam → La).</span>':''}
+
 const SR={play:null,run:null,cur:null,src:[]};
 const spellX=(root,i,sc)=>spell(root,i,{iv:sc.iv,deg:{1:1,8:5,...(sc.deg||{})}});
 const labX=(i,sc)=>(sc.lab&&sc.lab[i])||SLAB[i];
@@ -2339,7 +2381,8 @@ function drawSc(){const c=scs(),sc=scOf(c.id),root=c.root,nb=nbOf(sc);if(c.box>=
   $('#sc-full').innerHTML=sc.iv.map(i=>'<b>'+spellX(root,i,sc)+'</b>').join(' · ')+'<span class="sc-f">Formule : '+sc.iv.map(i=>labX(i,sc)).join(' ')+'</span>';
   $('#sc-box').innerHTML='<button type="button" data-x="-1" aria-pressed="'+(c.box<0)+'">Tout le manche</button>'+Array.from({length:nb},(_,i)=>'<button type="button" data-x="'+i+'" aria-pressed="'+(c.box===i)+'">Position '+(i+1)+'</button>').join('');
   $('#sc-lab').value=c.lab;$('#sc-spd').value=c.spd;$('#sc-ud').checked=c.ud;
-  $('#sc-doc').innerHTML='<summary>Notice : pourquoi et comment l\'utiliser</summary><dl><dt>Sa couleur</dt><dd>'+sc.c+'</dd><dt>Quand l\'utiliser</dt><dd>'+sc.u+'</dd><dt>Styles</dt><dd>'+sc.s+'</dd><dt>Astuce</dt><dd>'+sc.t+'</dd></dl>';
+  {const nk=sc.nk?'la note qui fait tout ici : '+sc.nk[0].map(i=>'<i>'+spellX(root,i,sc)+'</i> ('+labX(i,sc)+')').join(' et ')+'. '+sc.nk[1].charAt(0).toUpperCase()+sc.nk[1].slice(1):'';
+  $('#sc-doc').innerHTML='<b>Le son</b><p>'+sc.c+'</p><b>Styles</b><p>'+sc.s+(sc.gt?' Pour l\'entendre : '+sc.gt:'')+'</p><b>Sur quels accords</b><p>'+sc.u+'</p>'+(sc.av?'<b>À éviter</b><p class="av">'+sc.av+'</p>':'')+(nk?'<b>Pour bien sonner</b><p>'+nk.charAt(0).toUpperCase()+nk.slice(1)+'</p>':'')+'<b>Astuce</b><p>'+sc.t+'</p>'+(sc.br?'<b>Pont</b><p>'+sc.br+'</p>':'');drawScCtx()}
   const off=c.box<0;$('#sc-play').disabled=off;$('#sc-mic').disabled=off;
   $('#sc-play').textContent=SR.play?'Arrêter':'Écouter';$('#sc-mic').textContent=SR.run?'Arrêter':'Jouer avec le micro';
   const best=P.gt.scb[root+'-'+sc.id+'-'+c.box+(c.ud?'-ud':'')];
@@ -2524,6 +2567,8 @@ $('#lk-mic').onclick=async()=>{if(G.on){gStop();lkBtns();lkNow();return}await gS
 
 $('#sc-roots').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)setSc({root:+b.dataset.r})});
 $('#sc-list').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)setSc({id:b.dataset.id,box:0})});
+$('#sc-ctx').addEventListener('change',e=>{P.set.scx=e.target.value;save();drawScCtx()});
+$('#sc-sug').addEventListener('click',e=>{const b=e.target.closest('[data-sg]');if(b)setSc({id:b.dataset.sg,box:0})});
 $('#sc-box').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b)setSc({box:+b.dataset.x})});
 $('#sc-lab').onchange=e=>{P.set.sc.lab=e.target.value;save();drawScBoard()};
 $('#sc-spd').onchange=e=>{P.set.sc.spd=+e.target.value;save()};
