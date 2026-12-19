@@ -2039,7 +2039,7 @@ function yin(buf,sr,d){const W=2048,tMin=Math.max(2,Math.floor(sr/900)),tMax=Mat
   let run=0;d[0]=1;for(let t=1;t<=tMax;t++){run+=d[t];d[t]=run?d[t]*t/run:1}
   let tau=-1;for(let t=tMin;t<=tMax;t++){if(d[t]<.13){while(t+1<=tMax&&d[t+1]<d[t])t++;tau=t;break}}
   if(tau<0){let mn=1;for(let t=tMin;t<=tMax;t++)if(d[t]<mn){mn=d[t];tau=t}if(tau<0||mn>.35)return null;if(tau>=tMax)return null}const a=d[tau-1],b=d[tau],c=d[tau+1]??b,den=a-2*b+c,sh=den?(a-c)/(2*den):0;
-  return {hz:sr/(tau+sh),cl:1-b}}
+  d.tm=tMax;d.sr=sr;return {hz:sr/(tau+sh),cl:1-b}}
 
 async function gStart(es){const err=$(typeof es==='string'?es:'#g-err');err.textContent='';
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){err.textContent='Le micro n\'est pas accessible ici. Ouvre l\'application depuis le raccourci du bureau pour utiliser cet onglet.';return}
@@ -2080,11 +2080,13 @@ function loopG(){if(!G.on)return;G.raf=requestAnimationFrame(loopG);const a=AC,b
   const p=yin(buf,a.sampleRate,G.d);if(!p||p.cl<(CLAR[gs().sens]||.8)){G.cnt=0;why('blur','J\'entends du son mais pas une note nette : une seule corde, son clair sans effet, et ne parle pas en jouant.');return}
   if(V==='outils'){tuFeed(p.hz);return}
   const mf=69+12*Math.log2(p.hz/440);let m=Math.round(mf);if(m<36||m>84){G.cnt=0;return}
+  const tg=V==='jouer'?gTarget():null,tm=tg?MIDI[tg.s]+tg.f:null;if(tg&&gMatch(tg,m))m=tm;
   /* the same note heard one octave apart from one frame to the next is still the same note: keep the lower one */
   if(G.lastM!=null&&m!==G.lastM&&(m-G.lastM)%12===0&&Math.abs(m-G.lastM)<=12){G.cnt++;m=Math.min(m,G.lastM);G.lastM=m}
   else if(m===G.lastM)G.cnt++;else{G.lastM=m;G.cnt=1;G.armed=true;G.since=now}
   heard(m,(mf-Math.round(mf))*100);why('ok','Note entendue : '+nm(m%12)+'.');
-  if(G.cnt>=4&&G.armed&&now-G.lastFire>250&&now-G.onset>=110&&now-G.since>=60){G.armed=false;G.lastFire=now;G.env=r;V==='gammes'?(LK.run?lkHeard(m):scHeard(m)):V==='repertoire'?rpHeard(m):gHeard(m)}}
+  const need=tg?(m===tm?3:9):4;
+  if(G.cnt>=need&&G.armed&&now-G.lastFire>250&&now-G.onset>=(tg?90:110)&&now-G.since>=60){G.armed=false;G.lastFire=now;G.env=r;V==='gammes'?(LK.run?lkHeard(m):scHeard(m)):V==='repertoire'?rpHeard(m):gHeard(m)}}
 
 function heard(m,c){const b=$('#g-note'),n=$('#g-needle');if(m==null){b.textContent='–';b.style.removeProperty('--nc');n.style.left='50%';n.classList.remove('in');return}
   const pc=m%12;b.textContent=nm(pc);b.style.setProperty('--nc',colOf(pc));const x=Math.max(-50,Math.min(50,c));n.style.left=(50+x).toFixed(1)+'%';n.classList.toggle('in',Math.abs(x)<12)}
@@ -2105,7 +2107,11 @@ function gNew(){clearTimeout(G.nextQ);const g=gs();G.armed=false;G.lastFire=perf
     G.q={mode:'sweep',pc,list,i:0,t0:performance.now(),bad:null};list[0].t0=G.q.t0}
   else{const p=gPool();if(!p.length){G.q=null;drawG();return}const [s,f]=gPick(p);G.q={mode:g.mode,s,f,pc:pcOf(s,f),t0:performance.now(),first:null,res:null,bad:null,lock:false}}
   gFb('');drawG()}
-const gMatch=(t,m)=>mEq(m,MIDI[t.s]+t.f);
+/* a laptop mic barely hears the low strings' fundamental: it reports a harmonic (octave, octave + fifth, two octaves).
+   So besides the note itself, accept a heard note when the sound really repeats at the period of the expected note. */
+function perAt(T){const d=G.d;if(!d||!d.tm)return false;const tau=d.sr/(440*2**((T-69)/12)),lo=Math.floor(tau*.985),hi=Math.ceil(tau*1.015);if(lo<2||hi>d.tm)return false;let mn=1;for(let t=lo;t<=hi;t++)if(d[t]<mn)mn=d[t];return mn<.1}
+const gMatch=(t,m)=>{const T=MIDI[t.s]+t.f,k=m-T;if(k===0)return true;return [-12,12,19,24,28,31].includes(k)&&perAt(T)};
+const gTarget=()=>{const q=G.q;if(!q||q.lock||q.mode==='chord')return null;return q.mode==='sweep'?q.list[q.i]:q};
 function gRec(s,f,ok,ms){const k=s+'-'+f,x={n:0,ok:0,t:0,l:0,...(P.gt.c[k]||{})};x.n++;if(ok){x.ok++;x.t=x.t?Math.round(x.t*.7+ms*.3):Math.round(ms)}x.l=Date.now();P.gt.c[k]=x;
   const d=today(),h=P.gt.h[d]||(P.gt.h[d]={n:0,ok:0,tt:0,tn:0});h.n++;if(ok){h.ok++;if(ms>0&&ms<30000){h.tt+=Math.round(ms);h.tn++}}save()}
 function gSes(ok,ms){const z=G.ses;z.n++;if(ok){z.ok++;z.st++;z.best=Math.max(z.best,z.st);if(ms){z.tt+=ms;z.tn++}}else z.st=0}
