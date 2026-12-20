@@ -99,7 +99,7 @@ def mettre_a_jour():
 
 
 # ---------- Rappels de séance ----------
-TITRES = {"matin": "Séance du matin", "soir": "Séance du soir"}
+TITRES = {"matin": "Séance du matin", "apresmidi": "Séance de l'après-midi", "soir": "Séance du soir"}
 MESSAGE = "C'est l'heure de prendre ta guitare : ton programme t'attend."
 MARQUE_CRON = "# notes-du-manche-rappel"
 AGENTS = os.path.expanduser("~/Library/LaunchAgents")
@@ -126,7 +126,7 @@ def afficher_rappel(seance):
 
 def programmer_rappels(cfg):
     """Programme (ou retire) un rappel quotidien par séance, pour l'utilisateur seulement."""
-    seances = ([("matin", cfg["m"]), ("soir", cfg["s"])] if cfg.get("s") else [("seance", cfg["m"])]) if cfg.get("on") else []
+    seances = (([("matin", cfg["m"])] + ([("apresmidi", cfg["a"])] if cfg.get("a") else []) + [("soir", cfg["s"])]) if cfg.get("s") else [("seance", cfg["m"])]) if cfg.get("on") else []
     commande = [sys.executable, os.path.abspath(__file__), "--rappel"]
     if sys.platform == "darwin":
         import glob
@@ -239,7 +239,7 @@ class Gestion(http.server.SimpleHTTPRequestHandler):
         try:
             cfg = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
             heure = re.compile(r"([01]\d|2[0-3]):[0-5]\d")
-            if not heure.fullmatch(str(cfg.get("m", ""))) or (cfg.get("s") and not heure.fullmatch(str(cfg["s"]))):
+            if not heure.fullmatch(str(cfg.get("m", ""))) or any(cfg.get(k) and not heure.fullmatch(str(cfg[k])) for k in ("a", "s")):
                 raise ValueError("heure invalide")
             programmer_rappels(cfg)
             rep = {"ok": True}

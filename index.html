@@ -220,6 +220,23 @@ input.q:focus{border-color:var(--acc);outline:0}
 .fm b{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:800 17px var(--disp);background:var(--rc);color:var(--rt)}
 .fm span{font-weight:700;font-size:16px}
 .dsc{max-width:70ch;margin:18px 0 10px;font-size:18px}
+.cbu{margin:6px 0 22px;padding:14px 18px 18px;border-radius:8px;background:var(--pan2);max-width:900px}
+.cbu summary{cursor:pointer;font:800 18px/1.2 var(--disp);letter-spacing:.04em;text-transform:uppercase;color:var(--ink)}
+.cb-r{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px;margin:16px 0 6px}
+.cb-r div{display:grid;justify-items:center;gap:4px;padding:6px 0;border-radius:5px;background:#1c1e23;font-size:13px;color:var(--mut)}
+.cb-r div.on{background:#262930;color:var(--ink)}
+.cb-r i{font-style:normal;font-size:11px;opacity:.8}
+.cb-r b{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:800 14px var(--disp);background:var(--rc);color:var(--rt)}
+.cb-r b.x{border:2px dashed var(--rc);background:transparent;color:var(--ink)}
+.cb-r span{font-weight:700}
+.cb-cap{font-size:14px;color:var(--mut);margin:0 0 14px}
+.cb-l{display:grid;grid-template-columns:max-content max-content 1fr;gap:10px 14px;align-items:start;margin:0 0 14px}.cb-l span{padding-top:5px;line-height:1.4}
+.cb-l b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:800 13px var(--disp);background:var(--rc);color:var(--rt)}
+.cb-l strong{font-weight:800}
+.cb-st{margin:0 0 8px;font-size:16px;line-height:1.9}
+.cb-st em{font-style:normal;font-size:13px;color:var(--mut);padding:2px 8px;border:1px solid #3a3d44;border-radius:20px;margin:0 6px;white-space:nowrap}
+.cb-cmp{margin:6px 0 0;font-size:15px}.cb-cmp button{font:inherit;font-weight:700;color:var(--acc);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
+@media(max-width:620px){.cb-r{grid-template-columns:repeat(7,minmax(0,1fr))}.cb-l{grid-template-columns:max-content 1fr}.cb-l span.cb-why{grid-column:1/-1;margin:-4px 0 6px}}
 .m.cr{background:var(--rc);color:var(--rt)}
 .shh{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:48px}
 .shh h2{margin-right:auto}
@@ -499,6 +516,8 @@ input[type=range]{accent-color:var(--acc);width:min(220px,100%)}
 .pg-foot{gap:12px;margin-top:22px;align-items:center}
 .pg-rem{margin-top:34px;padding-top:4px;border-top:1px solid var(--line)}
 .rm-row{gap:14px 22px;align-items:center;flex-wrap:wrap}
+.pg-sn{font:600 15px/1 var(--body,inherit);letter-spacing:0;text-transform:none;color:var(--mut);margin-left:14px}
+.pw-ps{display:block;margin-top:6px}
 .rm-ck{display:flex;gap:10px;align-items:center;font-weight:600;cursor:pointer}
 .rm-ck input{width:20px;height:20px;accent-color:var(--acc)}
 .rm-t{display:flex;gap:10px;align-items:center;color:var(--mut);font-weight:600}
@@ -664,7 +683,7 @@ button.nn-row:hover{border-color:var(--mut)}
       <h2 class="pw-h">Ton niveau</h2><div class="pw-cards three" id="pw-lvl"></div>
       <div class="grid">
         <div class="grp" id="pw-ming"><h2>Temps par jour</h2><div class="seg" id="pw-min"><button type="button" data-v="15">15 min</button><button type="button" data-v="20">20 min</button><button type="button" data-v="30">30 min</button><button type="button" data-v="45">45 min</button><button type="button" data-v="60">1 h</button></div></div>
-        <div class="grp"><h2>Séances</h2><div class="seg" id="pw-ses"><button type="button" data-v="1">Une par jour</button><button type="button" data-v="2">Deux par jour (matin et soir)</button></div></div>
+        <div class="grp" id="pw-sesg"><h2>Séances</h2><div class="seg" id="pw-ses"><button type="button" data-v="1">Une par jour</button><button type="button" data-v="2">Deux par jour (matin et soir)</button><button type="button" data-v="3">Trois par jour (matin, après-midi, soir)</button></div></div>
       </div>
       <p class="pw-pv" id="pw-pv"></p>
       <div class="row"><button class="btn p" type="button" id="pw-go">Créer mon programme</button><button class="btn" type="button" id="pw-cancel">Annuler</button></div>
@@ -686,6 +705,7 @@ button.nn-row:hover{border-color:var(--mut)}
         <div class="row rm-row">
           <label class="rm-ck"><input type="checkbox" id="rm-on"> Me rappeler ma séance chaque jour</label>
           <label class="rm-t" id="rm-ml"><span id="rm-mt">Matin</span><input type="time" id="rm-m" value="10:00" required></label>
+          <label class="rm-t" id="rm-al"><span>Après-midi</span><input type="time" id="rm-a" value="14:00" required></label>
           <label class="rm-t" id="rm-sl"><span>Soir</span><input type="time" id="rm-s" value="18:00" required></label>
         </div>
         <p class="hint" id="rm-msg" aria-live="polite"></p>
@@ -1073,6 +1093,7 @@ button.nn-row:hover{border-color:var(--mut)}
       <button class="btn" type="button" id="ch-check">Vérifier à la guitare</button>
     </div>
     <p id="ch-d" class="dsc"></p>
+    <details class="cbu" id="ch-bu" open><summary>Comment il se construit</summary><div id="ch-build"></div></details>
     <div class="scroll"><div id="cb"></div></div>
     <p class="hint" id="ch-nh" style="margin-top:8px"></p>
     <div class="shh">
@@ -1745,6 +1766,7 @@ function drawCh(){const c=cc(),T=tById(c.type),root=c.root;$('#ch-zone').value=c
   $('#ch-types').innerHTML=gs.map(g=>'<div class="tgp"><span class="gl">'+g+'</span><div class="seg">'+TYPES.filter(t=>t.g===g).map(t=>'<button type="button" data-t="'+t.id+'" aria-pressed="'+(t.id===c.type)+'" title="'+t.fr+'">'+t.chip+'</button>').join('')+'</div></div>').join('');
   $('#ch-name').textContent=chName(root,T);$('#ch-full').textContent=T.fr+' de '+spell(root,0,T);
   $('#ch-fm').innerHTML=T.iv.map(i=>{const [bg,tx]=ROLE[role(i)];return '<div style="--rc:'+bg+';--rt:'+tx+'"><b>'+labOf(i,T)+'</b><span>'+spell(root,i,T)+'</span></div>'}).join('');
+  drawChBuild(root,T);
   $('#ch-d').textContent=T.d+((T.opt||[]).length?' Notes facultatives sur les formes : '+T.opt.map(i=>labOf(i,T)).join(', ')+'.':'');
   const all=curList();if(C.sel&&!all.some(v=>v.id===C.sel.id))C.sel=null;const sel=C.sel;
   $('#cb').innerHTML=board((s,f)=>{const pc=pcOf(s,f),i=ivOf(root,T,pc);if(i==null)return;const [bg,tx]=ROLE[role(i)];const inS=sel&&sel.f[s]===f;
@@ -1756,7 +1778,25 @@ function drawCh(){const c=cc(),T=tById(c.type),root=c.root;$('#ch-zone').value=c
       return '<button type="button" class="sh" data-v="'+v.id+'" aria-pressed="'+(sel&&sel.id===v.id)+'">'+diag(v,root,T)+'<span class="cap">'+cap+'</span><span class="cap2">'+v.n+' cordes'+(v.barre?' · barré':'')+inv2+'</span></button>'}).join(''):'<p class="empty">Aucune forme jouable avec ces filtres. Essaie une autre zone ou un autre nombre de cordes.</p>';
   const mb=$('#ch-more');mb.hidden=all.length<=18;mb.textContent=C.more?'Montrer moins':'Voir les '+all.length+' formes'}
 
+
+/* how a chord is built: named intervals, distance in frets on one string, stacked thirds */
+const IVN={'R':['Tonique','la note qui donne son nom à l\'accord.'],'2':['Seconde','remplace la tierce : ni majeur ni mineur, son ouvert.'],'♭3':['Tierce mineure','c\'est elle qui rend l\'accord mineur, plus sombre.'],'3':['Tierce majeure','c\'est elle qui rend l\'accord majeur, lumineux.'],'4':['Quarte','remplace la tierce et demande à redescendre vers elle.'],'♭5':['Quinte diminuée','rend l\'accord instable, il veut bouger.'],'5':['Quinte juste','renforce l\'accord sans changer sa couleur : on peut souvent l\'omettre.'],'♯5':['Quinte augmentée','rend l\'accord flottant, en suspens.'],'6':['Sixte','ajoute une couleur douce, un peu rétro.'],'♭7':['Septième mineure','ajoute une tension bluesy qui veut avancer.'],'7':['Septième majeure','ajoute une couleur douce et jazzy.'],'♭♭7':['Septième diminuée','encore une tierce mineure empilée : tension maximale.'],'♭9':['Neuvième mineure','la ♭2 une octave plus haut : tension forte, sombre.'],'9':['Neuvième','la seconde une octave plus haut : couleur riche, ouverte.'],'♯9':['Neuvième augmentée','frotte contre la tierce majeure : le son « Hendrix ».'],'11':['Onzième','la quarte une octave plus haut.'],'13':['Treizième','la sixte une octave plus haut.']};
+const GAPN={1:'demi-ton',2:'seconde',3:'tierce mineure',4:'tierce majeure',5:'quarte',6:'triton',7:'quinte'};
+const CMP={maj:'m',m:'maj','7':'m7',m7:'7',maj7:'m7'};
+function drawChBuild(root,T){const ivs=T.iv,lab=i=>labOf(i,T),cs=n=>n+' case'+(n>1?'s':'');
+  const at={};for(const i of ivs)at[i>12?i-12:i]=i;
+  const ruler=Array.from({length:13},(_,k)=>{const i=at[k],pc=(root+k)%12;if(i==null)return '<div><i>'+k+'</i><span style="opacity:.55">'+nm(pc)+'</span></div>';const [bg,tx]=ROLE[role(i)];
+    return '<div class="on"><i>'+(k?'+'+k:'0')+'</i><b'+(i>12?' class="x"':'')+' style="--rc:'+bg+';--rt:'+tx+'">'+lab(i)+'</b><span>'+spell(root,i,T)+'</span></div>'}).join('');
+  const list=ivs.map(i=>{const n=IVN[lab(i)]||[lab(i),''],[bg,tx]=ROLE[role(i)],d=i===0?'':i>12?'une octave + '+cs(i-12)+' au-dessus de la tonique : ':cs(i)+' au-dessus de la tonique : ';
+    return '<b style="--rc:'+bg+';--rt:'+tx+'">'+lab(i)+'</b><span><strong>'+n[0]+'</strong> · '+spell(root,i,T)+'</span><span class="cb-why">'+d+n[1]+'</span>'}).join('');
+  let st='<b>'+spell(root,0,T)+'</b>';for(let k=1;k<ivs.length;k++){const g=ivs[k]-ivs[k-1];st+='<em>+'+cs(g)+(GAPN[g]?' · '+GAPN[g]:'')+'</em><b>'+spell(root,ivs[k],T)+'</b>'}
+  const o=CMP[T.id]&&tById(CMP[T.id]);let cmp='';
+  if(o){const a=ivs.find(i=>i===3||i===4),b=o.iv.find(i=>i===3||i===4),ex=ivs.filter(i=>i!==a).every(i=>o.iv.includes(i))&&o.iv.length===ivs.length;
+    if(ex)cmp='<p class="cb-cmp">Compare avec <button type="button" data-cmp="'+o.id+'">'+chName(root,o)+'</button> : une seule note change, la tierce ('+spell(root,a,T)+' → '+spell(root,b,o)+', une case '+(b<a?'plus bas':'plus haut')+'). Joue les deux à la suite pour entendre la différence.</p>'}
+  $('#ch-build').innerHTML='<div class="cb-r">'+ruler+'</div><p class="cb-cap">Sur une seule corde, en partant de la tonique : chaque case ajoute un demi-ton. '+(ivs.some(i=>i>12)?'Les notes en pointillé se jouent une octave plus haut. ':'')+'Les couleurs sont celles du manche ci-dessous.</p>'+
+    '<div class="cb-l">'+list+'</div><p class="cb-st"><strong>Empilement :</strong> '+st+'</p>'+(ivs.length>=3&&ivs.slice(1).every((x,k)=>{const g=x-ivs[k];return g===3||g===4})?'<p class="cb-cmp" style="color:var(--mut)">Un accord classique s\'obtient en empilant des tierces : on saute une note de la gamme à chaque fois (Do, Mi, Sol, Si…).</p>':'')+cmp}
 function setCh(o){P.set.ch={...P.set.ch,...o};C.sel=null;C.more=false;save();drawCh()}
+$('#ch-build').addEventListener('click',e=>{const b=e.target.closest('[data-cmp]');if(b)setCh({type:b.dataset.cmp})});
 $('#ch-roots').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)setCh({root:+b.dataset.r})});
 $('#ch-types').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)setCh({type:b.dataset.t})});
 $('#ch-zone').onchange=e=>setCh({zone:e.target.value});$('#ch-size').onchange=e=>setCh({size:e.target.value});
@@ -3092,29 +3132,32 @@ if(window.top===window&&/^https?:$/.test(location.protocol)&&'serviceWorker' in 
 var REM_SRV=new Promise(res=>{if(!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))return res(false);let first=true;
   const hb=()=>fetch('__ping',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const ok=t==='notes-du-manche';if(first){first=false;res(ok)}if(ok)setTimeout(hb,30000)}).catch(()=>{if(first){first=false;res(false)}});hb()});
 /* daily reminders: scheduled on the computer through the launcher's server, or shown by the open app otherwise */
-P.set.rem={on:false,m:'10:00',s:'18:00',...(P.set.rem||{})};
+P.set.rem={on:false,m:'10:00',a:'14:00',s:'18:00',...(P.set.rem||{})};
 var remOS=null,remErr='',remSent='';
-const remTwo=()=>!!(P.prog&&P.prog.ses>1);
-function remDraw(){const r=P.set.rem,two=remTwo();if(!$('#rm-on'))return;
-  $('#rm-on').checked=r.on;$('#rm-m').value=r.m;$('#rm-s').value=r.s;$('#rm-sl').hidden=!two;$('#rm-mt').textContent=two?'Matin':'Heure';
-  $('#rm-m').disabled=$('#rm-s').disabled=!r.on;
-  const when=two?r.m.replace(':','h')+' et '+r.s.replace(':','h'):r.m.replace(':','h');
-  $('#rm-msg').textContent=!r.on?'Coche la case pour recevoir un rappel chaque jour à l\'heure choisie'+(two?' : un pour la séance du matin, un pour celle du soir.':'.')
+const remN=()=>P.prog?Math.min(3,P.prog.ses||1):1,remTwo=()=>remN()>1;
+/* the reminder times in use: [key, time, notification title] */
+const remList=()=>{const r=P.set.rem,n=remN();return n>=3?[['m',r.m,'Séance du matin'],['a',r.a,'Séance de l\'après-midi'],['s',r.s,'Séance du soir']]:n===2?[['m',r.m,'Séance du matin'],['s',r.s,'Séance du soir']]:[['m',r.m,'Ta séance de guitare']]};
+const remSig=()=>{const r=P.set.rem;return JSON.stringify([r.on,remList().map(x=>x[1])])};
+function remDraw(){const r=P.set.rem,n=remN(),two=n>1;if(!$('#rm-on'))return;
+  $('#rm-on').checked=r.on;$('#rm-m').value=r.m;$('#rm-a').value=r.a;$('#rm-s').value=r.s;$('#rm-sl').hidden=!two;$('#rm-al').hidden=n<3;$('#rm-mt').textContent=two?'Matin':'Heure';
+  $('#rm-m').disabled=$('#rm-a').disabled=$('#rm-s').disabled=!r.on;
+  const hs=remList().map(x=>x[1].replace(':','h')),when=hs.length>1?hs.slice(0,-1).join(', ')+' et '+hs[hs.length-1]:hs[0];
+  $('#rm-msg').textContent=!r.on?'Coche la case pour recevoir un rappel chaque jour à l\'heure choisie'+(n>=3?' : un pour chacune de tes trois séances.':two?' : un pour la séance du matin, un pour celle du soir.':'.')
     :remOS===null?'Enregistrement du rappel…'
     :remOS?'Rappel programmé sur cet ordinateur tous les jours à '+when+', même quand l\'app est fermée. Clique sur « Commencer » dans la notification pour ouvrir l\'app.'
     :remErr?'Le rappel n\'a pas pu être programmé sur l\'ordinateur ('+remErr+'). Tant que l\'app est ouverte, tu seras quand même prévenu à '+when+'.'
     :'Ici, le rappel de '+when+' ne s\'affiche que si l\'app est ouverte. Pour être prévenu même app fermée, installe l\'app sur ton ordinateur avec son lanceur : voir github.com/Ervinbara/notes-du-manche.'}
-async function remSync(){const r=P.set.rem,two=remTwo(),sig=JSON.stringify([r.on,r.m,two?r.s:'']);remSent=sig;remOS=null;remErr='';remDraw();
-  if(await REM_SRV){try{const x=await (await fetch('__rappels',{method:'POST',headers:{'Content-Type':'application/json','X-NDM':'1'},body:JSON.stringify({on:r.on,m:r.m,s:two?r.s:''})})).json();remOS=!!x.ok;remErr=x.ok?'':(x.err||'erreur inconnue')}catch(e){remOS=false;remErr='le lanceur ne répond pas'}}
+async function remSync(){const r=P.set.rem,n=remN(),sig=remSig();remSent=sig;remOS=null;remErr='';remDraw();
+  if(await REM_SRV){try{const x=await (await fetch('__rappels',{method:'POST',headers:{'Content-Type':'application/json','X-NDM':'1'},body:JSON.stringify({on:r.on,m:r.m,a:n>=3?r.a:'',s:n>=2?r.s:''})})).json();remOS=!!x.ok;remErr=x.ok?'':(x.err||'erreur inconnue')}catch(e){remOS=false;remErr='le lanceur ne répond pas'}}
   else remOS=false;
   if(sig===remSent)remDraw()}
 /* rappels décochés : on ne retire les tâches de l'ordinateur que sur un geste de l'utilisateur, jamais au chargement (un autre navigateur ou une page de test ne doit pas effacer les rappels) */
-function remKick(user){const r=P.set.rem;if(typeof REM_SRV==='undefined'||!r)return;remDraw();const sig=JSON.stringify([r.on,r.m,remTwo()?r.s:'']);if(sig===remSent)return;if(!r.on&&!user){remSent=sig;return}remSync()}
+function remKick(user){const r=P.set.rem;if(typeof REM_SRV==='undefined'||!r)return;remDraw();const sig=remSig();if(sig===remSent)return;if(!r.on&&!user){remSent=sig;return}remSync()}
 $('#rm-on').onchange=e=>{P.set.rem.on=e.target.checked;save();if(e.target.checked&&'Notification' in window&&Notification.permission==='default')Notification.requestPermission().catch(()=>{});remKick(true)};
-for(const [id,k] of [['#rm-m','m'],['#rm-s','s']])$(id).onchange=e=>{if(!/^\d\d:\d\d$/.test(e.target.value))return;P.set.rem[k]=e.target.value;save();remKick(true)};
+for(const [id,k] of [['#rm-m','m'],['#rm-a','a'],['#rm-s','s']])$(id).onchange=e=>{if(!/^\d\d:\d\d$/.test(e.target.value))return;P.set.rem[k]=e.target.value;save();remKick(true)};
 /* open app at reminder time with no scheduled task (online page, file, or task refused) */
-setInterval(()=>{const r=P.set.rem;if(!r.on||remOS!==false)return;const d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),two=remTwo();
-  for(const [t,lab] of [[r.m,two?'Séance du matin':'Ta séance de guitare'],[two?r.s:null,'Séance du soir']]){if(!t||t!==hm)continue;const key=today()+' '+t;if(P.set.remLast===key)continue;P.set.remLast=key;save();
+setInterval(()=>{const r=P.set.rem;if(!r.on||remOS!==false)return;const d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  for(const [,t,lab] of remList()){if(!t||t!==hm)continue;const key=today()+' '+t;if(P.set.remLast===key)continue;P.set.remLast=key;save();
     const body='C\'est l\'heure de prendre ta guitare : ton programme t\'attend.';
     try{if('Notification' in window&&Notification.permission==='granted'){const n=new Notification(lab,{body,icon:'icones/icone-192.png',tag:'ndm-rappel'});n.onclick=()=>{window.focus();location.hash='#programme';n.close()}}}catch(e){}
     document.title='⏰ '+lab+' · Notes du manche';setTimeout(()=>{document.title='Notes du manche'},60000)}},20000);
@@ -3259,6 +3302,10 @@ const PGK={
 };
 const PG_GOALS={
  perso:{n:'Sur mesure',t:'Mon programme sur mesure',d:'Je choisis moi-même mes exercices et leur durée. Exemple : échauffement shred puis notes du manche.',mix:[],sty:['blues','rock','pop','funk']},
+ parfait:{n:'Le programme complet',t:'Programme complet : vitesse, manche et accords',d:'3 séances de 30 min (matin, après-midi, soir). Les 10 exercices de shred chaque jour, plus les notes du manche, les accords et les gammes.',fix:{min:90,ses:3},mix:[],sty:['rock','blues','funk','pop'],
+  plan:[[0,'shred',4,'spider'],[0,'shred',3,'trem'],[0,'shred',3,'legato'],[0,'shred',3,'twostr'],[0,'notes',6],[0,'jouer',5],[0,'scale',4],
+        [1,'shred',4,'scale4'],[1,'shred',4,'penta6'],[1,'shred',3,'skip'],[1,'chords',7],[1,'comp',6],[1,'notes',4],
+        [2,'shred',3,'spider'],[2,'shred',4,'sweep3'],[2,'shred',3,'sweep5'],[2,'shred',4,'burst'],[2,'jouer',5],[2,'song',6],[2,'scale',3]]},
  manche:{n:'Connaître le manche par cœur',d:'Nommer et retrouver chaque note, partout, sans réfléchir.',mix:[['notes',.4],['jouer',.3],['scale',.2],['shred',.1]],sty:['blues','rock','pop']},
  impro:{n:'Improviser et jouer des solos',d:'Gammes, phrases, bends : un vocabulaire à placer sur une grille.',mix:[['shred',.15],['scale',.3],['song',.35],['jouer',.2]],sty:['blues','rock','bluesm','funk','pop']},
  accomp:{n:'Accompagner avec les accords',d:'Connaître les formes, changer vite et proprement, tenir le rythme.',mix:[['chords',.3],['comp',.3],['rep',.2],['shred',.2]],sty:['pop','rock','blues','funk','rnb','jazz']},
@@ -3279,20 +3326,25 @@ const pgDay=()=>{const p=P.prog;if(!p)return 0;return Math.max(0,Math.round((new
 const pgRoot=()=>P.prog.lvl==='deb'?9:[9,4,2,7,0,5][pgDay()%6];
 const pgSty=b=>{const g=PG_GOALS[P.prog.goal]||PG_GOALS.complet,l=g.sty;return styOf(l[(pgDay()+(b.k==='comp'?1:0))%l.length])};
 let pgSeq=0;const pgId=()=>'b'+Date.now().toString(36)+(pgSeq++);
-function pgMake(goal,lvl,min,ses,pick){const G0=PG_GOALS[goal],blocks=[],tu=2,free=min-tu*ses;
+function pgMake(goal,lvl,min,ses,pick){const G0=PG_GOALS[goal],blocks=[],tu=2;if(G0.fix){min=G0.fix.min;ses=G0.fix.ses}const free=min-tu*ses;
   const mk=(k,m,s,x)=>{const b={id:pgId(),k,min:Math.max(2,Math.round(m)),s};if(x)b.x=x;if(ST0[k])b.d=ST0[k][lvl]||0;if(k==='notes'&&goal==='manche'&&lvl==='adv')b.d=4;return b};
-  const parts=[];if(goal==='perso'){for(const [k] of PCMP)if(pick&&pick[k])parts.push(k==='shred'?mk('shred',pick[k],0,SH_BY[lvl][0]):mk(k,pick[k],0))}
+  if(G0.plan){for(let s=0;s<ses;s++){blocks.push({id:pgId(),k:'tune',min:tu,s});for(const [ps,k,m,x] of G0.plan)if(ps===s)blocks.push(mk(k,m,s,x))}}
+  else{const parts=[];if(goal==='perso'){for(const [k] of PCMP)if(pick&&pick[k])parts.push(k==='shred'?mk('shred',pick[k],0,SH_BY[lvl][0]):mk(k,pick[k],0))}
   else for(const [k,w] of G0.mix){let m=free*w;if(m<3)continue;
     if(k==='shred'){const pool=SH_BY[lvl],n=Math.max(1,Math.round(m/6)),pick=goal==='vitesse'?pool.slice(0,n):[goal==='impro'?(lvl==='adv'?'burst':'penta6'):(lvl==='adv'?'twostr':'spider')];
       pick.forEach(id=>parts.push(mk('shred',m/pick.length,0,id)))}
     else parts.push(mk(k,m,0))}
   const tot=parts.reduce((a,b)=>a+b.min,0),fix=goal==='perso'?0:free-tot;if(parts.length&&fix)parts[parts.length-1].min=Math.max(2,parts[parts.length-1].min+fix);
-  if(ses>1){let a=0,b2=0;parts.forEach(p=>{if(a<=b2){p.s=0;a+=p.min}else{p.s=1;b2+=p.min}})}
-  for(let s=0;s<ses;s++){blocks.push({id:pgId(),k:'tune',min:tu,s});blocks.push(...parts.filter(p=>p.s===s))}
+  if(ses>1){const t=Array(ses).fill(0);parts.forEach(p=>{const i=t.indexOf(Math.min(...t));p.s=i;t[i]+=p.min})}
+  for(let s=0;s<ses;s++){blocks.push({id:pgId(),k:'tune',min:tu,s});blocks.push(...parts.filter(p=>p.s===s))}}
   for(const b of blocks)if(b.k==='shred'){const x=shOf(b.x),st=shSt(x);if(!st.best&&!Object.keys(st.log||{}).length)st.bpm=x.a+(lvl==='int'?10:lvl==='adv'?25:0)}
   return blocks}
-function pgCreate(goal,lvl,min,ses,pick){const old=P.prog;if(goal==='perso')min=pickMin(pick)+2*ses;P.prog={goal,lvl,min,ses,pick:goal==='perso'?{...pick}:undefined,xp:old&&old.xp||0,start:old&&old.start||today(),log:old&&old.log||{},blocks:pgMake(goal,lvl,min,ses,pick)};save();PG.wiz=null;drawPg()}
+function pgCreate(goal,lvl,min,ses,pick){const old=P.prog,fx=PG_GOALS[goal].fix;if(fx){min=fx.min;ses=fx.ses}if(goal==='perso')min=pickMin(pick)+2*ses;P.prog={goal,lvl,min,ses,pick:goal==='perso'?{...pick}:undefined,xp:old&&old.xp||0,start:old&&old.start||today(),log:old&&old.log||{},blocks:pgMake(goal,lvl,min,ses,pick)};save();PG.wiz=null;drawPg()}
 
+const SESN=n=>n>=3?['Séance du matin','Séance de l\'après-midi','Séance du soir']:n===2?['Séance du matin','Séance du soir']:['Ta séance'];
+const SESW=n=>n>=3?' en trois séances':n===2?' en deux séances':'';
+/* the session that fits the time of day: 3 sessions split at noon and 5 pm, 2 sessions at 2 pm */
+function pgNowSes(){const p=P.prog,h=new Date().getHours();if(!p||p.ses<2)return 0;return p.ses>=3?(h<12?0:h<17?1:2):(h<14?0:1)}
 /* what a block asks today, and how hard */
 function pgInfo(b){const k=b.k;
   if(k==='tune')return {t:'Accorde ta guitare',d:'Joue chaque corde à vide jusqu\'à ce qu\'elle passe au vert.',lv:''};
@@ -3329,14 +3381,14 @@ function drawPg(){const p=P.prog,w=!p||PG.wiz;$('#pg-wiz').hidden=!w;$('#pg-main
   const G0=PG_GOALS[p.goal],day=pgDay();
   $('#pg-t').textContent=G0.t||G0.n;
   {const xp=p.xp||0,lv=1+Math.floor(xp/5),r=xp%5;$('#pg-xp').innerHTML='<b>Niveau '+lv+'</b><span class="pg-tr"><i style="width:'+(r*20)+'%"></i></span><span>'+r+' / 5 vers le niveau '+(lv+1)+'. Après chaque bloc, dis comment c\'était : « Bien » deux fois de suite fait monter l\'exercice d\'un niveau, « Trop facile » tout de suite.</span>'}
-  $('#pg-m').textContent=PG_LV[p.lvl].n+' · '+p.min+' min par jour'+(p.ses>1?' en deux séances':'')+' · jour '+(day+1)+' du programme';
+  $('#pg-m').textContent=PG_LV[p.lvl].n+' · '+p.min+' min par jour'+SESW(p.ses)+' · jour '+(day+1)+' du programme';
   const st=pgStreak();$('#pg-st').innerHTML='<b>'+st+'</b><span>jour'+(st>1?'s':'')+' complet'+(st>1?'s':'')+' de suite</span>';
   const t=new Date(today()+'T12:00');$('#pg-wk').innerHTML=Array.from({length:7},(_,i)=>{const d=new Date(t-(6-i)*864e5),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),f=pgDayFrac(k);
     return '<span class="'+(f>=1?'full':f>0?'part':'')+(i===6?' now':'')+'" title="'+Math.round(f*100)+' %"><i style="--f:'+(f*100).toFixed(0)+'%"></i>'+d.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')+'</span>'}).join('');
   const all=p.blocks,done=all.filter(b=>pgDone(b.id)).length,mins=all.reduce((a,b)=>a+b.min,0);
   $('#pg-sum').textContent=done===all.length&&all.length?'Séance du jour terminée. Bravo, à demain !':done+' bloc'+(done>1?'s':'')+' fait'+(done>1?'s':'')+' sur '+all.length+' · '+mins+' min au total';
   $('#pg-go').textContent=done?'Continuer la séance':'Lancer la séance';$('#pg-go').hidden=done===all.length;
-  let h='';for(let s=0;s<p.ses;s++){if(p.ses>1)h+='<h2 class="pg-ses">'+(s?'Séance du soir':'Séance du matin')+'</h2>';
+  let h='';const sn=SESN(p.ses),cs=pgNowSes();for(let s=0;s<p.ses;s++){if(p.ses>1){const bs=all.filter(b=>b.s===s),dn=bs.filter(b=>pgDone(b.id)).length;h+='<h2 class="pg-ses">'+sn[s]+'<span class="pg-sn">'+bs.reduce((a,b)=>a+b.min,0)+' min'+(dn===bs.length&&bs.length?' · terminée':s===cs?' · maintenant':'')+'</span></h2>'}
     h+=all.map((b,i)=>b.s!==s?'':pgCard(b,i)).join('')}
   $('#pg-list').innerHTML=h;
   if(typeof remKick==='function')remKick();
@@ -3352,17 +3404,18 @@ function pgCard(b,i){const f=pgInfo(b),dn=pgDone(b.id),k=b.k,adj=k!=='tune';
     '<span class="pg-m"><button type="button" data-a="m-" aria-label="Moins de temps">−</button>'+b.min+' min<button type="button" data-a="m+" aria-label="Plus de temps">+</button></span>'+
     '<button type="button" class="pg-s pg-x" data-a="del">Retirer</button></div></div></article>'}
 function drawWiz(){const w=PG.wiz||(PG.wiz=P.prog?{goal:P.prog.goal,lvl:P.prog.lvl,min:P.prog.min,ses:P.prog.ses,pick:{...(P.prog.pick||{shred:5,notes:10})}}:{goal:'perso',lvl:'deb',min:30,ses:1,pick:{shred:5,notes:10}});w.pick=w.pick||{shred:5,notes:10};
-  const per=w.goal==='perso';$('#pw-cmp').hidden=!per;$('#pw-ming').hidden=per;
-  $('#pw-rows').innerHTML=PCMP.map(([k,n,d])=>{const on=!!w.pick[k];return '<div class="pw-row'+(on?' on':'')+'"><label class="ck" style="margin:0"><input type="checkbox" data-k="'+k+'"'+(on?' checked':'')+'> <b>'+n+'</b></label><span class="mut">'+d+'</span><span class="pg-m"><button type="button" data-k="'+k+'" data-d="-1" aria-label="Moins de temps"'+(on?'':' disabled')+'>−</button>'+(w.pick[k]||0)+' min<button type="button" data-k="'+k+'" data-d="1" aria-label="Plus de temps"'+(on?'':' disabled')+'>+</button></span></div>'}).join('')+'<p class="pw-tot">Total : <b>'+(pickMin(w.pick)+2*w.ses)+' min</b> par jour, accordage compris'+(w.ses>1?', en deux séances':'')+'.</p>';
+  const per=w.goal==='perso',fx=PG_GOALS[w.goal].fix;$('#pw-cmp').hidden=!per;$('#pw-ming').hidden=per||!!fx;$('#pw-sesg').hidden=!!fx;
+  $('#pw-rows').innerHTML=PCMP.map(([k,n,d])=>{const on=!!w.pick[k];return '<div class="pw-row'+(on?' on':'')+'"><label class="ck" style="margin:0"><input type="checkbox" data-k="'+k+'"'+(on?' checked':'')+'> <b>'+n+'</b></label><span class="mut">'+d+'</span><span class="pg-m"><button type="button" data-k="'+k+'" data-d="-1" aria-label="Moins de temps"'+(on?'':' disabled')+'>−</button>'+(w.pick[k]||0)+' min<button type="button" data-k="'+k+'" data-d="1" aria-label="Plus de temps"'+(on?'':' disabled')+'>+</button></span></div>'}).join('')+'<p class="pw-tot">Total : <b>'+(pickMin(w.pick)+2*w.ses)+' min</b> par jour, accordage compris'+(w.ses>1?','+SESW(w.ses):'')+'.</p>';
   $('#pw-goal').innerHTML=Object.entries(PG_GOALS).map(([k,g])=>'<button type="button" data-v="'+k+'" aria-pressed="'+(w.goal===k)+'"><b>'+g.n+'</b><span>'+g.d+'</span></button>').join('');
   $('#pw-lvl').innerHTML=Object.entries(PG_LV).map(([k,g])=>'<button type="button" data-v="'+k+'" aria-pressed="'+(w.lvl===k)+'"><b>'+g.n+'</b><span>'+g.d+'</span></button>').join('');
   $$('#pw-min button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===w.min));$$('#pw-ses button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===w.ses));
   $('#pw-cancel').hidden=!P.prog;$('#pw-go').textContent=P.prog?'Refaire mon programme':'Créer mon programme';
   const pv=pgMake(w.goal,w.lvl,w.min,w.ses,w.pick);pgSeq=0;$('#pw-go').disabled=per&&!pickMin(w.pick);
-  $('#pw-pv').innerHTML='<b>Aperçu :</b> '+pv.filter(b=>b.k!=='tune').map(b=>(b.k==='shred'?shOf(b.x).n:PGK[b.k].n)+' ('+b.min+' min)').join(' · ')+(w.ses>1?' — réparti en deux séances, avec l\'accordage au début de chacune.':', après 2 minutes d\'accordage.')}
+  const ns=fx?fx.ses:w.ses,lab=b=>(b.k==='shred'?shOf(b.x).n:PGK[b.k].n)+' ('+b.min+' min)';
+  $('#pw-pv').innerHTML=ns>1?'<b>Aperçu</b>, avec 2 minutes d\'accordage au début de chaque séance :'+SESN(ns).map((n,s)=>'<span class="pw-ps"><b>'+n+'</b> : '+pv.filter(b=>b.s===s&&b.k!=='tune').map(lab).join(' · ')+'</span>').join(''):'<b>Aperçu :</b> '+pv.filter(b=>b.k!=='tune').map(lab).join(' · ')+', après 2 minutes d\'accordage.'}
 
 /* guided session: a bar that follows you in each tool */
-function pgNext(after){const p=P.prog;if(!p)return null;const L=p.blocks,start=after?L.findIndex(b=>b.id===after)+1:0;for(let i=start;i<L.length;i++)if(!pgDone(L[i].id))return L[i];for(let i=0;i<L.length;i++)if(!pgDone(L[i].id))return L[i];return null}
+function pgNext(after){const p=P.prog;if(!p)return null;const L=p.blocks;if(!after&&p.ses>1){const cs=pgNowSes(),b=L.find(x=>x.s===cs&&!pgDone(x.id));if(b)return b}const start=after?L.findIndex(b=>b.id===after)+1:0;for(let i=start;i<L.length;i++)if(!pgDone(L[i].id))return L[i];for(let i=0;i<L.length;i++)if(!pgDone(L[i].id))return L[i];return null}
 function pgStart(b){pbRate(false);if(!b){PG.cur=null;drawBar();go('programme');return}PG.cur=b.id;PG.t0=Date.now();PG.beeped=false;pgOpen(b);drawBar();clearInterval(PG.tmr);PG.tmr=setInterval(drawBar,1000)}
 function drawBar(){const bar=$('#pg-bar'),p=P.prog,b=p&&PG.cur&&p.blocks.find(x=>x.id===PG.cur);
   if(!b||view()==='programme'){bar.hidden=true;if(!b)clearInterval(PG.tmr);return}

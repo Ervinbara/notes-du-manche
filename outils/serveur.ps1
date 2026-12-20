@@ -18,7 +18,7 @@ $dossierTaches = '\Notes du manche\'
 
 # Lancé par une tâche planifiée : affiche la notification puis s'arrête.
 if ($Rappel) {
-  $titre = switch ($Rappel) { 'matin' { 'Séance du matin' } 'soir' { 'Séance du soir' } default { 'Ta séance de guitare' } }
+  $titre = switch ($Rappel) { 'matin' { 'Séance du matin' } 'apresmidi' { 'Séance de l''après-midi' } 'soir' { 'Séance du soir' } default { 'Ta séance de guitare' } }
   [void][Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime]
   [void][Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime]
   $xml = @"
@@ -58,12 +58,12 @@ function Set-Rappels($cfg) {
   if (-not $cfg.on) { return }
   Register-Notifications
   $seances = @()
-  if ($cfg.s) { $seances += , @('matin', $cfg.m); $seances += , @('soir', $cfg.s) } else { $seances += , @('seance', $cfg.m) }
+  if ($cfg.s) { $seances += , @('matin', $cfg.m); if ($cfg.a) { $seances += , @('apresmidi', $cfg.a) }; $seances += , @('soir', $cfg.s) } else { $seances += , @('seance', $cfg.m) }
   foreach ($s in $seances) {
     $action = New-ScheduledTaskAction -Execute $conhost -Argument ($cmdApp + ' -Rappel ' + $s[0]) -WorkingDirectory $racine
     $declencheur = New-ScheduledTaskTrigger -Daily -At $s[1]
     $reglages = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 5)
-    $nom = switch ($s[0]) { 'matin' { 'Rappel du matin' } 'soir' { 'Rappel du soir' } default { 'Rappel de séance' } }
+    $nom = switch ($s[0]) { 'matin' { 'Rappel du matin' } 'apresmidi' { 'Rappel de l''après-midi' } 'soir' { 'Rappel du soir' } default { 'Rappel de séance' } }
     Register-ScheduledTask -TaskPath $dossierTaches -TaskName $nom -Action $action -Trigger $declencheur -Settings $reglages -Description 'Notes du manche : rappel de ta séance de guitare. Se règle dans l''app, onglet Programme.' -Force | Out-Null
   }
 }
@@ -157,7 +157,7 @@ function Invoke-Requete($ctx) {
     try {
       $corps = (New-Object IO.StreamReader($ctx.Request.InputStream, [Text.Encoding]::UTF8)).ReadToEnd() | ConvertFrom-Json
       $h = '^([01]\d|2[0-3]):[0-5]\d$'
-      if ($corps.m -notmatch $h -or ($corps.s -and $corps.s -notmatch $h)) { throw 'heure invalide' }
+      if ($corps.m -notmatch $h -or ($corps.s -and $corps.s -notmatch $h) -or ($corps.a -and $corps.a -notmatch $h)) { throw 'heure invalide' }
       Set-Rappels $corps
       Send-Texte $ctx 200 '{"ok":true}' 'application/json'
     } catch {
