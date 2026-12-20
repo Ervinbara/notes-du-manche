@@ -1411,7 +1411,7 @@ function cellT(s,f){const q=T.q,c=cfg();if(!q)return;const k=s+'-'+f;let cls=(T.
   return {cls}}
 function drawT(){$('#tb').innerHTML=board(cellT);drawAns();drawSes()}
 
-function drawAns(){const c=cfg(),q=T.q,box=$('#ans');if(c.mode!=='name'||!q){box.hidden=true;return}box.hidden=false;const nat=c.nat&&isNat(q.pc);box.classList.toggle('nat',nat);
+function drawAns(){const c=cfg(),q=T.q,box=$('#ans');if(c.mode!=='name'||!q){box.hidden=true;return}box.hidden=false;const nat=false;box.classList.toggle('nat',nat);
   const pcs=nat?NAT:[0,1,2,3,4,5,6,7,8,9,10,11];let ni=0;
   box.innerHTML=pcs.map(pc=>{let cls='a'+(isNat(pc)?'':' x');if(q.res){if(pc===q.pc)cls+=' ok';else if(pc===q.res.pick)cls+=' ko'}
     let col;if(isNat(pc)){col=(ni*2+1)+' / span 2';ni++}else col=(ni*2)+' / span 2';
@@ -1447,7 +1447,7 @@ $('#ans').addEventListener('click',e=>{const b=e.target.closest('.a'),q=T.q;if(!
 $('#skip').onclick=()=>{if(T.q&&!T.lock)runTick(false,0,T.q);newQ()};
 $('#reveal').onclick=()=>{if(T.q&&T.q.mode==='all'&&!T.q.done)endAll(true)};
 const KEYS={c:0,d:2,e:4,f:5,g:7,a:9,b:11};
-document.addEventListener('keydown',e=>{if(location.hash&&location.hash!=='#entrainement')return;if(e.target.closest('input,select')||e.ctrlKey||e.metaKey||e.altKey)return;const q=T.q;if(!q||q.mode!=='name'||T.lock)return;const k=KEYS[e.key.toLowerCase()];if(k==null)return;e.preventDefault();const pc=(k+(e.shiftKey?1:0))%12;if(cfg().nat&&!isNat(pc)&&isNat(q.pc))return;finish(pc===q.pc,{pick:pc})});
+document.addEventListener('keydown',e=>{if(location.hash&&location.hash!=='#entrainement')return;if(e.target.closest('input,select')||e.ctrlKey||e.metaKey||e.altKey)return;const q=T.q;if(!q||q.mode!=='name'||T.lock)return;const k=KEYS[e.key.toLowerCase()];if(k==null)return;e.preventDefault();const pc=(k+(e.shiftKey?1:0))%12;finish(pc===q.pc,{pick:pc})});
 
 /* ---------- training settings ---------- */
 const HINT={name:'Une case s\'allume : choisis sa note. Le réflexe de base.',find:'On te donne une note et une corde : touche la bonne case.',all:'Une note : touche toutes ses positions. Idéal pour voir les formes d\'octave.'};
@@ -2116,8 +2116,11 @@ function gNew(){clearTimeout(G.nextQ);const g=gs();G.armed=false;G.lastFire=perf
   gFb('');drawG()}
 /* a laptop mic barely hears the low strings' fundamental: it reports a harmonic (octave, octave + fifth, two octaves).
    So besides the note itself, accept a heard note when the sound really repeats at the period of the expected note. */
-function perAt(T){const d=G.d;if(!d||!d.tm)return false;const tau=d.sr/(440*2**((T-69)/12)),lo=Math.floor(tau*.985),hi=Math.ceil(tau*1.015);if(lo<2||hi>d.tm)return false;let mn=1;for(let t=lo;t<=hi;t++)if(d[t]<mn)mn=d[t];return mn<.1}
-const gMatch=(t,m)=>{const T=MIDI[t.s]+t.f,k=m-T;if(k===0)return true;return [-12,12,19,24,28,31].includes(k)&&perAt(T)};
+/* A sound that repeats every p also repeats every 2p, 3p…: a real higher note is periodic at the lower target's period too.
+   So a heard note above the target counts only if the sound does NOT already repeat at the heard note's own period. */
+function perD(M){const d=G.d;if(!d||!d.tm)return 1;const tau=d.sr/(440*2**((M-69)/12)),lo=Math.floor(tau*.985),hi=Math.ceil(tau*1.015);if(lo<2||hi>d.tm)return 1;let mn=1;for(let t=lo;t<=hi;t++)if(d[t]<mn)mn=d[t];return mn}
+const perAt=T=>perD(T)<.1;
+const gMatch=(t,m)=>{const T=MIDI[t.s]+t.f,k=m-T;if(k===0)return true;if(k===-12)return perAt(T);if(![12,19,24,28,31].includes(k))return false;const dT=perD(T),dH=perD(m);return dT<.1&&dH>Math.max(.06,dT*3)};
 const gTarget=()=>{const q=G.q;if(!q||q.lock||q.mode==='chord')return null;return q.mode==='sweep'?q.list[q.i]:q};
 function gRec(s,f,ok,ms){const k=s+'-'+f,x={n:0,ok:0,t:0,l:0,...(P.gt.c[k]||{})};x.n++;if(ok){x.ok++;x.t=x.t?Math.round(x.t*.7+ms*.3):Math.round(ms)}x.l=Date.now();P.gt.c[k]=x;
   const d=today(),h=P.gt.h[d]||(P.gt.h[d]={n:0,ok:0,tt:0,tn:0});h.n++;if(ok){h.ok++;if(ms>0&&ms<30000){h.tt+=Math.round(ms);h.tn++}}save()}
@@ -2168,7 +2171,8 @@ function gPrompt(){const q=G.q,pr=$('#g-prompt'),sub=$('#g-sub');
   if(gs().mode==='tempo'&&!G.run){pr.innerHTML='Au <em>tempo</em>';sub.textContent='Une note toutes les '+gs().beats+' temps, à '+gs().bpm+' battements par minute. Lance le métronome, puis joue chaque note avant la suivante.';return}
   if(!q){pr.textContent='Joue la note';sub.textContent=gs().str.length?'':'Choisis au moins une corde.';return}
   if(q.mode==='sweep'){const cur=q.list[q.i];pr.innerHTML='Tous les <em>'+nm(q.pc)+'</em>';
-    sub.textContent=cur&&!q.lock?'De la corde '+(q.list[0].s+1)+' à la corde '+(q.list[q.list.length-1].s+1)+'. Maintenant : '+sName(cur.s)+'.':'Toutes les positions de '+nm(q.pc)+'.';return}
+    let tw='';if(cur&&!q.lock){const M=MIDI[cur.s]+cur.f,tw2=q.list.filter(t=>t!==cur&&MIDI[t.s]+t.f===M);if(tw2.length)tw=' Ici, ce '+nm(q.pc)+' sonne exactement comme celui de la corde '+tw2.map(t=>t.s+1).join(' et de la corde ')+' : le micro entend la note, pas la corde. Joue-le bien sur la corde surlignée.'}
+    sub.textContent=cur&&!q.lock?'De la corde '+(q.list[0].s+1)+' à la corde '+(q.list[q.list.length-1].s+1)+'. Maintenant : '+sName(cur.s)+'.'+tw:'Toutes les positions de '+nm(q.pc)+'.';return}
   pr.innerHTML='<em>'+nm(q.pc)+'</em> · corde '+(q.s+1);sub.textContent='Joue-la sur la '+sName(q.s)+', entre la case 0 et la case 12.'}
 function drawG(){const on=G.on;$('#g-off').hidden=on;$('#g-on').hidden=!on;$('#g-beats').hidden=gs().mode!=='tempo';
   $('#g-tgo').hidden=gs().mode!=='tempo';$('#g-tgo').textContent=G.run?'Arrêter le métronome':'Lancer le métronome';
