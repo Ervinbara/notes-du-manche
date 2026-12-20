@@ -518,6 +518,8 @@ input[type=range]{accent-color:var(--acc);width:min(220px,100%)}
 .rm-row{gap:14px 22px;align-items:center;flex-wrap:wrap}
 .pg-sn{font:600 15px/1 var(--body,inherit);letter-spacing:0;text-transform:none;color:var(--mut);margin-left:14px}
 .pw-ps{display:block;margin-top:6px}
+.pg-new{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:16px 18px;margin:0 0 22px;border-radius:8px;border:2px solid var(--acc);background:var(--pan2)}
+.pg-new div{flex:1 1 380px;display:grid;gap:4px}.pg-new b{font:800 20px/1.2 var(--disp);letter-spacing:.03em;text-transform:uppercase;color:var(--acc)}.pg-new span{color:var(--mut)}
 .rm-ck{display:flex;gap:10px;align-items:center;font-weight:600;cursor:pointer}
 .rm-ck input{width:20px;height:20px;accent-color:var(--acc)}
 .rm-t{display:flex;gap:10px;align-items:center;color:var(--mut);font-weight:600}
@@ -691,6 +693,7 @@ button.nn-row:hover{border-color:var(--mut)}
   </div>
   <div id="pg-main" hidden>
     <div class="band"><div class="in">
+      <div class="pg-new" id="pg-new" hidden><div><b>Nouveau : le programme complet</b><span>3 séances de 30 min (matin, après-midi, soir) : les 10 exercices de shred chaque jour, plus les notes du manche, les accords et les gammes. Ton niveau, tes tempos et ta série de jours sont gardés.</span></div><button class="btn p" type="button" id="pg-new-go">Passer à ce programme</button><button class="pg-s" type="button" id="pg-new-x">Plus tard</button></div>
       <div class="chd">
         <div style="margin-right:auto"><h1 id="pg-t"></h1><p class="mut" id="pg-m" style="margin-top:8px"></p></div>
         <div class="pg-st" id="pg-st"></div>
@@ -3378,7 +3381,7 @@ function pgStreak(){let n=0;const t=new Date(today()+'T12:00');for(let i=0;i<400
 
 /* drawing */
 function drawPg(){const p=P.prog,w=!p||PG.wiz;$('#pg-wiz').hidden=!w;$('#pg-main').hidden=!!w;if(w){drawWiz();return}
-  const G0=PG_GOALS[p.goal],day=pgDay();
+  const G0=PG_GOALS[p.goal],day=pgDay();$('#pg-new').hidden=p.goal==='parfait'||!!P.set.pfHide;
   $('#pg-t').textContent=G0.t||G0.n;
   {const xp=p.xp||0,lv=1+Math.floor(xp/5),r=xp%5;$('#pg-xp').innerHTML='<b>Niveau '+lv+'</b><span class="pg-tr"><i style="width:'+(r*20)+'%"></i></span><span>'+r+' / 5 vers le niveau '+(lv+1)+'. Après chaque bloc, dis comment c\'était : « Bien » deux fois de suite fait monter l\'exercice d\'un niveau, « Trop facile » tout de suite.</span>'}
   $('#pg-m').textContent=PG_LV[p.lvl].n+' · '+p.min+' min par jour'+SESW(p.ses)+' · jour '+(day+1)+' du programme';
@@ -3437,6 +3440,8 @@ $('#pw-go').onclick=()=>{const w=PG.wiz;pgCreate(w.goal,w.lvl,w.min,w.ses,w.pick
 $('#pw-cancel').onclick=()=>{PG.wiz=null;drawPg()};
 $('#pg-edit').onclick=()=>{PG.wiz=null;PG.wiz={goal:P.prog.goal,lvl:P.prog.lvl,min:P.prog.min,ses:P.prog.ses,pick:{...(P.prog.pick||{shred:5,notes:10})}};drawPg();scrollTo(0,0)};
 $('#pg-go').onclick=()=>pgStart(pgNext());
+$('#pg-new-go').onclick=()=>{if(!confirm('Remplacer ton programme actuel par le programme complet (3 séances de 30 min) ?'))return;pgCreate('parfait',P.prog.lvl||'int',90,3);scrollTo(0,0)};
+$('#pg-new-x').onclick=()=>{P.set.pfHide=1;save();drawPg()};
 $('#pg-add').onchange=e=>{const k=e.target.value;if(!k)return;const p=P.prog,b={id:pgId(),k,min:k==='tune'?2:5,s:p.ses>1?1:0};if(ST0[k])b.d=ST0[k][p.lvl]||0;if(k==='shred')b.x=SH_BY[p.lvl][0];p.blocks.push(b);save();drawPg()};
 $('#pg-list').addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const card=el.closest('.pg-b'),p=P.prog,b=p.blocks.find(x=>x.id===card.dataset.id);if(!b)return;const a=el.dataset.a;
   if(a==='done'){pgMark(b.id,el.checked);drawPg();return}
