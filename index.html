@@ -445,6 +445,12 @@ input[type=range]{accent-color:var(--acc);width:min(220px,100%)}
 /* shred */
 .sh-g{font-size:18px;margin:10px 0 4px;max-width:60ch}
 .sh-bpm b{font-size:clamp(52px,6vw,72px)}
+.gx{margin:26px 0 30px;padding-top:20px;border-top:2px solid #2a2c32}.gx h2{margin:0 0 6px}
+.gx-k{max-width:75ch;margin:0 0 14px}.gx-c{gap:10px 12px;align-items:center;margin-bottom:14px}
+#gx-b svg{display:block;width:100%;min-width:660px;max-width:980px;height:auto;border-radius:8px;background:#121317}
+.gx-t{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:980px;margin:12px 0}
+.gx-t div{background:var(--pan2);border-radius:6px;padding:12px 14px;min-height:96px}.gx-t dt{font:800 15px/1.3 var(--disp);letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}.gx-t dd{margin:4px 0 0}
+@media(max-width:700px){.gx-t{grid-template-columns:1fr}.gx-t div{min-height:0}}
 .sh-act{gap:12px 18px;margin:22px 0 16px;align-items:center}
 #sh-tabs{display:grid;gap:14px;padding:4px 0 10px}
 .sh-tab{display:grid;grid-template-columns:34px repeat(var(--n),minmax(30px,1fr));max-width:calc(34px + var(--n)*52px);font:700 15px/1 var(--body);font-variant-numeric:tabular-nums}
@@ -944,6 +950,14 @@ button.nn-row:hover{border-color:var(--mut)}
     <div class="row sh-act"><button class="btn p" type="button" id="sh-play">Écouter</button><button class="btn" type="button" id="sh-met">Métronome</button><label class="row" style="gap:8px">Répéter <select class="s" id="sh-rep"><option value="0">En continu</option><option value="1">1 fois</option><option value="2">2 fois</option><option value="4">4 fois</option><option value="8">8 fois</option><option value="16">16 fois</option></select></label><label class="row" style="gap:8px">Départ <select class="s cd-s" aria-label="Délai avant le départ"><option value="0">Immédiat</option><option value="3">Dans 3 s</option><option value="5">Dans 5 s</option><option value="10">Dans 10 s</option></select></label><span class="mut" id="sh-cnt" aria-live="polite"></span></div>
     <div class="scroll"><div id="sh-tabs"></div></div>
     <p class="hint">Tablature : la ligne du haut est la corde de Mi aigu. ↓ coup de médiator vers le bas, ↑ vers le haut, h hammer-on, p pull-off. Un trait plus clair marque chaque temps.</p>
+    <section class="gx" aria-labelledby="gx-h">
+      <h2 id="gx-h">Le geste, main par main</h2>
+      <p class="gx-k" id="gx-key"></p>
+      <div class="row gx-c"><button class="btn p" type="button" id="gx-go">Voir le geste</button><button class="btn" type="button" id="gx-pv" aria-label="Note précédente">◀</button><button class="btn" type="button" id="gx-nx" aria-label="Note suivante">▶</button><label class="row" style="gap:8px">Vitesse <select class="s" id="gx-sp"><option value="0">Très lent</option><option value="1">Lent</option><option value="2">Au tempo de travail</option></select></label><span class="mut" id="gx-n"></span></div>
+      <div class="scroll"><div id="gx-b"></div></div>
+      <dl class="gx-t"><div><dt>Main gauche</dt><dd id="gx-l"></dd></div><div><dt>Main droite</dt><dd id="gx-r"></dd></div><div><dt>À étouffer</dt><dd id="gx-m"></dd></div></dl>
+      <p class="hint">Vue du joueur : le Mi grave est en haut, comme quand tu regardes ta guitare en jouant (la tablature, elle, a le Mi aigu en haut). Doigt jaune : il joue. Doigt clair : il reste posé. Doigt sombre : il attend près de la corde. × : corde étouffée. Dessin pour droitier.</p>
+    </section>
     <div class="grid sh-two">
       <div class="grp"><h2>À quoi ça sert</h2><div class="sh-w" id="sh-w"></div><h2>Comment le travailler</h2><ul class="sh-h" id="sh-h"></ul></div>
       <div class="grp"><h2>Ton tempo</h2>
@@ -2812,18 +2826,104 @@ function drawShred(){const c=P.set.shx,x=shOf(c.id),st=shSt(x);
   const days=Object.keys(st.log).sort(),first=days.length?st.log[days[0]]:0;
   $('#sh-best').innerHTML=st.best?'Ton tempo propre : <b>'+st.best+' bpm</b>'+(days.length>1?' · '+first+' → '+st.log[days[days.length-1]]+' bpm en '+days.length+' séances':'')+' · objectif '+x.z+' bpm':'Pas encore de tempo enregistré : joue l\'exercice au métronome, et quand c\'est propre trois fois de suite, clique sur « Propre ».';
   $('#sh-log').innerHTML=days.slice(-8).map(d=>'<span><b>'+st.log[d]+'</b>'+new Date(d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+'</span>').join('');
-  drawShZn(x,st);
+  drawShZn(x,st);gxRender(x);
   $('#sh-bar').style.width=Math.min(100,(st.best||0)/x.z*100).toFixed(1)+'%'}
-function shStopPlay(){SHP.tm.forEach(clearTimeout);SHP.tm=[];if($('#sh-cnt'))$('#sh-cnt').textContent='';silence(SHP.src);SHP.col=-1;$$('#sh-tabs .sh-c.now').forEach(c=>c.classList.remove('now'))}
-function shPlay(){if(SHP.tm.length){shStopPlay();drawShred();return}soloOnly('sh');const x=shOf(P.set.shx.id),st=shSt(x),a=ac(),dt=60/st.bpm/x.sub,t0=a.currentTime+.1,L=x.ev.length,wk=shWalkOn(x)?shWalk(x):null;
+/* the gesture: both hands drawn from the tab itself, so it follows the start fret, the scale and the position */
+const GXF={spider:{5:1,6:2,7:3,8:4},twostr:{5:1,6:2,7:3,8:4},trem:{10:4,8:2,6:2,5:1},legato:{5:1,7:3,8:4},sweep3:{12:1,13:2,14:3,17:4},sweep5:{12:1,13:2,14:3,17:4},skip:{5:1,7:2,10:4},burst:{5:1,7:3,8:4}};
+const GXK={
+ spider:'Un doigt par case. Regarde les doigts déjà posés : ils restent en place en montant, et les autres attendent tout près de la corde. À droite, le médiator alterne bas, haut, sans exception.',
+ twostr:'Regarde le médiator au changement de corde : il se soulève juste assez pour passer par-dessus, puis repart dans le sens opposé.',
+ penta6:'Regarde la main gauche rester dans sa position pendant que le médiator change de corde. Chaque doigt garde ses cases.',
+ scale4:'Regarde comme les doigts reviennent souvent aux mêmes endroits : seul le point de départ avance d\'une note à chaque groupe.',
+ trem:'La main gauche ne fait presque rien : tout se passe à droite. Le médiator dépasse à peine la corde, dans les deux sens.',
+ legato:'Le médiator ne joue que la première note de chaque trille. Ensuite, un doigt reste posé et l\'autre frappe la corde, puis la tire vers le sol en repartant.',
+ sweep3:'Le médiator traverse les trois cordes d\'un seul geste vers le bas, sans s\'arrêter, puis revient d\'un seul geste vers le haut. À gauche, un seul doigt appuie à la fois.',
+ sweep5:'Un seul geste du médiator pour les cinq cordes. L\'annulaire joue deux cordes à la même case : il roule de l\'une à l\'autre sans se lever. La paume avance avec le médiator et éteint les cordes derrière lui.',
+ skip:'Le médiator passe au-dessus de la corde Sol sans la toucher. À gauche, garde la main ouverte : l\'index et l\'auriculaire couvrent toute la largeur.',
+ burst:'Le geste est le même qu\'à vitesse lente, mais très petit. Pendant les silences, relâche vraiment les deux mains.'};
+const GXN=['','Index','Majeur','Annulaire','Auriculaire'];
+const GX={x:null,E:null,fg:[],pk:[],k:0,u:0,t:0,dt:900,mode:'',raf:0,sig:'',n:0};
+function gxFing(x,E){const mp=GXF[x.id];if(mp&&x.b)return x.b.map(e=>e?mp[e[1]]:0);
+  const by={};let p=99;for(const e of E)if(e){(by[e[0]]=by[e[0]]||new Set()).add(e[1]);if(e[1]>0)p=Math.min(p,e[1])}
+  const F={};for(const st in by){const fr=[...by[st]].sort((a,b)=>a-b),m=F[st]={},cl=f=>f===0?0:Math.max(1,Math.min(4,f-p+1));
+    if(fr.length===3&&fr[0]>0){m[fr[0]]=1;m[fr[1]]=fr[1]-fr[0]===2&&fr[2]-fr[1]===1?3:2;m[fr[2]]=4}
+    else{fr.forEach(f=>m[f]=cl(f));for(let i=fr.length-1;i>0;i--)if(m[fr[i]]&&m[fr[i-1]]>=m[fr[i]])m[fr[i-1]]=Math.max(1,m[fr[i]]-1)}}
+  return E.map(e=>e?F[e[0]][e[1]]:0)}
+const gxY=st=>46+(5-st)*30,gxSn=st=>st===0?'Mi aigu':st===5?'Mi grave':nm(OPEN[st]);
+const gxX=f=>f<=0?46:46+(f-GX.lo+.68)*GX.fw;
+/* where the four fingers are on note k: 1 = pressed, 0 = waiting */
+function gxHand(k){const E=GX.E,fg=GX.fg,L=E.length;let j=k;for(let n=0;n<L&&!E[j];n++)j=(j-1+L)%L;const c=E[j],a=fg[j],rest=!E[k],out=[],af=a||1,cf=c[1]||GX.lo;
+  for(let i=1;i<=4;i++){if(i===a){out[i]={s:c[0],f:c[1],p:rest?0:1,a:!rest};continue}
+    let h=null;if(!rest&&i<a)for(let q=j-1;q>=Math.max(0,j-6)&&E[q]&&E[q][0]===c[0];q--)if(fg[q]===i&&E[q][1]<c[1]){h=E[q];break}
+    if(h){out[i]={s:h[0],f:h[1],p:1};continue}
+    let t=null;for(let q=1;q<=8&&!t;q++){const e=E[(j+q)%L];if(e&&fg[(j+q)%L]===i)t=e}for(let q=1;q<=8&&!t;q++){const e=E[(j-q+L)%L];if(e&&fg[(j-q+L)%L]===i)t=e}
+    const d=i-af,n=Math.abs(d);let df=t?t[1]-cf:d;df=d>0?Math.max(.7*n,Math.min(2.2*n,df)):Math.min(-.7*n,Math.max(-2.2*n,df));out[i]={s:t?t[0]:c[0],f:Math.max(GX.lo-.4,cf+df),p:0,g:!t}}
+  for(let i=2;i<4;i++)if(out[i].g)out[i].f=(out[i-1].f+out[i+1].f)/2;
+  for(let i=af+1;i<=4;i++)if(!out[i].p)out[i].f=Math.max(out[i].f,out[i-1].f+.6);for(let i=af-1;i>=1;i--)if(!out[i].p)out[i].f=Math.min(out[i].f,out[i+1].f-.6);
+  return out}
+const gxPick=k=>{const v=GX.pk[k];return v==='↓'?1:v==='↑'?-1:0};
+/* pick position: it goes through the string on the beat, then travels to the next one, lifted if it must pass over a string */
+function gxPk(k,u){const E=GX.E,L=E.length,W=.24;let j=k;for(let n=0;n<L&&!gxPick(j);n++)j=(j-1+L)%L;
+  const nx=(k+1)%L,y=q=>gxY(E[q][0]),end=y(j)+gxPick(j)*9;
+  if(gxPick(k)&&u<W)return {y:y(k)+gxPick(k)*9*(u/W),l:0,d:gxPick(k)};
+  if(!gxPick(nx))return {y:end,l:gxPick(k)?0:.5,d:0};
+  const st=y(nx)-gxPick(nx)*9;if(u>1-W)return {y:st+gxPick(nx)*9*((u-1+W)/W),l:0,d:gxPick(nx)};
+  const v=(u-W)/(1-2*W),t=gxPick(k)?v:Math.max(0,(v-.4)/.6),e=t*t*(3-2*t),sw=E[k]&&E[nx][2]===E[k][2]&&(E[k][2]==='d'||E[k][2]==='u');
+  return {y:end+(st-end)*e,l:sw||Math.abs(st-end)<14?0:Math.sin(Math.PI*t),d:sw?gxPick(k):0}}
+function gxBuild(x,E){GX.x=x;GX.E=E;GX.fg=gxFing(x,E);GX.pk=picks(E);const fs=E.filter(Boolean).map(e=>e[1]).filter(f=>f>0),mn=Math.min(...fs),mx=Math.max(...fs);
+  GX.lo=Math.max(1,mn-1);GX.hi=Math.max(GX.lo+5,mx);GX.fw=574/(GX.hi-GX.lo+1);
+  let h='<svg viewBox="0 0 920 346" role="img" aria-label="Animation des deux mains : '+x.n+'"><rect x="46" y="28" width="574" height="186" fill="#2a1e19"/><rect x="620" y="12" width="290" height="218" rx="14" fill="#1f2229"/><rect x="664" y="34" width="22" height="174" rx="8" fill="#15171b"/><rect x="884" y="34" width="9" height="174" rx="3" fill="#8d9196"/>';
+  for(let f=GX.lo;f<=GX.hi+1;f++){const X=46+(f-GX.lo)*GX.fw;h+='<rect x="'+(X-(f===1?4:1.5)).toFixed(1)+'" y="28" width="'+(f===1?8:3)+'" height="186" fill="'+(f===1?'#ecebe3':'#9a9da3')+'"/>';if(f<=GX.hi){const C=X+GX.fw/2;h+='<text x="'+C.toFixed(1)+'" y="19" text-anchor="middle" font-size="14" font-weight="700" fill="#a9acb3">'+f+'</text>';if([3,5,7,9,15,17,19].includes(f))h+='<circle cx="'+C.toFixed(1)+'" cy="121" r="6" fill="#75695f"/>';if(f===12)h+='<circle cx="'+C.toFixed(1)+'" cy="91" r="6" fill="#75695f"/><circle cx="'+C.toFixed(1)+'" cy="151" r="6" fill="#75695f"/>'}}
+  for(let st=5;st>=0;st--)h+='<text x="38" y="'+(gxY(st)+5)+'" text-anchor="end" font-size="14" font-weight="700" fill="#a9acb3">'+nm(OPEN[st])+'</text><path data-st="'+st+'" fill="none" stroke-width="'+(1.3+st*.45).toFixed(2)+'"/><text data-x="'+st+'" x="646" y="'+(gxY(st)+6)+'" text-anchor="middle" font-size="18" font-weight="800" fill="#e98c8c">×</text>';
+  h+='<g data-hand="1"><rect width="176" height="70" rx="30" fill="#5b5651"/><text x="88" y="38" text-anchor="middle" font-size="14" font-weight="700" fill="#ecebe3">Main gauche</text></g>';
+  for(let i=1;i<=4;i++)h+='<path data-f="'+i+'" fill="none" stroke-width="22" stroke-linecap="round"/>';
+  for(let i=1;i<=4;i++)h+='<g data-t="'+i+'"><circle r="13" stroke-width="2.5"/><text y="5.5" text-anchor="middle" font-size="16" font-weight="800">'+i+'</text></g>';
+  h+='<g data-pk="1"><path d="M96 -74 q34 -8 52 12 q16 26 -6 54 q-22 20 -54 6 q-28 -22 -12 -60z" fill="#5b5651" opacity=".72"/><path d="M92 -34 L30 -12" stroke="#77716a" stroke-width="20" stroke-linecap="round" opacity=".92"/><path data-tri="1" d="M0 0 Q4 -20 24 -23 Q34 -10 24 3 Q12 8 0 0z" fill="#f2d633" stroke="#15171b" stroke-width="1.5"/></g><g data-ar="1"><path d="M-6 -20 h12 v20 h10 L0 20 L-16 0 h10z" fill="#f2d633"/></g><text x="765" y="258" text-anchor="middle" font-size="14" font-weight="700" fill="#a9acb3">Main droite</text></svg>';
+  const b=$('#gx-b');b.innerHTML=h;const q=a=>b.querySelector(a);GX.el={st:[0,1,2,3,4,5].map(i=>q('[data-st="'+i+'"]')),x:[0,1,2,3,4,5].map(i=>q('[data-x="'+i+'"]')),f:[0,1,2,3,4].map(i=>q('[data-f="'+i+'"]')),t:[0,1,2,3,4].map(i=>q('[data-t="'+i+'"]')),hand:q('[data-hand]'),pk:q('[data-pk]'),ar:q('[data-ar]')}}
+function gxDraw(k,u){const E=GX.E,L=E.length,el=GX.el;if(!el)return;const ev=E[k],A=gxHand(k),B=gxHand((k+1)%L),z=Math.max(0,Math.min(1,(u-.45)/.55)),w=z*z*(3-2*z),T=[];
+  for(let i=1;i<=4;i++){const a=A[i],b=B[i],pr=a.p&&b.p&&a.s===b.s&&a.f===b.f?1:a.p+(b.p-a.p)*w,mv=a.p&&b.p&&(a.s!==b.s||a.f!==b.f)&&!(a.f===b.f&&Math.abs(a.s-b.s)===1)?Math.sin(Math.PI*w):0,pp=Math.max(0,pr-mv*.8);
+    T[i]={x:gxX(a.f)+(gxX(b.f)-gxX(a.f))*w,y:gxY(a.s)+(gxY(b.s)-gxY(a.s))*w+(1-pp)*13,p:pp,a:a.a&&u<.7}}
+  const hx=(T[1].x+T[2].x+T[3].x+T[4].x)/4;el.hand.setAttribute('transform','translate('+(hx-88).toFixed(1)+' 278)');
+  for(let i=1;i<=4;i++){const t=T[i],kx=hx+(i-2.5)*38;el.f[i].setAttribute('d','M'+kx.toFixed(1)+' 294 Q'+(t.x*.75+kx*.25).toFixed(1)+' '+((294+t.y)/2+10).toFixed(1)+' '+t.x.toFixed(1)+' '+t.y.toFixed(1));
+    el.f[i].setAttribute('stroke',t.p>.5?'#8b847b':'#625d57');el.f[i].setAttribute('opacity',t.p>.5?.86:.6);
+    el.t[i].setAttribute('transform','translate('+t.x.toFixed(1)+' '+t.y.toFixed(1)+') scale('+(.88+.12*t.p).toFixed(2)+')');const c=el.t[i].firstChild,n=el.t[i].lastChild,on=t.p>.5;c.setAttribute('fill',t.a&&on?'#f2d633':on?'#ecebe3':'#26282e');c.setAttribute('stroke',on?'#15171b':'#a9acb3');n.setAttribute('fill',on?'#15171b':'#ecebe3')}
+  for(let st=0;st<6;st++){const on=ev&&ev[0]===st,y=gxY(st),x0=on?gxX(ev[1]):46,am=on?7*(1-u)*Math.cos(u*GX.dt/16):0;el.st[st].setAttribute('d','M46 '+y+' L'+x0.toFixed(1)+' '+y+' Q'+((x0+884)/2).toFixed(1)+' '+(y+am).toFixed(1)+' 884 '+y);el.st[st].setAttribute('stroke',on?'#f2d633':'#a9acb3');el.st[st].setAttribute('opacity',on?1:.55);el.x[st].setAttribute('visibility',on?'hidden':'visible')}
+  const pk=gxPk(k,u);el.pk.setAttribute('transform','translate('+(738+pk.l*8).toFixed(1)+' '+(pk.y-pk.l*5).toFixed(1)+') scale('+(1+pk.l*.12).toFixed(3)+')');el.pk.setAttribute('opacity',pk.l>.3?.8:1);
+  const d=gxPick(k);el.ar.setAttribute('visibility',d&&u<.75?'visible':'hidden');if(d)el.ar.setAttribute('transform','translate(712 '+gxY(ev[0])+') scale(.8 '+(d>0?.8:-.8)+')')}
+function gxSay(k,over){const E=GX.E,L=E.length,ev=E[k],pr=E[(k-1+L)%L],nx=E[(k+1)%L],f=GX.fg[k],pf=GX.fg[(k-1+L)%L],pk=GX.pk[k];$('#gx-n').textContent=over?'':'Note '+(k+1)+' sur '+L;let l,r,m;
+  if(over){l='Les doigts restent courbés et tout près des cordes.';r='Petit geste du poignet, avant-bras détendu.';m='Paume droite sur les cordes plus graves, dessous de l\'index gauche sur les plus aiguës.'}
+  else if(!ev){l='Silence : relâche la pression, garde les doigts sur les cordes.';r='Le médiator s\'arrête net.';m='Toutes les cordes.'}
+  else{const where=(f?'<b>'+GXN[f]+'</b>, ':'')+'corde '+(ev[0]+1)+' ('+gxSn(ev[0])+'), '+(ev[1]?'case '+ev[1]:'à vide')+'. ',swp=ev[2]==='d'||ev[2]==='u',dir=pk==='↓'?'vers le bas':'vers le haut',jump=pr?Math.abs(pr[0]-ev[0]):0;
+    l=where+(ev[2]==='h'?'Il frappe la corde juste derrière la frette : c\'est lui qui fait sonner la note.':ev[2]==='p'?(pf?'Il est déjà posé. C\'est '+(pf===1?'l\'index':pf===2?'le majeur':pf===3?'l\'annulaire':'l\'auriculaire')+' qui tire la corde vers le sol en repartant.':'Tire la corde vers le sol.'):pr&&f&&pf===f&&pr[1]===ev[1]&&jump===1?'Même doigt, même case : fais-le rouler à plat, sans le lever.':swp?'Pose, joue, puis relâche aussitôt.':pr&&pr[0]===ev[0]&&pr[1]===ev[1]?'Il ne bouge pas.':'Pose-le juste derrière la frette.');
+    r=pk==='h'||pk==='p'?'Ne joue pas : la main gauche fait tout.':'<b>'+pk+' '+dir+'</b>. '+(swp?(pr&&pr[2]===ev[2]?'Même geste, sans t\'arrêter : le médiator tombe sur la corde suivante.':'Début du balayage : un seul geste jusqu\'à la dernière corde.'):jump>1?'Il passe au-dessus des cordes sautées sans les toucher.':jump===1?'Il passe par-dessus la corde, puis attaque.':'Il dépasse à peine la corde.');
+    const up=[5,4,3,2,1,0].filter(q=>q>ev[0]).map(gxSn),dn=[5,4,3,2,1,0].filter(q=>q<ev[0]).map(gxSn);m=[up.length?'<b>Paume droite</b> : '+up.join(', '):'',dn.length?'<b>Dessous de l\'index gauche</b> : '+dn.join(', '):''].filter(Boolean).join('. ')+'.'}
+  $('#gx-l').innerHTML=l;$('#gx-r').innerHTML=r;$('#gx-m').innerHTML=m}
+const gxCol=k=>$$('#sh-tabs .sh-c').forEach(c=>c.classList.toggle('now',+c.dataset.k===k));
+const gxDt=()=>{const v=+P.set.shx.gs||0,x=shOf(P.set.shx.id);return v===2?60000/shSt(x).bpm/x.sub:v===1?450:1100};
+const gxCalm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function gxFrame(){if(!GX.mode)return;if(view()!=='shred'){gxStop();return}GX.raf=requestAnimationFrame(gxFrame);const now=performance.now();let u=(now-GX.t)/GX.dt;
+  if(GX.mode==='play'&&u>=1){if(u>3)GX.t=now;else GX.t+=GX.dt;GX.k=(GX.k+1)%GX.E.length;gxNote();u=Math.max(0,(now-GX.t)/GX.dt)}
+  gxDraw(GX.k,gxCalm()?0:Math.min(1,u))}
+function gxNote(){const ev=GX.E[GX.k];gxCol(GX.k);if(GX.dt>=350)gxSay(GX.k);if(ev&&P.set.snd)pluck(MIDI[ev[0]]+ev[1],0,ev[2]==='h'||ev[2]==='p'?.28:.4,Math.min(1.2,GX.dt/1000*1.2))}
+function gxStop(){cancelAnimationFrame(GX.raf);GX.mode='';const b=$('#gx-go');if(b)b.textContent='Voir le geste'}
+function gxShow(x,E){const sig=x.id+JSON.stringify(E)+P.set.nt+P.set.acc;if(sig!==GX.sig){GX.sig=sig;gxBuild(x,E);if(GX.k>=E.length||GX.n!==x.id)GX.k=0;GX.n=x.id}}
+function gxRender(x){if(GX.mode==='follow')return;gxShow(x,x.ev);$('#gx-key').textContent=GXK[x.id]||'';$('#gx-sp').value=+P.set.shx.gs||0;if(!GX.mode){gxDraw(GX.k,0);gxSay(GX.k)}}
+/* « Écouter » drives the same drawing, note by note */
+function gxFollow(x,E,k,dt){gxShow(x,E);GX.k=k;GX.dt=dt*1000;GX.t=performance.now();if(GX.dt>=350)gxSay(k);else if(GX.mode!=='follow')gxSay(k,true);if(GX.mode!=='follow'){cancelAnimationFrame(GX.raf);GX.mode='follow';gxFrame()}}
+function gxStep(d){if(SHP.tm.length){shStopPlay();drawShred()}gxStop();const L=GX.E.length;GX.k=(GX.k+d+L)%L;GX.dt=1100;gxDraw(GX.k,0);gxNote()}
+$('#gx-go').onclick=()=>{if(GX.mode==='play'){gxStop();gxDraw(GX.k,0);gxSay(GX.k);return}if(SHP.tm.length){shStopPlay();drawShred()}soloOnly('sh');ac();gxStop();GX.dt=gxDt();if(GX.dt<350)gxSay(0,true);GX.mode='play';GX.t=performance.now();$('#gx-go').textContent='Pause';gxNote();gxFrame()};
+$('#gx-pv').onclick=()=>gxStep(-1);$('#gx-nx').onclick=()=>gxStep(1);
+$('#gx-sp').onchange=e=>{P.set.shx.gs=+e.target.value;save();if(GX.mode==='play'){GX.dt=gxDt();GX.t=performance.now();if(GX.dt<350)gxSay(0,true)}};
+function shStopPlay(){if(GX.mode)gxStop();SHP.tm.forEach(clearTimeout);SHP.tm=[];if($('#sh-cnt'))$('#sh-cnt').textContent='';silence(SHP.src);SHP.col=-1;$$('#sh-tabs .sh-c.now').forEach(c=>c.classList.remove('now'))}
+function shPlay(){if(SHP.tm.length){shStopPlay();drawShred();return}if(GX.mode)gxStop();soloOnly('sh');const x=shOf(P.set.shx.id),st=shSt(x),a=ac(),dt=60/st.bpm/x.sub,t0=a.currentTime+.1,L=x.ev.length,wk=shWalkOn(x)?shWalk(x):null;
   const run=(off,E)=>{E.forEach((ev,k)=>{if(ev)SHP.src.push(pluck(MIDI[ev[0]]+ev[1],t0+off+k*dt,ev[2]==='h'||ev[2]==='p'?.28:.4,dt*1.3));
-      SHP.tm.push(setTimeout(()=>{SHP.col=k;$$('#sh-tabs .sh-c').forEach(c=>c.classList.toggle('now',+c.dataset.k===k))},Math.max(0,(t0+off+k*dt-a.currentTime)*1000)))})};
+      SHP.tm.push(setTimeout(()=>{SHP.col=k;gxFollow(x,E,k,dt);$$('#sh-tabs .sh-c').forEach(c=>c.classList.toggle('now',+c.dataset.k===k))},Math.max(0,(t0+off+k*dt-a.currentTime)*1000)))})};
   const reps=+P.set.shx.rep||0,per=wk?wk.length:1,total=reps*per,len=L*dt,cnt=$('#sh-cnt');
   const pass=i=>{if(i)SHP.tm=SHP.tm.slice(-L-6),SHP.src=SHP.src.slice(-L-4);const off=t0+i*len-a.currentTime,E=wk?shEv(x,wk[i%per]):x.ev;run(i*len,E);
     const lab=wk?'Cases '+wk[i%per]+' à '+(wk[i%per]+x.f1-x.f0)+(reps?' · aller-retour '+(Math.floor(i/per)+1)+' sur '+reps:''):reps===1?'':'Passage '+(i+1)+(reps?' sur '+reps:'');
     if(wk)SHP.tm.push(setTimeout(()=>{$('#sh-tabs').innerHTML=tabOf(x,E);cnt.textContent=lab},Math.max(0,off*1000)));else cnt.textContent=lab;
     if(!total||i+1<total)SHP.tm.push(setTimeout(()=>{if(SHP.tm.length)pass(i+1)},Math.max(0,(off+len-.25)*1000)));
-    else SHP.tm.push(setTimeout(()=>{SHP.tm=[];SHP.col=-1;cnt.textContent='';drawShred()},(off+len+.3)*1000))};
+    else SHP.tm.push(setTimeout(()=>{SHP.tm=[];SHP.col=-1;gxStop();cnt.textContent='';drawShred()},(off+len+.3)*1000))};
   pass(0);if(wk)$('#sh-play').textContent='Arrêter';else drawShred()}
 function shBpm(v){const x=shOf(P.set.shx.id),st=shSt(x);st.bpm=Math.max(30,Math.min(260,v));save();if(M.on){P.set.mt.bpm=st.bpm;drawMtVal()}if(SHP.tm.length){shStopPlay();shPlay()}else drawShred()}
 $('#sh-list').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;shStopPlay();P.set.shx.id=b.dataset.id;save();drawShred()});
