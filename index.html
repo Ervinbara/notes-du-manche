@@ -442,6 +442,24 @@ input[type=range]{accent-color:var(--acc);width:min(220px,100%)}
 .mt-dots i{flex:none}.mt-dots i.hd{box-shadow:inset 0 0 0 3px #4a4e56}.mt-dots i.on{background:var(--ok)}.mt-dots i.hd.on{background:var(--acc)}
 #m-r{width:100%}
 .mt-cfg{margin-top:4px}
+/* declic shred */
+.dc-tabs{margin-bottom:22px}.dc-tabs a{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:5px;border:2px solid #3a3d44;background:var(--bg);font-weight:600;font-size:16px;color:var(--ink);text-decoration:none}
+.dc-tabs a:hover{border-color:var(--mut)}.dc-tabs a[aria-current]{background:var(--tape);border-color:var(--tape);color:var(--bg)}
+#dc-list .dc-ok::before{content:"✓ ";color:var(--ok)}#dc-list [aria-pressed=true].dc-ok::before{color:inherit}
+.dc-g{font-size:20px;max-width:62ch;margin:10px 0 22px}
+.dc-fig{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:12px;margin:0 0 26px;max-width:1100px}
+.dc-fig figure{margin:0;background:#121317;border-radius:8px;overflow:hidden}.dc-fig svg{display:block;width:100%;height:auto}
+.dc-fig figcaption{padding:10px 14px 14px;font-size:16px}.dc-fig figcaption b{display:block;font:800 17px/1.3 var(--disp);letter-spacing:.04em}
+.dc-fig .y figcaption b{color:var(--ok)}.dc-fig .n figcaption b{color:var(--ko)}
+.dc-img{margin:0 0 26px;max-width:900px}.dc-img img{display:block;width:100%;height:auto;border-radius:8px}.dc-img figcaption{font-size:16px;color:var(--mut);margin-top:8px}
+.dc-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:26px 44px;max-width:1100px}
+.dc-two h3{font:800 22px/1.1 var(--disp);letter-spacing:.03em;margin:0 0 10px}.dc-two p{margin:0 0 12px;max-width:62ch}
+.dc-two ol,.dc-ul{margin:0;padding-left:22px;display:grid;gap:8px;max-width:66ch}
+.dc-t{background:var(--pan2);border-radius:8px;padding:18px}.dc-t .row{margin-top:14px}
+.dc-end{margin-top:28px}.dc-h2{margin-top:44px}
+.dc-dx{display:grid;gap:2px;max-width:1000px;margin-top:16px}.dc-dx div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px 20px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+@media(max-width:700px){.dc-dx div{grid-template-columns:1fr}.dc-dx .btn{justify-self:start}}
+
 /* shred */
 .sh-g{font-size:18px;margin:10px 0 4px;max-width:60ch}
 .sh-bpm b{font-size:clamp(52px,6vw,72px)}
@@ -968,6 +986,7 @@ button.nn-row:hover{border-color:var(--mut)}
 
 <section id="v-shred" hidden>
   <div class="band cfg"><div class="in">
+    <div class="seg dc-tabs"><a href="#shred" aria-current="page">Exercices</a><a href="#declic">Déclic Shred</a></div>
     <div id="sh-list"></div>
   </div></div>
   <div class="band"><div class="in">
@@ -1034,6 +1053,30 @@ button.nn-row:hover{border-color:var(--mut)}
       <div><b>4 min</b><span>Rafales sur le passage le plus dur du jour.</span></div>
       <div><b>4 min</b><span>Musique : improvise sur une gamme (onglet Gammes) avec ce que tu viens de travailler.</span></div>
     </div>
+  </div></div>
+</section>
+
+<section id="v-declic" hidden>
+  <div class="band cfg"><div class="in">
+    <div class="seg dc-tabs"><a href="#shred">Exercices</a><a href="#declic" aria-current="page">Déclic Shred</a></div>
+    <h1>Déclic Shred</h1>
+    <p class="lede">Le shred est d'abord une affaire de réglages : comment tu tiens le médiator, combien tu appuies, par où passe ta main. Répéter lentement un mauvais geste ne fait que l'ancrer. Ici, tu règles une chose à la fois, tu la vérifies avec un test, puis tu passes à la suivante.</p>
+    <p class="mut" id="dc-pr"></p>
+    <div id="dc-list"></div>
+  </div></div>
+  <div class="band"><div class="in" id="dc-step"></div></div>
+  <div class="band cfg"><div class="in">
+    <h2>Ça coince ? Trouve ton réglage</h2>
+    <p class="dsc">Pars de ce que tu entends ou ressens : chaque problème a presque toujours la même cause.</p>
+    <div class="dc-dx" id="dc-dx"></div>
+    <h2 class="dc-h2">Comment suivre le cours</h2>
+    <ul class="dc-ul">
+      <li><b>Une étape à la fois.</b> 5 à 10 minutes en début de séance. Si le test ne passe pas, reste dessus le lendemain : c'est normal.</li>
+      <li><b>Un seul réglage en tête.</b> Penser à tout en même temps crispe la main.</li>
+      <li><b>Filme ta main.</b> Dix secondes au téléphone, en gros plan et au ralenti, montrent ce que tu ne sens pas en jouant.</li>
+      <li><b>Reviens-y.</b> Quand un exercice plafonne, refais les tests : c'est souvent un réglage qui a glissé.</li>
+    </ul>
+    <p class="hint">Dessins pour droitier. Pour aller plus loin, en anglais : <a href="https://troygrady.com/2019/06/20/mastering-wrist-motion/" target="_blank" rel="noopener">Troy Grady sur le geste du poignet</a>, <a href="https://www.riffhard.com/how-to-hold-a-guitar-pick/" target="_blank" rel="noopener">Riffhard sur la tenue du médiator</a>.</p>
   </div></div>
 </section>
 
@@ -3711,10 +3754,119 @@ $('#acc').onchange=e=>{P.set.acc=e.target.value;save();refreshAll()};
 $('#flip').onclick=()=>{P.set.flip=!P.set.flip;save();refreshAll()};
 $('#snd').onclick=()=>{P.set.snd=!P.set.snd;save();drawPrefs();if(P.set.snd)play(4,5)};
 
-const VIEWS=['programme','entrainement','jouer','gammes','shred','outils','repertoire','cours','methode','explorer','accords','morceaux','progression'];
+/* ---------- declic shred: the technique course (settings first, then speed) ---------- */
+/* photos validated one by one, served from images/declic/ : {step:[[file,alt,caption],...]} */
+const DCI={};
+const dcS=(b)=>'<svg viewBox="0 0 300 180" aria-hidden="true">'+b+'</svg>',dcL=(x1,y1,x2,y2,c,w,x)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+(c||'#8b8f98')+'" stroke-width="'+(w||2)+'" stroke-linecap="round" '+(x||'')+'/>',
+ dcC=(x,y,r,c,x2)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+(c||'#c9ccd2')+'" '+(x2||'')+'/>',dcT=(x,y,t,c,a)=>'<text x="'+x+'" y="'+y+'" fill="'+(c||'#a3a6ad')+'" font-size="14" font-family="Barlow,sans-serif" text-anchor="'+(a||'middle')+'">'+t+'</text>',
+ dcA=(x1,y1,x2,y2,c)=>{const a=Math.atan2(y2-y1,x2-x1),p=d=>(x2-11*Math.cos(a+d)).toFixed(1)+' '+(y2-11*Math.sin(a+d)).toFixed(1);return dcL(x1,y1,x2,y2,c,3)+'<path d="M'+p(.5)+' L'+x2+' '+y2+' L'+p(-.5)+'" fill="none" stroke="'+c+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'};
+const DY='#f2d633',DG='#3fcf74',DK='#ff5a8a',DSK='#d9a983',DWD='#4a3426';
+const dcPick=(x,y,s,r)=>'<path transform="translate('+x+' '+y+') rotate('+(r||0)+') scale('+s+')" d="M0 0C-6-4-30-44-32-60C-33-72-16-76 0-76C16-76 33-72 32-60C30-44 6-4 0 0Z" fill="'+DY+'"/>';
+const dcF={
+ wrist:b=>dcS('<path d="M96 40h62a8 8 0 0 1 8 8c0 34-16 52-39 52s-39-18-39-52a8 8 0 0 1 8-8Z" fill="'+DWD+'"/>'+dcL(92,40,162,40,'#c9ccd2',4)+
+  (b?'<path d="M178 34C190 60 176 96 184 176" fill="none" stroke="'+DSK+'" stroke-width="30" stroke-linecap="round"/>'+dcL(214,60,214,160,DG,3,'stroke-dasharray="6 7"')+dcT(222,114,'droit',DG,'start')
+    :'<path d="M176 34C204 74 196 118 140 128L96 176" fill="none" stroke="'+DSK+'" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><path d="M214 84A52 52 0 0 1 172 146" fill="none" stroke="'+DK+'" stroke-width="3" stroke-dasharray="6 7"/>'+dcT(212,146,'cassé',DK,'start'))+dcT(30,72,'manche')),
+ grip:b=>dcS(dcPick(150,b?150:166,1.35)+'<rect x="118" y="'+(b?-10:-40)+'" width="64" height="'+(b?138:112)+'" rx="32" fill="'+DSK+'"/><path d="M130 '+(b?98:42)+'q20-16 40 0v16q-20 14-40 0Z" fill="#f0cdb0"/>'+(b?dcL(212,128,212,150,DG,3)+dcT(222,144,'3 à 5 mm',DG,'start'):dcL(212,72,212,166,DK,3)+dcT(222,124,'trop long',DK,'start'))),
+ depth:b=>dcS(dcPick(150,b?116:158,1.05)+dcC(150,120,15,'#c9ccd2','fill-opacity=".8"')+dcL(60,b?116:158,240,b?116:158,b?DG:DK,2,'stroke-dasharray="5 6"')+dcT(150,b?162:176,b?'la pointe seule':'le médiator plonge',b?DG:DK)),
+ edge:b=>dcS([60,90,120].map(y=>dcL(20,y,280,y,'#8b8f98',y===90?4:2)).join('')+'<ellipse cx="150" cy="90" rx="42" ry="7" fill="'+DY+'" transform="rotate('+(b?-28:0)+' 150 90)"/>'+dcA(150,b?116:104,150,164,'#ecebe4')+dcT(150,32,b?'incliné : le bord glisse':'à plat : ça accroche',b?DG:DK)),
+ hand:b=>dcS('<rect x="232" y="24" width="20" height="132" rx="4" fill="#6b6f79"/>'+[38,59,80,101,122,143].map((y,i)=>dcL(10,y,240,y,'#8b8f98',3.4-i*.4)).join('')+'<ellipse cx="'+(b?222:214)+'" cy="'+(b?62:26)+'" rx="42" ry="30" fill="'+DSK+'" opacity=".93" transform="rotate(24 '+(b?222:214)+' '+(b?62:26)+')"/>'+dcL(b?200:196,b?74:40,142,b?92:92,DSK,17)+dcPick(136,b?102:106,.3,18)+(b?dcA(112,96,112,110,DG)+dcA(104,110,104,96,DG)+dcT(66,172,'quelques mm',DG):dcA(112,60,112,146,DK)+dcA(100,146,100,60,DK)+dcT(66,172,'trop large',DK))+dcT(242,174,'chevalet')),
+ wave:k=>{const n=k===0?14:5,a=k===2?52:15;let d='M20 90';for(let i=0;i<n;i++){const w=260/n;d+=' q'+(w/4)+' '+(-a*2)+' '+(w/2)+' 0 t'+(w/2)+' 0'}return dcS(dcL(20,90,280,90,'#30333a',2)+'<path d="'+d+'" fill="none" stroke="'+(k===2?DK:DG)+'" stroke-width="3.5" stroke-linejoin="round"/>'+dcT(150,166,['petit geste, vif et relâché','même petit geste, étiré','un autre geste, trop grand'][k],k===2?DK:DG))},
+ esc:k=>{const st=[60,120,180,240].map((x,i)=>dcC(x,104,9-i*1.4)).join('');const p=k===0?[[88,44],[152,124]]:k===1?[[152,44],[88,124]]:[[80,112],[160,112]];
+  return dcS('<rect x="0" y="140" width="300" height="40" fill="'+DWD+'"/>'+dcT(150,165,'corps de la guitare','#c9b8a8')+st+(k===0?dcA(152,124,88,44,DG)+dcT(78,34,'↑ sort',DG)+dcT(172,134,'↓ coincé','#a3a6ad','start'):k===1?dcA(88,124,152,44,DG)+dcT(164,34,'↓ sort',DG)+dcT(70,134,'↑ coincé','#a3a6ad'):dcA(120,86,76,86,DK)+dcA(120,86,166,86,DK)+'')+(k===2?dcT(150,34,'aucun des deux ne sort',DK):''))},
+ press:k=>{const y=[86,96,104,104][k],c=[ '#a3a6ad',DY,DG,DK][k];return dcS('<rect x="0" y="120" width="300" height="60" fill="'+DWD+'"/>'+[60,200].map(x=>'<rect x="'+(x-4)+'" y="104" width="8" height="18" rx="3" fill="#c9ccd2"/>').join('')+
+  '<path d="M0 84 L'+(k===0?'300 84':'60 '+(k<2?92:104)+' L172 '+(k===3?116:k===2?106:98)+' L200 '+(k<2?99:104)+' L300 84')+'" fill="none" stroke="#ecebe4" stroke-width="3" stroke-linejoin="round"/><rect x="152" y="'+(k===3?26:y-92)+'" width="36" height="'+(k===3?88:k===2?100:k===1?94:90)+'" rx="18" fill="'+DSK+'"/>'+(k===3?dcA(110,24,110,84,DK)+dcA(228,24,228,84,DK):'')+dcT(150,160,['« toc »','ça frise','note nette','effort perdu'][k],k===2?DG:k===3?'#ffb3c9':'#ecebe4'))},
+ near:b=>dcS('<rect x="0" y="136" width="300" height="44" fill="'+DWD+'"/>'+dcL(0,124,300,124,'#ecebe4',3)+[50,112,174,236].map((x,i)=>{const h=i===1?0:b?9:[62,0,48,78][i];return '<rect x="'+(x-15)+'" y="'+(20-h-(i===1?-2:0))+'" width="30" height="'+100+'" rx="15" fill="'+(i===1?DY:DSK)+'"/>'}).join('')+(b?dcT(150,165,'3 à 10 mm : prêts à tomber','#bff0d0'):dcA(236,120,236,48,DK)+dcT(150,165,'un long trajet à refaire','#ffb3c9'))),
+ sync:b=>dcS(dcT(20,52,'doigt','#a3a6ad','start')+dcT(20,122,'médiator','#a3a6ad','start')+[100,155,210,265].map((x,i)=>{const d=b?-5:[14,-2,18,12][i];return dcL(x,30,x,146,'#30333a',2)+'<rect x="'+(x+d-6)+'" y="36" width="12" height="26" rx="4" fill="'+(b||i===1?DSK:DK)+'"/><rect x="'+(x-6)+'" y="104" width="12" height="26" rx="4" fill="'+DY+'"/>'}).join('')+dcT(180,170,b?'le doigt arrive juste avant':'le doigt arrive après',b?DG:DK)),
+ mute:b=>dcS([30,54,78,102,126,150].map((y,i)=>dcL(10,y,290,y,i===3?DY:b?'#5b5f68':DK,i===3?4:2.6-(i*.2),i!==3&&!b?'stroke-dasharray="3 5"':'')).join('')+(b?'<rect x="206" y="18" width="56" height="74" rx="26" fill="'+DSK+'" opacity=".92"/>'+dcT(234,60,'paume','#1a1a10')+'<rect x="60" y="92" width="26" height="70" rx="13" fill="'+DSK+'" opacity=".92"/>'+dcT(96,143,'index à plat','#ecebe4','start'):dcT(150,172,'les autres cordes vibrent',DK))),
+ stair:k=>{if(!k){const p=[[20,140],[60,140],[60,118],[100,118],[100,96],[140,96],[140,74],[172,74],[172,106],[204,106],[204,84],[236,84],[236,56],[284,56]];return dcS('<path d="M'+p.map(q=>q.join(' ')).join('L')+'" fill="none" stroke="'+DG+'" stroke-width="4" stroke-linejoin="round"/>'+dcT(156,62,'ça casse',DK)+dcT(190,126,'−10 %','#ecebe4')+dcT(150,168,'le tempo, jour après jour'))}
+  return dcS(dcL(20,120,280,120,'#5b5f68',2,'stroke-dasharray="6 6"')+[0,1,2].map(g=>{const x=26+g*88,n=[4,5,7][g];return Array.from({length:n},(_,i)=>'<rect x="'+(x+i*9)+'" y="46" width="6" height="74" rx="2" fill="'+DY+'"/>').join('')}).join('')+dcT(56,140,'4 notes')+dcT(146,140,'5 notes')+dcT(236,140,'7 notes')+dcT(150,168,'au-dessus du tempo, avec des pauses'))}};
+/* n name, p part, g idea, f figures [svg,ok(1/0/null),title,caption], k explanation, m [seconds,steps], c test, x linked exercise */
+const DC=[
+ {id:'pose',p:'S\'installer',n:'La posture',g:'Avant la vitesse, il faut des mains libres. Si elles tiennent la guitare, elles ne peuvent pas courir.',
+  f:[[dcF.wrist(1),1,'Poignet presque droit','La main monte vers les cordes sans plier.'],[dcF.wrist(0),0,'Poignet cassé','Les tendons frottent, les doigts perdent force et allonge.']],
+  k:['Relève un peu le manche : la tête de la guitare arrive vers la hauteur de l\'épaule. Le poignet gauche se redresse tout seul.','Règle la sangle pour garder la même hauteur assis et debout. Sinon, tu apprends deux gestes différents.','Épaules basses, mâchoire desserrée, respiration normale.'],
+  m:[60,['Installe-toi, puis lâche les deux mains : la guitare doit tenir toute seule.','Lève les épaules, garde trois secondes, relâche d\'un coup.','Pose la main gauche sur le manche sans appuyer et regarde ton poignet.']],
+  c:'La guitare ne bouge pas quand tu retires les deux mains, et ton poignet gauche est presque droit en case 5.',x:null,
+  w:'Douleur, fourmillements ou engourdissement : arrête tout de suite et repose la main. Si ça revient ou si ça dure, parles-en à un médecin. Jouer malgré la douleur ne rend pas plus rapide.'},
+ {id:'grip',p:'Main droite',n:'Tenir le médiator',g:'Un médiator tenu court se contrôle. Un médiator qui dépasse trop plie, tourne et ralentit chaque coup.',
+  f:[[dcF.grip(1),1,'Tenu court','Seule la pointe dépasse du pouce.'],[dcF.grip(0),0,'Tenu long','La pointe fait levier : elle s\'accroche dans les cordes.']],
+  k:['Replie l\'index et pose le médiator sur le côté de sa dernière phalange, pointe vers les cordes.','Pose le pouce à plat par-dessus. Il couvre presque tout le médiator.','Serre juste assez pour qu\'il ne tourne pas. Les autres doigts restent souples, ni en poing ni raides.','Il n\'existe pas une seule bonne prise. Certains ajoutent le majeur : garde ce qui reste stable sans forcer. Un médiator rigide (1 mm ou plus) facilite les choses, car il ne plie pas.'],
+  m:[90,['Serre le médiator très fort (10 sur 10), puis relâche jusqu\'à ce qu\'il tombe.','Remonte à peine au-dessus de ce point : c\'est ta pression, environ 3 sur 10.','Joue 20 coups sur la corde de Sol sans serrer davantage.']],
+  c:'Après 30 secondes de coups réguliers, le médiator n\'a pas tourné et ton pouce n\'est pas fatigué.',x:'trem'},
+ {id:'angle',p:'Main droite',n:'L\'angle et la profondeur',g:'Le médiator doit frôler la corde. Plus il plonge, plus la corde résiste, et plus tu dois forcer.',
+  f:[[dcF.depth(1),1,'À peine enfoncé','Un ou deux millimètres sous le sommet de la corde.'],[dcF.depth(0),0,'Trop profond','Il faut arracher la corde à chaque coup.'],[dcF.edge(1),1,'Bord incliné','Vu de face : la tranche glisse sur la corde.'],[dcF.edge(0),0,'À plat','Toute la largeur bute contre la corde.']],
+  k:['Incline légèrement le médiator pour que son bord attaque en premier. Commence à 20 ou 30 degrés.','Trop incliné, le son devient sourd et râpeux : reviens un peu en arrière.','Pour jouer plus fort, attaque plus vite. N\'enfonce pas davantage.'],
+  m:[120,['Joue une corde à plat, puis incline petit à petit : écoute le moment où ça cesse d\'accrocher.','Réduis la profondeur jusqu\'à rater la corde, puis redescends juste ce qu\'il faut.','Garde ce réglage pendant 30 secondes de coups alternés.']],
+  c:'Les coups vers le bas et vers le haut ont le même son et la même résistance.',x:'trem'},
+ {id:'main',p:'Main droite',n:'Poser la main droite',g:'La main a besoin d\'un repère, pas d\'une ancre. Elle touche la guitare, mais elle ne s\'y appuie pas.',
+  f:[[dcF.hand(1),1,'Paume posée, petit geste','Le côté de la paume effleure les cordes graves, près du chevalet.'],[dcF.hand(0),0,'Main en l\'air, grand geste','Pas de repère, et dix fois trop de chemin.']],
+  k:['L\'avant-bras repose sur la caisse. Le côté de la paume effleure le chevalet ou les cordes graves.','Le geste vient du poignet, avec parfois un peu de rotation de l\'avant-bras, comme pour secouer de l\'eau. Le coude ne se bloque pas.','La main avance avec les cordes : pour aller du Mi grave au Mi aigu, elle glisse. Ce ne sont pas les doigts qui s\'étirent.'],
+  m:[90,['Pose la main et fais le geste au-dessus des cordes, sans les toucher, pendant 15 secondes.','Descends jusqu\'à frôler la corde de Ré et joue 15 secondes.','Passe sur chaque corde en faisant glisser toute la main.']],
+  c:'On peut soulever ta paume sans résistance, et ton épaule ne bouge pas quand tu joues.',x:'trem'},
+ {id:'vite',p:'Main droite',n:'Trouver ton geste rapide',g:'C\'est le vrai déclic. Le geste rapide n\'est pas le geste lent accéléré : trouve-le d\'abord, ralentis-le ensuite.',
+  f:[[dcF.wave(0),1,'1. Vite et relâché','Quelques secondes, sans chercher la perfection.'],[dcF.wave(1),1,'2. Le même, ralenti','Même taille, même trajet : seul le temps s\'étire.'],[dcF.wave(2),0,'Le piège','Lentement, on fait souvent un grand geste qui n\'ira jamais vite.']],
+  k:['Joue une seule corde, étouffée par la main gauche, aussi vite que possible sans te crisper. Peu importe si c\'est irrégulier.','Essaie plusieurs angles de poignet et plusieurs positions du bras. Un bon geste se reconnaît tout de suite : il part vite et ne demande presque rien.','Une fois trouvé, ralentis en gardant exactement la même taille de geste. C\'est cette version lente qu\'il faut répéter.'],
+  m:[180,['5 secondes de trémolo rapide, puis 10 secondes de repos. Cinq fois, en changeant un peu l\'angle à chaque fois.','Garde l\'essai le plus facile, pas le plus fort. Filme-le.','Refais-le deux fois plus lentement et compare les deux vidéos : le geste doit être le même.']],
+  c:'Tu tiens 5 secondes de trémolo rapide sans que l\'avant-bras durcisse.',x:'trem'},
+ {id:'corde',p:'Main droite',n:'Changer de corde sans accrocher',g:'Pour changer de corde, le médiator doit sortir des cordes. Ton geste le fait déjà d\'un côté : il faut savoir lequel.',
+  f:[[dcF.esc(0),1,'Le coup vers le haut sort','Change de corde après un coup vers le haut.'],[dcF.esc(1),1,'Le coup vers le bas sort','Change de corde après un coup vers le bas.'],[dcF.esc(2),0,'Trajet plat','Le médiator reste entre les cordes et tape la suivante.']],
+  k:['Vue en coupe : les ronds sont les cordes, Mi grave à gauche. Le trajet est légèrement penché, donc un coup sur deux finit en l\'air.','Si ton coup vers le haut sort : joue un nombre pair de notes par corde en commençant vers le bas. C\'est idéal pour la pentatonique, à deux notes par corde.','Si ton coup vers le bas sort : commence vers le haut avec deux notes par corde.','Avec trois notes par corde, il faut les deux sorties. L\'avant-bras tourne alors un tout petit peu au passage. C\'est plus avancé : n\'y va qu\'une fois ton côté naturel solide.'],
+  m:[180,['Deux notes par corde sur deux cordes, en boucle, en commençant vers le bas. Monte le tempo.','Même chose en commençant vers le haut.','L\'une des deux passe nettement mieux : c\'est ton côté naturel. Travaille d\'abord celui-là.']],
+  c:'Tu sais dire quel coup sort chez toi, et tu changes de corde sans bruit de médiator.',x:'penta6'},
+ {id:'press',p:'Main gauche',n:'Appuyer juste assez',g:'Au-delà d\'une note nette, chaque gramme de pression te ralentit. Et trop appuyer fait même monter la note : elle sonne faux.',
+  f:[[dcF.press(0),null,'1. Effleure','Le doigt touche la corde, rien de plus.'],[dcF.press(1),null,'2. Appuie à peine','La corde commence à sonner, mais elle frise.'],[dcF.press(2),1,'3. Juste assez','La note devient nette : arrête-toi là.'],[dcF.press(3),0,'Trop fort','La corde s\'écrase sur le bois pour rien.']],
+  k:['Pose le doigt juste derrière la frette, pas au milieu de la case. Il faut alors beaucoup moins de force.','Appuie avec le bout du doigt, ongles courts.','Le doigt se détend dès que la note est finie. La corde le repousse toute seule.'],
+  m:[120,['Pose l\'index en case 5 et joue la corde sans arrêt.','Appuie très lentement : « toc », puis ça frise, puis la note. Arrête-toi à la première note nette.','Refais-le avec chaque doigt, puis joue l\'araignée avec cette pression.']],
+  c:'Après une minute, tes bouts de doigts ne portent pas de marque profonde et ton pouce n\'est pas fatigué.',x:'spider'},
+ {id:'doigts',p:'Main gauche',n:'Des doigts qui restent près',g:'Un doigt qui s\'envole doit revenir. Garde-le au-dessus de sa case et la moitié du trajet disparaît.',
+  f:[[dcF.near(1),1,'Doigts en attente','Chacun reste au-dessus de sa case.'],[dcF.near(0),0,'Doigts envolés','L\'auriculaire part le plus loin et arrive en retard.']],
+  k:['Le pouce se place derrière le manche, face à l\'index ou au majeur. Il guide, il ne pince pas.','Lève un doigt en le relâchant, pas en le tirant vers le haut.','L\'auriculaire s\'envole chez presque tout le monde. Ne le force pas à rester bas : ralentis jusqu\'à ce qu\'il reste détendu.'],
+  m:[120,['Joue l\'araignée très lentement, les yeux sur l\'auriculaire.','Dès qu\'un doigt monte, arrête-toi, relâche la main et reprends.','Retire le pouce du manche pendant quelques notes : si tout s\'effondre, tu pinçais trop.']],
+  c:'Sur une vidéo, aucun doigt ne s\'éloigne de plus d\'un centimètre environ pendant l\'araignée.',x:'spider'},
+ {id:'sync',p:'Les deux ensemble',n:'Synchroniser les deux mains',g:'La plupart des traits « sales » ne sont pas trop rapides : une main arrive avant l\'autre.',
+  f:[[dcF.sync(1),1,'Ensemble','Le doigt est posé juste avant le coup de médiator.'],[dcF.sync(0),0,'Décalé','La corde est attaquée avant que la note soit prête.']],
+  k:['Le doigt se pose un tout petit instant avant l\'attaque, jamais après.','Accentue la première note de chaque groupe de quatre. Les deux mains se recalent sur cet accent.','Si une seule note du groupe bave, cherche le doigt en cause et travaille ce passage seul.'],
+  m:[180,['Quatre notes sur une corde (1-2-3-4) en boucle, lentement, avec un accent sur la première.','Même chose en étouffant les cordes : tu dois entendre un seul « clic » par note.','Accélère un peu en gardant l\'accent. Arrête dès qu\'il se perd.']],
+  c:'En boucle sur une corde, chaque note naît pile avec le médiator et l\'accent tombe toujours au même endroit.',x:'spider'},
+ {id:'mute',p:'Les deux ensemble',n:'Étouffer le reste',g:'Avec de la distorsion, on entend surtout ce que tu ne joues pas. Le son « pro », c\'est du silence autour de la note.',
+  f:[[dcF.mute(1),1,'Une seule corde sonne','Paume sur les graves, index sur les aiguës.'],[dcF.mute(0),0,'Tout résonne','Chaque mouvement réveille les cordes à vide.']],
+  k:['La paume droite couvre les cordes plus graves que celle que tu joues.','L\'index gauche, posé un peu à plat, touche les cordes plus aiguës sans les appuyer.','Le bout du doigt qui joue frôle aussi la corde voisine, plus grave, et la fait taire.','Les deux zones se déplacent avec toi, corde après corde.'],
+  m:[120,['Mets de la distorsion. Joue une note sur la corde de Sol et laisse-la durer.','Gratte volontairement les six cordes : seule la corde de Sol doit sonner, les autres font « tchac ».','Refais-le sur chaque corde.']],
+  c:'Avec du gain, tu passes d\'une corde à l\'autre sans aucun bourdonnement.',x:'skip'},
+ {id:'monter',p:'Les deux ensemble',n:'Monter en vitesse',g:'Le geste est réglé : maintenant, le métronome sert à quelque chose. Alterne deux façons de travailler.',
+  f:[[dcF.stair(0),1,'Les paliers','+4 bpm quand c\'est propre trois fois. Ça casse : −10 %.'],[dcF.stair(1),1,'Les rafales','Peu de notes, très vite, puis un vrai repos.']],
+  k:['Les paliers rendent le geste fiable. Les rafales apprennent à la main ce qu\'est la vraie vitesse. Il faut les deux.','Ajoute une note à la rafale seulement quand la précédente est propre et détendue.','Si la main se crispe, ce n\'est pas un manque de volonté : reviens à l\'étape du réglage qui a lâché.','Termine toujours par un passage lent et propre. C\'est la dernière chose que ta main retient.'],
+  m:[240,['1 minute au tempo où tout est propre.','2 minutes de rafales : 4 notes, repos, 4 notes, repos.','1 minute de nouveau lente, parfaitement détendue.']],
+  c:'Tu joues une rafale de 8 notes plus vite que ton tempo propre, sans bloquer ta respiration.',x:'burst'}];
+const DCX=[['Le médiator tourne ou glisse','Prise trop longue, ou main qui serre par à-coups.','grip'],['Le médiator accroche les cordes','Trop profond, ou tenu à plat.','angle'],['L\'avant-bras brûle ou durcit','Le coude ou l\'épaule fait le travail à la place du poignet.','vite'],['Ça bloque au changement de corde','Le médiator reste coincé entre les cordes.','corde'],['La main gauche fatigue vite','Pression trop forte, pouce qui pince.','press'],['L\'auriculaire arrive en retard','Il s\'envole trop loin de la touche.','doigts'],['Les notes bavent, même pas très vite','Les deux mains sont décalées.','sync'],['Ça bourdonne avec la distorsion','Les cordes non jouées ne sont pas étouffées.','mute'],['Je plafonne depuis des semaines','Que des paliers, jamais de rafales : la main ne connaît pas le geste rapide.','monter'],['J\'ai mal au poignet','Arrête et repose la main. Au retour, vérifie la posture. Si ça persiste, vois un médecin.','pose']];
+const DCT={iv:0,end:0};
+const dcDone=()=>P.gt.dc||(P.gt.dc={}),dcCur=()=>DC.find(d=>d.id===P.set.dc)||DC.find(d=>!dcDone()[d.id])||DC[0];
+function dcStop(){clearInterval(DCT.iv);DCT.iv=0;const b=$('#dc-tm');if(b)b.textContent='Lancer '+dcMin(dcCur().m[0])}
+const dcMin=s=>s%60?Math.floor(s/60)+' min '+(s%60):s/60+' min';
+function drawDc(){clearInterval(DCT.iv);DCT.iv=0;const c=dcCur(),D=dcDone(),i=DC.indexOf(c),n=DC.filter(d=>D[d.id]).length;
+  $('#dc-pr').textContent=n===DC.length?'Les '+DC.length+' réglages sont acquis. Refais les tests de temps en temps.':n+' réglage'+(n>1?'s':'')+' acquis sur '+DC.length+'.';
+  $('#dc-list').innerHTML=[...new Set(DC.map(d=>d.p))].map(p=>'<div class="tgp"><span class="gl">'+p+'</span><div class="seg">'+DC.map((d,j)=>d.p!==p?'':'<button type="button" data-dc="'+d.id+'" class="'+(D[d.id]?'dc-ok':'')+'" aria-pressed="'+(d===c)+'">'+(j+1)+'. '+d.n+'</button>').join('')+'</div></div>').join('');
+  $('#dc-step').innerHTML='<p class="mut">Étape '+(i+1)+' sur '+DC.length+'</p><h2>'+c.n+'</h2><p class="dc-g">'+c.g+'</p>'+
+   (DCI[c.id]||[]).map(([f,alt,cap])=>'<figure class="dc-img"><img src="images/declic/'+f+'" alt="'+alt+'" loading="lazy"><figcaption>'+cap+'</figcaption></figure>').join('')+
+   '<div class="dc-fig">'+c.f.map(([s,ok,t,d])=>'<figure class="'+(ok===1?'y':ok===0?'n':'')+'">'+s+'<figcaption><b>'+(ok===1?'✓ ':ok===0?'✗ ':'')+t+'</b>'+d+'</figcaption></figure>').join('')+'</div>'+
+   '<div class="dc-two"><div><h3>Le réglage</h3><ul class="dc-ul">'+c.k.map(t=>'<li>'+t+'</li>').join('')+'</ul></div>'+
+   '<div class="dc-t"><h3>À faire maintenant</h3><ol>'+c.m[1].map(t=>'<li>'+t+'</li>').join('')+'</ol><div class="row"><button class="btn p" type="button" id="dc-tm">Lancer '+dcMin(c.m[0])+'</button>'+(c.x?'<button class="btn" type="button" data-dcx="'+c.x+'">Ouvrir l\'exercice</button>':'')+'</div>'+(c.x?'<p class="hint" style="margin:10px 0 0">Exercice lié : '+shOf(c.x).n+'.</p>':'')+'</div>'+
+   '<div><h3>Le test</h3><p>'+c.c+'</p>'+(c.w?'<p><b>Écoute ton corps.</b> '+c.w+'</p>':'')+'</div></div>'+
+   '<div class="row dc-end"><button class="btn" type="button" id="dc-pv"'+(i?'':' disabled')+'>Étape précédente</button><button class="btn p" type="button" id="dc-ok">'+(D[c.id]?'Pas encore acquis':i<DC.length-1?'Test réussi, étape suivante':'Test réussi')+'</button>'+(i<DC.length-1?'<button class="btn" type="button" id="dc-nx">Passer</button>':'')+'</div>';
+  $('#dc-dx').innerHTML=DCX.map(([a,b,id])=>'<div><b>'+a+'</b><span>'+b+'</span><button class="btn" type="button" data-dc="'+id+'">Étape '+(DC.findIndex(d=>d.id===id)+1)+'</button></div>').join('')}
+function dcGo(id){P.set.dc=id;save();drawDc();const h=$('nav').closest('header');scrollTo(0,$('#dc-step').getBoundingClientRect().top+scrollY-(h&&getComputedStyle(h).position==='sticky'?h.offsetHeight:0)-24)}
+$('#v-declic').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=dcCur(),i=DC.indexOf(c),D=dcDone();
+  if(b.dataset.dc)dcGo(b.dataset.dc);
+  else if(b.dataset.dcx){P.set.shx.id=b.dataset.dcx;save();go('shred')}
+  else if(b.id==='dc-pv')dcGo(DC[i-1].id);
+  else if(b.id==='dc-nx')dcGo(DC[i+1].id);
+  else if(b.id==='dc-ok'){if(D[c.id]){delete D[c.id];P.set.dc=c.id;save();drawDc()}else{D[c.id]=today();if(i<DC.length-1)dcGo(DC[i+1].id);else{P.set.dc=c.id;save();drawDc()}}}
+  else if(b.id==='dc-tm'){if(DCT.iv){dcStop();return}ac();DCT.end=Date.now()+c.m[0]*1000;const up=()=>{const s=Math.max(0,Math.ceil((DCT.end-Date.now())/1000));if(!s){dcStop();const t=ac().currentTime;[0,.25,.5].forEach(d=>tick(t+.05+d,d===.5));return}b.textContent='Arrêter · '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};up();DCT.iv=setInterval(up,250)}});
+
+const VIEWS=['programme','entrainement','jouer','gammes','shred','declic','outils','repertoire','cours','methode','explorer','accords','morceaux','progression'];
 function view(){const h=location.hash.slice(1);return VIEWS.includes(h)?h:'programme'}
-function route(){const v=view();for(const x of VIEWS)$('#v-'+x).hidden=x!==v;$$('nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'));
-  if(v!=='programme'){PG.fin=null;PG.op={}}if(v==='methode')drawSteps();if(v==='explorer')drawEx();if(v==='progression'){drawProg();drawGt()}if(v==='jouer'){drawGcfg();drawG()}else tempoStop();if(G.on&&!['jouer','gammes','outils','repertoire'].includes(v))gStop();if(v==='repertoire')drawRp();else{rpStop();rpRunStop()}if(v==='cours')drawNN();else nnStop();if(v==='gammes'){drawSc();drawLk()}else{scStop();lkAll()}if(v==='outils')drawTools();if(v==='shred')drawShred();else shStopPlay();if(M.on&&!['outils','shred'].includes(v))mtStop();micUI();if(v==='programme')drawPg();drawBar();{const a=$('nav a[aria-current=page]'),n=a&&a.parentElement;if(n&&n.scrollWidth>n.clientWidth)n.scrollLeft=a.offsetLeft-n.clientWidth/2+a.clientWidth/2}if(v==='accords')drawCh();if(v==='morceaux')drawSo();else stopPB();if(v==='entrainement'){setPrompt();drawT()}}
+function route(){const v=view();for(const x of VIEWS)$('#v-'+x).hidden=x!==v;$$('nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+(v==='declic'?'shred':v)?'page':'false'));
+  if(v!=='programme'){PG.fin=null;PG.op={}}if(v==='methode')drawSteps();if(v==='explorer')drawEx();if(v==='progression'){drawProg();drawGt()}if(v==='jouer'){drawGcfg();drawG()}else tempoStop();if(G.on&&!['jouer','gammes','outils','repertoire'].includes(v))gStop();if(v==='repertoire')drawRp();else{rpStop();rpRunStop()}if(v==='cours')drawNN();else nnStop();if(v==='gammes'){drawSc();drawLk()}else{scStop();lkAll()}if(v==='outils')drawTools();if(v==='shred')drawShred();else shStopPlay();if(v==='declic')drawDc();else if(DCT.iv)dcStop();if(M.on&&!['outils','shred'].includes(v))mtStop();micUI();if(v==='programme')drawPg();drawBar();{const a=$('nav a[aria-current=page]'),n=a&&a.parentElement;if(n&&n.scrollWidth>n.clientWidth)n.scrollLeft=a.offsetLeft-n.clientWidth/2+a.clientWidth/2}if(v==='accords')drawCh();if(v==='morceaux')drawSo();else stopPB();if(v==='entrainement'){setPrompt();drawT()}}
 function refreshAll(){drawPrefs();drawMast();syncCfg();route()}
 addEventListener('hashchange',route);
 
