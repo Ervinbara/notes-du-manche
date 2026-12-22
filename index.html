@@ -583,12 +583,26 @@ body:has(.pg-bar:not([hidden])){padding-bottom:110px}
 .pg-up{margin:10px 0 0;color:var(--ok);font-weight:700}
 .pb-rate{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:700}
 @media(max-width:700px){.pw-row{grid-template-columns:1fr auto}.pw-row .mut{grid-column:1/-1;grid-row:2}}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* chords and example phrases for the chosen scale */
+.ph{margin-top:26px;border-top:2px solid #2a2c32;padding-top:18px}.ph h2{margin:0 0 6px}.ph h3{margin:26px 0 10px;font:800 24px/1.1 var(--disp);letter-spacing:.03em}
+.ph-to,.ph-d{max-width:75ch;margin:0 0 8px}.ph-d{margin:12px 0}
+.ph-bars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:620px;margin-bottom:14px}
+.ph-bars span{padding:10px 12px;border-left:2px solid #878b93;background:var(--pan);font:800 19px/1.2 var(--disp);letter-spacing:.02em}.ph-bars span:last-child{border-right:2px solid #878b93}
+.ph-bars span.on{background:var(--acc);color:var(--acc-ink)}
+.ph-ch{display:flex;flex-wrap:wrap;gap:12px}.ph-ch .sh{width:168px}
+.ph-t{display:grid;gap:18px;padding:6px 0 10px}
+.ph-t .sh-sl,.ph-t .sh-c{grid-template-rows:28px repeat(6,24px) 26px 20px}
+.ph-t .sh-tab{grid-template-columns:34px repeat(16,minmax(34px,1fr));max-width:920px}
+.ph-t .sh-c .pt-tp{justify-content:start;white-space:nowrap;font:800 18px/1 var(--disp);color:var(--ink);overflow:visible;z-index:1}
+.ph-t .sh-c .pt-dg{color:var(--mut);font-size:13px}.ph-t .sh-c .pt-dg.pt-co{color:var(--acc-ink);background:var(--acc);border-radius:4px;margin:2px 3px}
+.ph-t .sh-c .pt-ct{color:var(--mut);font-size:12px;font-weight:500}
+.ph-t .sh-c.pt-br{box-shadow:inset 2px 0 0 #878b93}
+.ph-ex{margin:14px 0 0;padding-left:22px;display:grid;gap:6px;max-width:75ch}.ph-ex li::marker{color:var(--acc);font-weight:700}
+@media(max-width:560px){.ph-bars span{padding:8px;font-size:16px}.ph-ch .sh{width:calc(50% - 6px)}}
 /* linking scales */
+#lk-bid{max-width:min(300px,76vw)}
 .lk{border-top:2px solid #2a2c32}
-.lk-idea{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:22px 0 8px}
-.lk-idea div{padding:14px 16px;border-radius:8px;background:var(--pan)}
-.lk-idea dt{font:800 19px/1.2 var(--disp);letter-spacing:.03em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}.lk-idea dd{margin:0;font-size:16px}
-.lk-list{margin:14px 0 6px}
 .lk-body{max-width:80ch;margin-top:22px}
 .lk-body h3{font:800 clamp(24px,2.6vw,32px)/1.1 var(--disp);letter-spacing:.02em}
 .lk-s{font-size:18px;color:var(--mut);margin:6px 0 12px}
@@ -884,25 +898,45 @@ button.nn-row:hover{border-color:var(--mut)}
     <div class="sc-run" id="sc-run" hidden><p id="sc-fb" aria-live="polite"></p><span class="sc-trk"><i id="sc-p"></i></span><button class="btn" type="button" id="sc-stop">Arrêter</button></div>
     <div class="scroll"><div id="sc-b"></div></div>
     <p class="hint" id="sc-bh" style="margin-top:8px"></p>
+    <section class="ph" aria-labelledby="ph-h">
+      <h2 id="ph-h">Fais-la sonner</h2>
+      <p class="ph-to" id="ph-to"></p>
+      <h3>Les accords à jouer dessous</h3>
+      <div class="seg" id="ph-pr"></div>
+      <p class="ph-d" id="ph-d"></p>
+      <div class="ph-bars" id="ph-bars"></div>
+      <div class="ph-ch" id="ph-ch"></div>
+      <h3>Une phrase d'exemple</h3>
+      <div class="row sc-opts"><div class="seg" id="ph-st"></div></div>
+      <div class="row sc-opts">
+        <button class="btn p" type="button" id="ph-play">Écouter la phrase</button>
+        <button class="btn" type="button" id="ph-new">Nouvelle phrase</button>
+        <button class="btn" type="button" id="ph-bk">Accords seuls en boucle</button>
+        <label class="row" style="gap:8px">Tempo <select class="s" id="ph-bpm"><option value="60">60</option><option value="70">70</option><option value="80">80</option><option value="95">95</option><option value="110">110</option><option value="130">130</option></select></label>
+        <label class="ck" style="margin:0"><input type="checkbox" id="ph-lp"> Répéter la phrase</label>
+      </div>
+      <div class="scroll"><div class="ph-t" id="ph-t"></div></div>
+      <p class="hint">Sous chaque note : son rôle dans la gamme (en jaune, la note qui fait la couleur), puis le temps à compter. h : hammer-on, p : pull-off, ~ : note tenue avec du vibrato. Pendant l'écoute, le manche plus haut montre la note jouée et entoure de pointillés les notes de l'accord en cours.</p>
+      <ol class="ph-ex" id="ph-ex"></ol>
+    </section>
     <div class="sc-use"><h2>Quand l'utiliser</h2><div class="sc-w" id="sc-doc"></div></div>
   </div></div>
   <div class="band lk" id="lk"><div class="in">
-    <h2>Relier les gammes</h2>
-    <p class="lede">Les gammes ne sont pas des boîtes séparées : beaucoup partagent presque toutes leurs notes. Les relier, c'est savoir ce qui reste, ce qui change, et par quelle note passer pour changer de couleur sans casser la phrase.</p>
-    <dl class="lk-idea">
-      <div><dt>Gammes relatives</dt><dd>Mêmes notes, autre note de repos. La pentatonique mineure de La et la pentatonique majeure de Do sont la même gamme, au même endroit du manche.</dd></div>
-      <div><dt>Gammes parallèles</dt><dd>Même note de repos, notes différentes. Les pentatoniques mineure et majeure de La : le dessin de la majeure est celui de la mineure trois cases plus bas.</dd></div>
-      <div><dt>La règle</dt><dd>On ne change pas de gamme au hasard, on change avec l'accord. Les notes communes servent de pont, la note qui change se joue quand l'accord change.</dd></div>
-    </dl>
-    <div class="chips" id="lk-keys" aria-label="Tonalité"></div>
-    <div class="seg lk-list" id="lk-list"></div>
+    <h2>Passer à une autre gamme</h2>
+    <p class="lede">Choisis une deuxième gamme : l'app compare les deux dans la même zone du manche et te montre par quelle note passer.</p>
+    <div class="row sc-opts">
+      <span>De <b id="lk-from"></b> vers</span>
+      <label><span class="vh">Deuxième gamme</span><select class="s" id="lk-bid"></select></label>
+      <label class="row" style="gap:8px">de <select class="s" id="lk-bo" aria-label="Note de départ de la deuxième gamme"></select></label>
+      <button class="btn" type="button" id="lk-inv">Inverser</button>
+    </div>
     <div class="lk-body" id="lk-body"></div>
     <div class="row sc-opts">
       <div class="seg" id="lk-view"></div>
-      <div class="seg" id="lk-pos"></div>
     </div>
     <div class="row sc-opts">
       <button class="btn p" type="button" id="lk-play">Écouter l'exemple</button>
+      <button class="btn" type="button" id="lk-new">Autre exemple</button>
       <button class="btn" type="button" id="lk-drill">Exercice de bascule</button>
       <button class="btn" type="button" id="lk-mic">Vérifier au micro</button>
       <label class="row" style="gap:8px">Tempo <select class="s" id="lk-bpm"><option value="60">60</option><option value="70">70</option><option value="80">80</option><option value="95">95</option><option value="110">110</option></select></label>
@@ -910,6 +944,7 @@ button.nn-row:hover{border-color:var(--mut)}
     <p class="hint" id="lk-err" aria-live="polite"></p>
     <div class="lk-now" id="lk-now" aria-live="polite" hidden></div>
     <div class="scroll"><div id="lk-b"></div></div>
+    <div class="scroll"><div class="ph-t" id="lk-t"></div></div>
     <p class="hint lk-leg" id="lk-leg"></p>
     <details class="sc-doc"><summary>Méthode : apprendre à changer de gamme proprement</summary>
       <ol class="lk-m">
@@ -1918,9 +1953,10 @@ function song(){const c=so(),S=styOf(c.st),tp=S.T[c.tpl]||S.T[0],r=rng(c.seed*79
 function keyName(sg){const min=sg.mode==='min';return spell(so().key,0,{iv:min?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11],deg:{8:5}})+(min?' mineur':' majeur')}
 function uniq(sg){const m=new Map();for(const ch of sg.bars.flat())if(!m.has(ch.k))m.set(ch.k,ch);return [...m.values()]}
 const POS={low:2,mid:6,high:9};
-function pickV(root,T){let L=voicings(root,T,false);const big=L.filter(v=>v.n>=(T.iv.length<3?3:4));if(big.length)L=big;if(!L.length)return null;
-  const tg=POS[so().pos]||2,mid=v=>v.pos===0?1.5:(v.mf+v.mx)/2,fg=v=>(v.barre?1:0)+v.fg.filter(x=>x&&(!v.barre||x>1)).length,q=v=>v.n*2-v.im*4-(v.mx-v.mf)-fg(v)*.5;
-  const s=L.map(v=>[v,Math.abs(mid(v)-tg)*1.6-q(v)*.6]).sort((a,b)=>a[1]-b[1]);return s[(SG.alt[root+'-'+T.id]||0)%Math.min(s.length,8)][0]}
+function pickNear(root,T,tg,alt){let L=voicings(root,T,false);const big=L.filter(v=>v.n>=(T.iv.length<3?3:4));if(big.length)L=big;if(!L.length)return null;
+  const mid=v=>v.pos===0?1.5:(v.mf+v.mx)/2,fg=v=>(v.barre?1:0)+v.fg.filter(x=>x&&(!v.barre||x>1)).length,q=v=>v.n*2-v.im*4-(v.mx-v.mf)-fg(v)*.5;
+  const s=L.map(v=>[v,Math.abs(mid(v)-tg)*1.6-q(v)*.6]).sort((a,b)=>a[1]-b[1]);return s[(alt||0)%Math.min(s.length,8)][0]}
+const pickV=(root,T)=>pickNear(root,T,POS[so().pos]||2,SG.alt[root+'-'+T.id]);
 
 /* scales and boxes */
 function curSc(sg){const c=so(),x=sg.sc[c.sc]||sg.sc[0];return {sc:SCL[x[0]],root:(c.key+x[1])%12,why:x[2]}}
@@ -2027,7 +2063,7 @@ function drawTab(sg,ph){drawLvl();const per=SG.g===16?2:4;let h='';for(let a=0;a
 const PB={on:false,full:false,src:[],tm:[]};
 function drawPlayBtn(){$('#so-all').textContent=PB.on&&PB.all?'Arrêter':'Écouter le morceau complet';$('#so-play').textContent=PB.on&&PB.full&&!PB.all?'Arrêter':'Accords seuls';$('#so-ph-play').textContent=PB.on&&!PB.full?'Arrêter':'Écouter la phrase'}
 function markBar(bi,j){SG.cur=[bi,j];$$('.gb.now,.tb.now').forEach(e=>e.classList.remove('now'));$$('.gb[data-b="'+bi+'"],.tb[data-b="'+bi+'"]').forEach(e=>e.classList.add('now'));drawScale()}
-function soloOnly(k){if(k!=='sh'&&typeof SHP!=='undefined'&&SHP.tm.length){shStopPlay();if(view()==='shred')drawShred()}if(k!=='sc'&&typeof SR!=='undefined'&&SR.play){scStopPlay();if(view()==='gammes')drawSc()}if(k!=='pb'&&PB.on)stopPB();if(k!=='rp'&&typeof RP!=='undefined'&&RP.tm.length){rpStop();if(view()==='repertoire')drawRp()}if(k!=='nn'&&typeof NN!=='undefined'&&NN.tm.length)nnStop();if(k!=='lk'&&typeof LK!=='undefined'&&(LK.pl||LK.run))lkAll()}
+function soloOnly(k){if(k!=='sh'&&typeof SHP!=='undefined'&&SHP.tm.length){shStopPlay();if(view()==='shred')drawShred()}if(k!=='sc'&&typeof SR!=='undefined'&&SR.play){scStopPlay();if(view()==='gammes')drawSc()}if(k!=='pb'&&PB.on)stopPB();if(k!=='rp'&&typeof RP!=='undefined'&&RP.tm.length){rpStop();if(view()==='repertoire')drawRp()}if(k!=='nn'&&typeof NN!=='undefined'&&NN.tm.length)nnStop();if(k!=='lk'&&typeof LK!=='undefined'&&(LK.pl||LK.run))lkAll();if(k!=='ph'&&typeof PH!=='undefined'&&PH.on){phStop();if(view()==='gammes')drawPhBtn()}}
 function stopPB(){const was=PB.on;PB.on=false;for(const x of PB.src){try{x.stop()}catch(e){}}PB.src=[];PB.tm.forEach(clearTimeout);PB.tm=[];
   if(was){SG.cur=null;$$('.gb.now,.tb.now').forEach(e=>e.classList.remove('now'));drawScale();drawPlayBtn()}}
 function strumEv(ev,v,kind,t,dur,vol){const S=[5,4,3,2,1,0].filter(s=>v.f[s]!=null),L=kind==='u'?S.slice().reverse().slice(0,4):kind==='p'?S.slice(0,3):S;
@@ -2448,13 +2484,14 @@ function drawSc(){const c=scs(),sc=scOf(c.id),root=c.root,nb=nbOf(sc);if(c.box>=
   $('#sc-play').textContent=SR.play?'Arrêter':'Écouter';$('#sc-mic').textContent=SR.run?'Arrêter':'Jouer avec le micro';
   const best=P.gt.scb[root+'-'+sc.id+'-'+c.box+(c.ud?'-ud':'')];
   $('#sc-bh').textContent=off?'Choisis une position pour l\'écouter ou la jouer avec le micro.':'Fondamentale en rouge'+(sc.blue!=null?', note bleue en violet':'')+'. Joue de la corde grave à la corde aiguë'+(c.ud?', puis redescends':'')+'.'+(best?' Ton record sans faute : '+fmt(best)+'.':'');
-  drawScBoard()}
+  drawPh();drawScBoard()}
 function drawScBoard(){const c=scs(),sc=scOf(c.id),root=c.root,bx=c.box>=0?boxOf(root,sc,c.box):null,inB=new Set(bx?bx.map(p=>p.s+'-'+p.f):[]);
   const run=SR.run,seq=run?run.seq:null,exp=run&&run.i<seq.length?seq[run.i]:null,cur=SR.cur;
   $('#sc-b').innerHTML=board((s,f)=>{const pc=pcOf(s,f),i=(pc-root+12)%12;if(!sc.iv.includes(i))return;const k=s+'-'+f,dim=bx&&!inB.has(k);
     let [bg,tx]=i===0?ROLE.R:i===sc.blue?ROLE.x:['#f3ead8','#1d130e'],cls='m cr';
     if(run&&run.done.has(k)){bg='var(--ok)';tx='#0e1a12'}
     if(exp&&exp.s===s&&exp.f===f)cls+=' nx';else if(cur&&cur.s===s&&cur.f===f)cls+=' tgt';else if(run&&run.bad===k){bg='var(--ko)';tx='#1f0a12'}
+    if(PH.cs&&!dim&&PH.cs.has(pc))cls+=' pv';
     if(dim)cls+=' dim';
     return {m:'<span class="'+cls+'" style="--rc:'+bg+';--rt:'+tx+'">'+(c.lab==='iv'?labX(i,sc):spellX(root,i,sc))+'</span>'}},15)}
 
@@ -2463,7 +2500,7 @@ function scListen(){if(SR.play){scStopPlay();drawSc();return}scRunStop();soloOnl
   SR.play=seq.map((p,i)=>{SR.src.push(pluck(p.m,t0+i*dt,.45,dt*1.6));return setTimeout(()=>{SR.cur=p;drawScBoard()},(i*dt+.08)*1000)});
   SR.play.push(setTimeout(()=>{SR.play=null;SR.cur=null;drawSc()},(seq.length*dt+.5)*1000));drawSc()}
 
-function scRunStart(){scStopPlay();if(LK.run||LK.pl)lkAll();const seq=scSeq();if(!seq.length)return;G.armed=false;G.lastFire=performance.now();
+function scRunStart(){scStopPlay();phStop();if(LK.run||LK.pl)lkAll();const seq=scSeq();if(!seq.length)return;G.armed=false;G.lastFire=performance.now();
   SR.run={seq,i:0,done:new Set(),bad:null,errs:0,t0:0};scFb('Joue la première note : '+nm(seq[0].m%12)+', corde '+(seq[0].s+1)+', case '+seq[0].f+'.');drawSc()}
 function scRunStop(){SR.run=null;const r=$('#sc-run');if(r)r.hidden=true}
 function scFb(t,cls){const r=$('#sc-run');r.hidden=false;const e=$('#sc-fb');e.textContent=t;e.className=cls||'';const R=SR.run;$('#sc-p').style.width=R?(R.i/R.seq.length*100).toFixed(1)+'%':'100%'}
@@ -2475,156 +2512,253 @@ function scHeard(m){const R=SR.run;if(!R)return;const e=R.seq[R.i];if(!e)return;
     const n=R.seq[R.i];scFb('Juste. Suivante : '+nm(n.m%12)+', corde '+(n.s+1)+', case '+n.f+'.','ok')}
   else{R.errs++;const sp=R.seq.find(p=>p.m===m);R.bad=sp?sp.s+'-'+sp.f:null;scFb('Tu as joué '+nm(m%12)+'. La note attendue est '+nm(e.m%12)+', corde '+(e.s+1)+', case '+e.f+'.','ko')}
   drawScBoard()}
-function scStop(){scStopPlay();scRunStop()}
-function setSc(o){Object.assign(P.set.sc,o);save();scStop();drawSc()}
-/* ---------- linking scales: relatives, parallels, pivot notes, switch drill ---------- */
-const LKS=[
- {id:'rel',n:'Mineure et majeure relatives',a:['pmin',0],b:['pmaj',3],ca:[0,'m'],cb:[3,'maj'],pa:0,pb:3,
-  s:'Exactement les mêmes notes : seule la note de repos change.',
-  same:'Les cinq notes. La pentatonique mineure de {A} et la pentatonique majeure de {B} sont la même gamme, au même endroit du manche. C\'est ce que tu as remarqué : la position 1 de {A} mineure, c\'est aussi une position de {B} majeure.',
-  chg:'La note sur laquelle tu te poses. Sur {cA}, tes phrases finissent sur {A} ; sur {cB}, elles finissent sur {B}. Mêmes doigts, autre « maison ».',
-  piv:'Rien à changer : tu déplaces seulement ton point d\'appui de {A} vers {B}, trois cases plus haut sur la même corde.',
-  how:['Sur {cA}, joue la position 1 et finis chaque phrase sur {A}.','Quand {cB} arrive, garde la main au même endroit et finis sur {B}.','Fais-le dans l\'autre sens : c\'est le passage le plus simple qui existe, aucune note ne change.'],
-  rule:'La règle : pentatonique mineure de X = pentatonique majeure de X + 3 cases. Dans l\'autre sens, la majeure de X a le dessin de la mineure trois cases plus bas. Ça marche aussi avec les gammes à sept notes : La mineur = Do majeur.'},
- {id:'par',n:'Majeure puis mineure sur un blues',a:['pmaj',0],b:['pmin',0],ca:[0,'7'],cb:[5,'7'],pa:4,pb:3,
-  s:'Même note de repos, deux couleurs : la majeure sur {cA}, la mineure sur {cB}.',
-  same:'La fondamentale {n0} et la quinte {n7}. Ce sont tes notes sûres, elles sonnent sur les deux accords.',
-  chg:'La majeure a {n2}, {n4} et {n9} ; la mineure les remplace par {n3}, {n5} et {n10}. Le dessin de la majeure, c\'est celui de la mineure décalé de trois cases vers le bas : pour rester dans la même zone, il faut donc connaître les deux dessins.',
-  piv:'{n4} → {n3} : la tierce de {cA} descend d\'une case et devient la ♭7 de {cB}. Une seule case pour changer de couleur.',
-  how:['Sur {cA}, joue la pentatonique majeure et appuie-toi sur {n4}, la tierce de l\'accord.','Juste avant {cB}, vise {n4}, puis descends d\'une case sur {n3} au moment où l\'accord change.','Continue en pentatonique mineure sur {cB}. Au retour de {cA}, fais le chemin inverse : {n3} remonte sur {n4}.'],
-  rule:'Sur un blues : la majeure sur l\'accord I, la mineure sur le IV. C\'est ce mélange qui donne au blues électrique son côté à la fois joyeux et plaintif.'},
- {id:'mixb',n:'La ♭3 qui glisse vers la 3',a:['pmin',0],b:['bmaj',0],ca:[0,'7'],cb:[0,'7'],pa:3,pb:4,
-  s:'Le geste de base du blues : mineur et majeur dans la même phrase, sur le même accord.',
-  same:'Le squelette : {n0}, {n7}, et le même endroit du manche.',
-  chg:'La ♭3 de la mineure ({n3}) frotte contre la tierce de {cA} ({n4}). Plutôt que de l\'éviter, on la fait glisser vers la 3.',
-  piv:'{n3} → {n4} : un glissé, un hammer-on ou un petit bend d\'une case. Tu pars de la couleur mineure et tu arrives sur la note de l\'accord.',
-  how:['En pentatonique mineure, repère {n3} sur la corde de Sol.','Joue {n3} puis glisse ou tire d\'une case vers {n4} : tu « corriges » la note vers l\'accord.','Ne tiens jamais {n3} en note longue sur {cA} : elle doit toujours bouger.','Ensuite, mélange librement : la ♭3 en passant, la 3 en appui.'],
-  rule:'Règle simple : ♭3 en passant, 3 en appui.'},
- {id:'blues',n:'Pentatonique vers gamme blues',a:['pmin',0],b:['blues',0],ca:[0,'7'],cb:[0,'7'],pa:5,pb:6,
-  s:'Une seule note en plus, la ♭5, glissée entre la 4 et la 5.',
-  same:'Les cinq notes de la pentatonique, au même endroit.',
-  chg:'Une note en plus : {n6}, la note bleue.',
-  piv:'{n5} → {n6} → {n7} : on la traverse en montant ou en descendant, sans s\'y arrêter.',
-  how:['Joue la pentatonique, puis remplis l\'écart entre {n5} et {n7} avec {n6}.','Garde {n6} courte : un passage, un hammer-on, un glissé.','Finis tes phrases sur {n7} ou {n0}, jamais sur la note bleue.']},
- {id:'dor',n:'Pentatonique mineure vers dorien',a:['pmin',0],b:['dor',0],ca:[0,'m7'],cb:[5,'maj'],pa:7,pb:9,
-  s:'Deux notes en plus pour un son plus riche sur un groove mineur.',
-  same:'Les cinq notes de la pentatonique mineure. Le dorien, c\'est la pentatonique plus la 2 ({n2}) et la 6 ({n9}).',
-  chg:'La 6 majeure ({n9}) donne la couleur dorienne. C\'est aussi la tierce de {cB} : elle sonne juste sur cet accord.',
-  piv:'{n7} → {n9} : depuis la quinte, monte d\'un ton jusqu\'à la 6 au moment où {cB} arrive.',
-  how:['Sur {cA}, reste en pentatonique, sans les notes ajoutées.','Sur {cB}, ajoute {n9} et pose-toi dessus.','Utilise {n2} pour relier {n0} et {n3} en passant.']},
- {id:'harm',n:'Mineur naturel vers mineur harmonique',a:['aeo',0],b:['harm',0],ca:[0,'m'],cb:[7,'7'],pa:0,pb:11,
-  s:'Une seule note change, juste sur l\'accord {cB}, pour une résolution plus forte.',
-  same:'Six notes sur sept.',
-  chg:'La ♭7 ({n10}) monte d\'une case et devient la 7 ({n11}). C\'est la tierce de {cB}.',
-  piv:'{n0} → {n11} → {n0} : sur {cB}, descends de la fondamentale à {n11}, puis remonte sur {n0} quand {cA} revient.',
-  how:['Joue le mineur naturel sur {cA}.','Sur {cB}, remplace {n10} par {n11}.','Résous sur {n0} au retour de {cA} : c\'est cette demi-case qui donne la sensation d\'arrivée.']},
- {id:'mixo',n:'Pentatonique majeure vers mixolydien',a:['pmaj',0],b:['mixo',0],ca:[0,'maj'],cb:[10,'maj'],pa:9,pb:10,
-  s:'Le son rock : on ajoute la 4 et la ♭7 quand l\'accord ♭VII arrive.',
-  same:'Les cinq notes de la pentatonique majeure.',
-  chg:'Deux notes en plus : la 4 ({n5}) et la ♭7 ({n10}). La ♭7 est la fondamentale de {cB}.',
-  piv:'{n9} → {n10} : monte d\'une case depuis la 6 et pose-toi sur la fondamentale de {cB}.',
-  how:['Sur {cA}, reste en pentatonique majeure.','Sur {cB}, monte de {n9} à {n10} et appuie-toi dessus.','Au retour de {cA}, redescends sur {n9} ou glisse vers {n0}.']},
- {id:'pos',n:'Relier les positions',kind:'box',a:['pmin',0],b:['pmin',0],ca:[0,'m7'],cb:[0,'m7'],
-  s:'Passer d\'une position à la suivante pour couvrir tout le manche sans te perdre.',
-  same:'Les notes du bord : le côté aigu d\'une position est le côté grave de la suivante.',
-  chg:'La main avance de deux ou trois cases. Les notes ne changent pas, seulement l\'endroit où tu les joues.',
-  piv:'Les notes partagées par les deux positions (en crème) : glisse dessus avec le même doigt pour changer de position sans couper le son.',
-  how:['Joue la position choisie, puis la suivante, séparément.','Repère les notes communes, en crème : ce sont tes ponts.','Monte dans la première position jusqu\'à une note commune, glisse avec le même doigt et continue dans la suivante.','Fais-le dans les deux sens, puis enchaîne toutes les positions jusqu\'à la 12e case.'],
-  rule:'Les cinq positions forment une chaîne : après la 5e, on retrouve la 1re une octave plus haut. C\'est la même idée que le système CAGED pour les accords.'}
-];
-P.set.lk={id:'rel',key:9,view:'both',pos:0,bpm:80,...(P.set.lk||{})};
-const LK={tm:[],src:[],run:null,iv:0,cur:null,sec:0,pl:false};
-const lkL=()=>LKS.find(x=>x.id===P.set.lk.id)||LKS[0];
-const lkSc=(L,w)=>({sc:scOf(L[w][0]),root:(P.set.lk.key+L[w][1])%12});
-const lkCh=c=>chName((P.set.lk.key+c[0])%12,tById(c[1]));
-function lkT(s,L){const k=P.set.lk.key;return s.replace(/\{n(\d+)\}/g,(_,x)=>nm((k+ +x)%12)).replace(/\{cA\}/g,lkCh(L.ca)).replace(/\{cB\}/g,lkCh(L.cb)).replace(/\{A\}/g,nm(lkSc(L,'a').root)).replace(/\{B\}/g,nm(lkSc(L,'b').root))}
-function lkBoxes(n){const L=lkL(),A=lkSc(L,'a'),B=lkSc(L,'b');n=n==null?P.set.lk.pos:n;if(L.kind==='box'&&n<0)n=0;if(n<0)return null;
-  const nb=nbOf(A.sc),bA=boxOf(A.root,A.sc,n%nb);let bB;
-  if(L.kind==='box')bB=boxOf(B.root,B.sc,(n+1)%nb);
-  else{const mean=b=>b.reduce((s,p)=>s+p.f,0)/b.length,ma=mean(bA);bB=Array.from({length:nbOf(B.sc)},(_,i)=>boxOf(B.root,B.sc,i)).filter(b=>b.length).sort((x,y)=>Math.abs(mean(x)-ma)-Math.abs(mean(y)-ma))[0]}
-  return {a:bA,b:bB,n}}
-const lkName=(L,w,n)=>{const S=lkSc(L,w);return L.kind==='box'?'Position '+((w==='a'?n:n+1)%nbOf(S.sc)+1):S.sc.n.replace('Pentatonique','Penta')+' de '+nm(S.root)};
+function scStop(){scStopPlay();scRunStop();phStop()}
+function setSc(o){Object.assign(P.set.sc,o);save();scStop();lkAll();drawSc();drawLk()}
+/* ---------- from the chosen scale to any other: shared notes, what changes, the note to go through ---------- */
+P.set.lk={bid:'',bo:0,view:'both',bpm:80,...(P.set.lk||{})};
+const LK={tm:[],src:[],run:null,iv:0,cur:null,sec:0,pl:false,ph:null,sig:''};
+/* a sensible second scale when none is chosen, or when it is the first one */
+const LKD={pmin:'dor',pmaj:'pmin',blues:'bmaj',bmaj:'blues',ion:'lyd',dor:'blues',phr:'blues',lyd:'ion',mixo:'blues',aeo:'harm',loc:'phr',harm:'aeo',mel:'dor',phd:'phr'};
+const semi=(a,b)=>{const d=((a-b)%12+12)%12;return Math.min(d,12-d)};
+function lkL(){const k=scs().root,A=scOf(scs().id),c=P.set.lk;let id=c.bid,bo=c.bo||0;if(!SCX.some(x=>x.id===id)||(id===A.id&&!bo)){id=LKD[A.id];bo=0}
+  const B=scOf(id),sB=B.iv.map(i=>(i+bo)%12),com=A.iv.filter(i=>sB.includes(i)),oA=A.iv.filter(i=>!sB.includes(i)),oB=sB.filter(i=>!A.iv.includes(i)),bl=B.blue==null?-1:(B.blue+bo)%12;
+  /* one chord that fits both scales: the switch can happen at any time */
+  let ca=null;for(const r of bo?[0,bo]:[0])for(const t of ['m7','m','maj7','7','maj','5'])if(!ca&&tById(t).iv.every(i=>A.iv.includes((i+r)%12)&&sB.includes((i+r)%12)))ca=[r,t];
+  /* relatives each keep their own chord; the harmonic minor lives on the V7 */
+  const rel=!oA.length&&!oB.length,one=!!ca&&!rel&&B.id!=='harm',hA=SCP[A.id].pr[0][1][0],hB=B.id==='harm'?[7,'7']:SCP[B.id].pr[0][1][0];let cb=ca;if(!one){ca=hA;cb=[(hB[0]+bo)%12,hB[1]]}
+  let pa,pb,kd;const cl=(L,x,pref)=>L.slice().sort((a,b)=>semi(a,x)-semi(b,x)||(pref.has(b)?1:0)-(pref.has(a)?1:0))[0],ch=c=>new Set(tById(c[1]).iv.map(i=>(i+c[0])%12)),nb=oB.filter(i=>i!==bl);
+  if(rel){kd='rel';pa=0;pb=bo}
+  else if(nb.length){kd='add';const nk=(B.nk?B.nk[0]:[]).map(i=>(i+bo)%12),cc=ch(cb);pb=nb.find(i=>nk.includes(i))??nb.find(i=>cc.has(i))??nb[0];pa=cl((com.length?com:A.iv),pb,ch(ca))}
+  else if(oB.length){kd='blue';pa=com.includes((bl+11)%12)?(bl+11)%12:cl(com,bl,ch(ca));pb=(bl+1)%12}
+  else{kd='less';const nk=(A.nk?A.nk[0]:[]);pa=oA.find(i=>nk.includes(i))??oA[0];pb=cl(com,pa,ch(cb))}
+  return {a:[A.id,0],b:[B.id,bo],ca,cb,pa,pb,bl,kd,com,oA,oB,one}}
+const lkSc=(L,w)=>({sc:scOf(L[w][0]),root:(scs().root+L[w][1])%12});
+const lkCh=(c,S)=>S?chIn(S.root,[(c[0]+scs().root-S.root+12)%12,c[1]],S.sc):chName((scs().root+c[0])%12,tById(c[1]));
+function lkBoxes(all){const L=lkL(),A=lkSc(L,'a'),B=lkSc(L,'b');let n=scs().box;if(n<0){if(!all)return null;n=0}
+  const bA=boxOf(A.root,A.sc,n),ma=phMid(bA),bB=Array.from({length:nbOf(B.sc)},(_,i)=>boxOf(B.root,B.sc,i)).filter(b=>b.length).map((b,i)=>[b,Math.abs(phMid(b)-ma),i]).sort((x,y)=>x[1]-y[1])[0];
+  return {a:bA,b:bB[0],n,nb:bB[2]}}
+const lkName=(L,w)=>{const S=lkSc(L,w);return S.sc.n+' de '+spellX(S.root,0,S.sc)};
 
-function drawLk(){const c=P.set.lk,L=lkL(),n=Math.max(0,c.pos);if(L.kind==='box'&&c.pos<0)c.pos=0;
-  $('#lk-keys').innerHTML=[0,1,2,3,4,5,6,7,8,9,10,11].map(r=>'<button type="button" class="chip" data-r="'+r+'" aria-pressed="'+(r===c.key)+'" style="--nc:'+colOf(r)+'">'+nm(r,true)+'</button>').join('');
-  $('#lk-list').innerHTML=LKS.map(x=>'<button type="button" data-id="'+x.id+'" aria-pressed="'+(x.id===L.id)+'">'+x.n+'</button>').join('');
-  const nA=lkName(L,'a',n),nB=lkName(L,'b',n);
-  $('#lk-body').innerHTML='<h3>'+L.n+'</h3><p class="lk-s">'+lkT(L.s,L)+'</p>'+
-    '<p class="lk-pair"><span class="lk-a">'+nA+(L.kind==='box'?'':' <i>sur '+lkCh(L.ca)+'</i>')+'</span><span aria-hidden="true">→</span><span class="lk-b">'+nB+(L.kind==='box'?'':' <i>sur '+lkCh(L.cb)+'</i>')+'</span></p>'+
-    '<dl class="lk-dl"><dt>Ce qui reste</dt><dd>'+lkT(L.same,L)+'</dd><dt>Ce qui change</dt><dd>'+lkT(L.chg,L)+'</dd><dt>Par où passer</dt><dd>'+lkT(L.piv,L)+'</dd><dt>Le faire proprement</dt><dd><ol>'+L.how.map(h=>'<li>'+lkT(h,L)+'</li>').join('')+'</ol></dd></dl>'+(L.rule?'<p class="nn-tip">'+lkT(L.rule,L)+'</p>':'');
+function drawLk(){const c=P.set.lk,L=lkL(),A=lkSc(L,'a'),B=lkSc(L,'b'),nA=lkName(L,'a'),nB=lkName(L,'b'),bx=lkBoxes(true),k=scs().root;
+  $('#lk-from').textContent=nA+', position '+(bx.n+1);
+  $('#lk-bid').innerHTML=[...new Set(SCX.map(x=>x.g))].map(g=>'<optgroup label="'+g+'">'+SCX.filter(x=>x.g===g).map(x=>'<option value="'+x.id+'"'+(x.id===B.sc.id?' selected':'')+(x.id===A.sc.id&&!L.b[1]?' disabled':'')+'>'+x.n+'</option>').join('')+'</optgroup>').join('');
+  $('#lk-bo').innerHTML=Array.from({length:12},(_,i)=>'<option value="'+i+'"'+(i===L.b[1]?' selected':'')+(i===0&&B.sc.id===A.sc.id?' disabled':'')+'>'+nm((k+i)%12)+(i?'':' (la même)')+'</option>').join('');
+  const nn=(i,S)=>{const x=(k+i-S.root+12)%12;return '<b>'+spellX(S.root,x,S.sc)+'</b> ('+labX(x,S.sc)+')'},ls=(I,S)=>I.map(i=>nn(i,S)).join(', '),nt=(i,S)=>{const x=(k+i-S.root+12)%12;return '<b>'+(S.sc.iv.includes(x)?spellX(S.root,x,S.sc):nm((k+i)%12))+'</b>'},cA=lkCh(L.ca,A),cB=lkCh(L.cb,B),pl=n=>n>1?'s':'';
+  const dist=semi(L.pa,L.pb),dt=dist===0?'la même note':dist===1?'une seule case':dist+' cases';
+  const chg=L.kd==='rel'?'Aucune note ne change. Seule la note de repos se déplace, de '+nt(L.pa,A)+' à '+nt(L.pb,B)+'.':(L.oA.length?'Tu quittes '+ls(L.oA,A)+'. ':'Tu gardes toutes tes notes. ')+(L.oB.length?'Tu ajoutes '+ls(L.oB,B)+'.':'Tu n\'ajoutes aucune note.');
+  const pas=L.kd==='rel'?'Garde la main au même endroit, et finis tes phrases sur '+nt(L.pb,B)+' au lieu de '+nt(L.pa,A)+'.'
+    :L.kd==='add'?(L.com.length?'Termine la première gamme sur '+nt(L.pa,A)+', qui est dans les deux. Puis va sur '+nt(L.pb,B)+', à '+dt+' : c\'est la note qui fait entendre la nouvelle gamme.':'Aucune note commune : va de '+nt(L.pa,A)+' à '+nt(L.pb,B)+', à '+dt+'.')
+    :L.kd==='blue'?'Passe par '+nt(L.pa,A)+', puis traverse la note bleue '+nt(L.bl,B)+' sans t\'arrêter, et pose-toi sur '+nt(L.pb,B)+'.'
+    :'Fais entendre '+nt(L.pa,A)+' une dernière fois, puis résous sur '+nt(L.pb,B)+', à '+dt+'. Ensuite, reste dans la deuxième gamme : elle a moins de notes, donc moins de tension.';
+  const wh=L.kd==='rel'&&L.b[1]?'Quand la musique se pose sur '+nt(L.pb,B)+' plutôt que sur '+nt(L.pa,A)+'.':L.one?'Quand tu veux : l\'accord <b>'+cA+'</b> va avec les deux gammes. Bascule au début d\'une mesure pour que ça s\'entende comme un choix.':'Quand l\'accord change : la première gamme sur <b>'+cA+'</b>, la deuxième sur <b>'+cB+'</b>.';
+  $('#lk-body').innerHTML='<p class="lk-pair"><span class="lk-a">'+nA+' <i>sur '+cA+'</i></span><span aria-hidden="true">→</span><span class="lk-b">'+nB+' <i>sur '+cB+'</i></span></p>'+
+    '<dl class="lk-dl"><dt>Notes communes</dt><dd>'+(L.com.length?L.com.length+' note'+pl(L.com.length)+' : '+L.com.map(i=>nt(i,A)).join(', ')+'.':'Aucune : le changement s\'entendra beaucoup.')+'</dd><dt>Ce qui change</dt><dd>'+chg+'</dd><dt>Par où passer</dt><dd>'+pas+'</dd><dt>Quand basculer</dt><dd>'+wh+'</dd></dl>';
   $('#lk-view').innerHTML=[['a',nA],['both','Les deux'],['b',nB]].map(([v,t])=>'<button type="button" data-v="'+v+'" aria-pressed="'+(c.view===v)+'">'+t+'</button>').join('');
-  const nb=nbOf(lkSc(L,'a').sc);
-  $('#lk-pos').innerHTML=(L.kind==='box'?'':'<button type="button" data-x="-1" aria-pressed="'+(c.pos<0)+'">Tout le manche</button>')+Array.from({length:nb},(_,i)=>'<button type="button" data-x="'+i+'" aria-pressed="'+(c.pos===i)+'">Position '+(i+1)+'</button>').join('');
   $('#lk-bpm').value=c.bpm;
-  $('#lk-leg').innerHTML=L.kind==='box'?'<span class="lk-k" style="--c:#4a6ee0"></span>Seulement dans la '+nA.toLowerCase()+' <span class="lk-k" style="--c:#3dae6a"></span>Seulement dans la '+nB.toLowerCase()+' <span class="lk-k" style="--c:#f3ead8"></span>Notes partagées : tes ponts. Les notes des autres positions sont estompées.'
-    :'<span class="lk-k" style="--c:#4a6ee0"></span>Seulement dans '+nA+' <span class="lk-k" style="--c:#3dae6a"></span>Seulement dans '+nB+' <span class="lk-k" style="--c:#f3ead8"></span>Communes aux deux. Note soulignée : note de repos. Contour en pointillés : notes de passage.'+(c.pos>=0?' Seule la zone de la position '+(c.pos+1)+' est allumée.':'');
+  $('#lk-leg').innerHTML='<span class="lk-k" style="--c:#4a6ee0"></span>Seulement dans '+nA+' <span class="lk-k" style="--c:#3dae6a"></span>Seulement dans '+nB+' <span class="lk-k" style="--c:#f3ead8"></span>Communes aux deux. Note soulignée : note de repos. Contour en pointillés : notes de passage.'+(scs().box>=0?' Les notes hors de la zone sont estompées.':'')+' L\'exemple joue deux mesures dans chaque gamme.';
+  const sig=[k,A.sc.id,B.sc.id,L.b[1],bx.n].join('|');if(sig!==LK.sig){LK.sig=sig;const bA=phBar(A.root,A.sc,bx.a,L.ca,k),bB=phBar(B.root,B.sc,bx.b,L.cb,k);LK.ph=phMake([bA,bA,bB,bB],'riff',{1:{b:(k+L.pa)%12},2:{a:(k+L.pb)%12}})}
+  $('#lk-t').innerHTML=phTab(LK.ph,[cA+' · '+A.sc.n,cA,cB+' · '+B.sc.n,cB],n=>{const S=n.b<2?A:B;return labX((n.p.m-S.root+120)%12,S.sc)});
   lkBtns();drawLkB()}
 function lkBtns(){$('#lk-play').textContent=LK.pl?'Arrêter':'Écouter l\'exemple';$('#lk-drill').textContent=LK.run?'Arrêter l\'exercice':'Exercice de bascule';$('#lk-mic').textContent=G.on?'Couper le micro':'Vérifier au micro';$('#lk-mic').disabled=!LK.run&&!G.on;$('#lk-now').hidden=!LK.run}
-function drawLkB(){const L=lkL(),c=P.set.lk,A=lkSc(L,'a'),B=lkSc(L,'b'),bx=lkBoxes(LK.run||LK.pl?Math.max(0,c.pos):null),k=c.key,box=L.kind==='box';
+function drawLkB(){const L=lkL(),c=P.set.lk,A=lkSc(L,'a'),B=lkSc(L,'b'),bx=lkBoxes(!!(LK.run||LK.pl)),k=scs().root;
   const vw=LK.run?(LK.sec?'b':'a'):c.view;
   const sA=new Set(A.sc.iv.map(i=>(A.root+i)%12)),sB=new Set(B.sc.iv.map(i=>(B.root+i)%12)),kA=bx&&new Set(bx.a.map(p=>p.s+'-'+p.f)),kB=bx&&new Set(bx.b.map(p=>p.s+'-'+p.f));
   const piv=new Set([L.pa,L.pb].filter(x=>x!=null).map(x=>(k+x)%12)),cur=LK.cur;
   $('#lk-b').innerHTML=board((s,f)=>{const pc=pcOf(s,f),key=s+'-'+f;let inA,inB;
-    if(box){if(!sA.has(pc))return;inA=kA.has(key);inB=kB.has(key)}else{inA=sA.has(pc);inB=sB.has(pc)}
+    inA=sA.has(pc);inB=sB.has(pc);
     let bg,tx,lab,cls='m cr',dim=false;
-    if(vw==='both'){if(!box&&!inA&&!inB)return;const cat=inA&&inB?'c':inA?'a':inB?'b':'n';
-      [bg,tx]=cat==='a'?['#4a6ee0','#fff']:cat==='b'?['#3dae6a','#fff']:['#f3ead8','#1d130e'];lab=nm(pc);
-      dim=box?cat==='n':bx?!(kA.has(key)||kB.has(key)):false;if(!box&&(pc===A.root||pc===B.root))cls+=' lkr'}
+    if(vw==='both'){if(!inA&&!inB)return;const cat=inA&&inB?'c':inA?'a':'b';
+      [bg,tx]=cat==='a'?['#4a6ee0','#fff']:cat==='b'?['#3dae6a','#fff']:['#f3ead8','#1d130e'];lab=inA?spellX(A.root,(pc-A.root+12)%12,A.sc):spellX(B.root,(pc-B.root+12)%12,B.sc);
+      dim=bx?!(kA.has(key)||kB.has(key)):false;if(pc===A.root||pc===B.root)cls+=' lkr'}
     else{const S=vw==='a'?A:B,i=(pc-S.root+12)%12;if(!S.sc.iv.includes(i))return;[bg,tx]=i===0?ROLE.R:i===S.sc.blue?ROLE.x:['#f3ead8','#1d130e'];lab=labX(i,S.sc);const kk=vw==='a'?kA:kB;if(kk)dim=!kk.has(key)}
-    if(!box&&piv.has(pc))cls+=' pv';if(cur&&cur.s===s&&cur.f===f)cls+=' tgt';if(dim)cls+=' dim';
+    if(piv.has(pc))cls+=' pv';if(cur&&cur.s===s&&cur.f===f)cls+=' tgt';if(dim)cls+=' dim';
     return {m:'<span class="'+cls+'" style="--rc:'+bg+';--rt:'+tx+'">'+lab+'</span>'}},15)}
 
-function lkStopPlay(){LK.tm.forEach(clearTimeout);LK.tm=[];silence(LK.src);LK.cur=null;LK.pl=false}
+function lkStopPlay(){if(LK.pl)phMark('#lk-t',-1);LK.tm.forEach(clearTimeout);LK.tm=[];silence(LK.src);LK.cur=null;LK.pl=false}
 function lkAll(){clearInterval(LK.iv);LK.run=null;lkStopPlay();if($('#lk-play')){lkBtns();if(view()==='gammes')drawLkB()}}
 function lkPool(box){const m=new Map();for(const p of box)if(!m.has(p.m)||p.s<m.get(p.m).s)m.set(p.m,p);return [...m.values()].sort((a,b)=>a.m-b.m)}
-const lkNear=(pool,pc,m)=>{let bi=-1,bd=99;pool.forEach((p,i)=>{if(p.m%12===pc&&Math.abs(p.m-m)<bd){bd=Math.abs(p.m-m);bi=i}});return bi};
 function lkWalk(pool,n,i0,i1){const out=[];let i=i0;for(let j=0;j<n;j++){if(j===n-1&&i1!=null)i=i1;out.push(pool[i]);const rem=n-1-j;if(!rem)break;const d=i1==null?0:i1-i;
     if(i1!=null&&Math.abs(d)>=rem)i+=Math.sign(d)*Math.min(2,Math.abs(d));else{const st=[-2,-1,-1,1,1,2][Math.floor(Math.random()*6)];i=Math.max(0,Math.min(pool.length-1,i+st))}}
   return out}
-const LK_R=[[2,2],[1,1,2],[2,1,1],[1,1,1,1],[3,1],[2,2]];
-function lkRhythm(){const r=[];while(r.reduce((a,b)=>a+b,0)<12)r.push(...LK_R[Math.floor(Math.random()*LK_R.length)]);while(r.reduce((a,b)=>a+b,0)>12)r.pop();while(r.reduce((a,b)=>a+b,0)<12)r.push(1);return r.concat(4)}
-function lkPhrase(){const L=lkL(),k=P.set.lk.key,bx=lkBoxes(Math.max(0,P.set.lk.pos)),pA=lkPool(bx.a),pB=lkPool(bx.b);if(!pA.length||!pB.length)return [];
-  const rA=lkRhythm(),rB=lkRhythm(),mid=pA[Math.floor(pA.length/2)].m;let eA,sB,eB;
-  if(L.kind==='box'){const com=pA.filter(p=>pB.some(q=>q.m===p.m)),up=bx.b.reduce((s,p)=>s+p.f,0)/bx.b.length>bx.a.reduce((s,p)=>s+p.f,0)/bx.a.length;const br=com.length?(up?com[com.length-1]:com[0]):pA[pA.length-1];
-    eA=pA.indexOf(br);sB=Math.max(0,pB.findIndex(q=>q.m===br.m));eB=lkNear(pB,(k+L.cb[0])%12,up?pB[pB.length-1].m:pB[0].m)}
-  else{eA=lkNear(pA,(k+L.pa)%12,mid);sB=lkNear(pB,(k+L.pb)%12,pA[eA].m);eB=lkNear(pB,(k+L.cb[0])%12,pB[sB].m)}
-  const s0=L.kind==='box'?Math.min(2,pA.length-1):Math.max(0,Math.min(pA.length-1,eA+(Math.random()<.5?-3:3)));
-  const A=lkWalk(pA,rA.length,s0,eA),B=lkWalk(pB,rB.length,sB,eB<0?null:eB);
-  let t=0;const out=[];A.forEach((p,i)=>{out.push({p,t,d:rA[i],sec:0});t+=rA[i]});B.forEach((p,i)=>{out.push({p,t,d:rB[i],sec:1});t+=rB[i]});return out}
-function lkPlay(){if(LK.pl){lkAll();return}lkAll();soloOnly('lk');if(!P.set.snd)return;const L=lkL(),k=P.set.lk.key,ph=lkPhrase();if(!ph.length)return;
-  const a=ac(),spb=60/P.set.lk.bpm,e8=spb/2,t0=a.currentTime+.15,ev=[];LK.pl=true;
-  for(let bar=0;bar<4;bar++){const c=bar<2?L.ca:L.cb,v=pickV((k+c[0])%12,tById(c[1]));if(v)for(const b of [0,2])strumEv(ev,v,'d',t0+(bar*4+b)*spb,spb*2,.9)}
-  ev.forEach(e=>LK.src.push(pluck(e.m,e.t,e.v,e.d)));
-  for(const n of ph){LK.src.push(pluck(n.p.m,t0+n.t*e8,.5,n.d*e8*.95));LK.tm.push(setTimeout(()=>{LK.cur=n.p;LK.sec=n.sec;drawLkB()},(n.t*e8+.15)*1000))}
-  LK.tm.push(setTimeout(()=>{LK.pl=false;LK.cur=null;LK.tm=[];lkBtns();drawLkB()},(16*spb+.6)*1000));lkBtns();drawLkB()}
+function lkPlay(){if(LK.pl){lkAll();return}lkAll();soloOnly('lk');scStop();drawSc();if(!P.set.snd)return;const L=lkL(),k=scs().root,mid=phMid(lkBoxes(true).a);
+  const a=ac(),spb=60/P.set.lk.bpm,e8=spb/2,t0=a.currentTime+.15;LK.pl=true;LK.sec=0;
+  for(let b=0;b<4;b++){const c=b<2?L.ca:L.cb,r=(k+c[0])%12;phComp(LK.src,pickNear(r,tById(c[1]),mid),r,t0+b*4*spb,spb);phNotes(LK.src,LK.ph.filter(n=>n.b===b),t0+b*4*spb,e8)}
+  for(const n of LK.ph)LK.tm.push(setTimeout(()=>{LK.cur=n.p;LK.sec=n.b<2?0:1;phMark('#lk-t',n.t);drawLkB()},(n.t*e8+.15)*1000));
+  LK.tm.push(setTimeout(()=>{LK.pl=false;LK.cur=null;LK.tm=[];phMark('#lk-t',-1);lkBtns();drawLkB()},(16*spb+.6)*1000));lkBtns();drawLkB()}
 
 function lkDrill(){if(LK.run){lkAll();return}lkAll();soloOnly('lk');scStop();LK.run={t:ac().currentTime+.25,bar:0,ok:0,ko:0,sw:0,last:''};LK.sec=0;LK.beat=0;LK.bar=0;LK.secT=performance.now();
   LK.iv=setInterval(lkTick,60);lkTick();lkNow();lkBtns();drawLkB()}
-function lkTick(){const R=LK.run;if(!R)return;const a=ac(),L=lkL(),k=P.set.lk.key;
-  while(R.t<a.currentTime+.45){const spb=60/P.set.lk.bpm,bar=R.bar,sec=Math.floor(bar/2)%2,c=sec?L.cb:L.ca,v=pickV((k+c[0])%12,tById(c[1])),ev=[];
+function lkTick(){const R=LK.run;if(!R)return;const a=ac(),L=lkL(),k=scs().root,mid=phMid(lkBoxes(true).a);
+  while(R.t<a.currentTime+.45){const spb=60/P.set.lk.bpm,bar=R.bar,sec=Math.floor(bar/2)%2,c=sec?L.cb:L.ca,v=pickNear((k+c[0])%12,tById(c[1]),mid),ev=[];
     for(let b=0;b<4;b++){LK.src.push(tick(R.t+b*spb,b===0));if(v&&b%2===0)strumEv(ev,v,'d',R.t+b*spb,spb*2,.9)}
     ev.forEach(e=>LK.src.push(pluck(e.m,e.t,e.v,e.d)));
     const w=(R.t-a.currentTime)*1000;for(let b=0;b<4;b++)LK.tm.push(setTimeout(()=>lkBeat(bar,b),Math.max(0,w+b*spb*1000)));
     R.t+=4*spb;R.bar++}
   if(LK.src.length>160)LK.src.splice(0,LK.src.length-120);if(LK.tm.length>80)LK.tm.splice(0,LK.tm.length-60)}
 function lkBeat(bar,b){if(!LK.run)return;const sec=Math.floor(bar/2)%2;LK.bar=bar;LK.beat=b;if(sec!==LK.sec){LK.sec=sec;LK.secT=performance.now();drawLkB()}lkNow()}
-function lkNow(){const R=LK.run;if(!R)return;const L=lkL(),n=Math.max(0,P.set.lk.pos),w=LK.sec?'b':'a',last=LK.bar%2===1&&LK.beat>=2;
-  const nxt=lkName(L,LK.sec?'a':'b',n),tgt=L.kind==='box'?'':' Vise '+nm((P.set.lk.key+(LK.sec?L.pa:L.pb))%12)+'.';
-  $('#lk-now').innerHTML='<p class="lk-cur"><b>'+lkName(L,w,n)+'</b>'+(L.kind==='box'?'':' sur '+lkCh(LK.sec?L.cb:L.ca))+'<span class="lk-beat">'+[0,1,2,3].map(i=>'<i'+(i===LK.beat?' class="on"':'')+'></i>').join('')+'</span></p>'+
+function lkNow(){const R=LK.run;if(!R)return;const L=lkL(),k=scs().root,w=LK.sec?'b':'a',last=LK.bar%2===1&&LK.beat>=2;
+  const nxt=lkName(L,LK.sec?'a':'b'),X=lkSc(L,LK.sec?'a':'b'),tp=(k+(LK.sec?L.pa:L.pb))%12,ti=(tp-X.root+12)%12,tgt=' Vise '+(X.sc.iv.includes(ti)?spellX(X.root,ti,X.sc):nm(tp))+'.';
+  $('#lk-now').innerHTML='<p class="lk-cur"><b>'+lkName(L,w)+'</b> sur '+lkCh(LK.sec?L.cb:L.ca,lkSc(L,w))+'<span class="lk-beat">'+[0,1,2,3].map(i=>'<i'+(i===LK.beat?' class="on"':'')+'></i>').join('')+'</span></p>'+
     '<p class="lk-nx'+(last?' soon':'')+'">'+(last?'Bascule dans '+(4-LK.beat)+' : '+nxt+'.'+tgt:'Mesure '+(LK.bar%2+1)+' sur 2, ensuite : '+nxt+'.')+'</p>'+
-    (G.on?'<p class="lk-st">'+(R.last?R.last+' · ':'')+R.ok+' dans la gamme, '+R.ko+' hors gamme'+(L.kind==='box'?'':', '+R.sw+' bascule'+(R.sw>1?'s':'')+' réussie'+(R.sw>1?'s':'')+'.')+'</p>':'<p class="lk-st">Active le micro pour que l\'app vérifie que tes notes suivent le changement.</p>')}
-function lkHeard(m){const R=LK.run;if(!R)return;const L=lkL(),S=lkSc(L,LK.sec?'b':'a'),pc=m%12,ok=S.sc.iv.includes((pc-S.root+12)%12),k=P.set.lk.key;
+    (G.on?'<p class="lk-st">'+(R.last?R.last+' · ':'')+R.ok+' dans la gamme, '+R.ko+' hors gamme, '+R.sw+' bascule'+(R.sw>1?'s':'')+' réussie'+(R.sw>1?'s':'')+'.</p>':'<p class="lk-st">Active le micro pour que l\'app vérifie que tes notes suivent le changement.</p>')}
+function lkHeard(m){const R=LK.run;if(!R)return;const L=lkL(),S=lkSc(L,LK.sec?'b':'a'),pc=m%12,ok=S.sc.iv.includes((pc-S.root+12)%12),k=scs().root;
   ok?R.ok++:R.ko++;let msg=nm(pc)+(ok?' : juste':' : hors gamme');
-  if(ok&&L.kind!=='box'&&pc===(k+(LK.sec?L.pb:L.pa))%12&&performance.now()-LK.secT<60/P.set.lk.bpm*1500){R.sw++;msg=nm(pc)+' : belle bascule !'}
+  if(ok&&pc===(k+(LK.sec?L.pb:L.pa))%12&&performance.now()-LK.secT<60/P.set.lk.bpm*1500){R.sw++;msg=nm(pc)+' : belle bascule !'}
   R.last=msg;lkNow()}
 function setLk(o){Object.assign(P.set.lk,o);save();lkAll();drawLk()}
-$('#lk-keys').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)setLk({key:+b.dataset.r})});
-$('#lk-list').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)setLk({id:b.dataset.id})});
+$('#lk-bid').onchange=e=>setLk({bid:e.target.value,bo:lkL().b[1]});
+$('#lk-bo').onchange=e=>setLk({bid:lkL().b[0],bo:+e.target.value});
+$('#lk-inv').onclick=()=>{const L=lkL(),n=lkBoxes(true).nb;P.set.lk.bid=L.a[0];P.set.lk.bo=(12-L.b[1])%12;setSc({root:(scs().root+L.b[1])%12,id:L.b[0],box:n})};
+$('#lk-new').onclick=()=>{lkAll();LK.sig='';drawLk()};
 $('#lk-view').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){P.set.lk.view=b.dataset.v;save();drawLk()}});
-$('#lk-pos').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b)setLk({pos:+b.dataset.x})});
 $('#lk-bpm').addEventListener('change',e=>{P.set.lk.bpm=+e.target.value;save()});
 $('#lk-play').onclick=lkPlay;$('#lk-drill').onclick=lkDrill;
 $('#lk-mic').onclick=async()=>{if(G.on){gStop();lkBtns();lkNow();return}await gStart('#lk-err');lkBtns();lkNow()};
+
+/* ---------- chords to play under a scale, and example phrases built in the chosen position ---------- */
+/* to: how to phrase it; pr: 4-bar loops [name, chords as [semitones from the root, type], why it works] */
+const SCP={
+ pmin:{to:'Laisse des silences : une phrase courte, une pause, puis la réponse. Attaque franchement et mets du vibrato sur la dernière note.',pr:[
+  ['Rock mineur',[[0,'m'],[10,'maj'],[8,'maj'],[10,'maj']],'La boucle rock classique. La même gamme marche sur les quatre accords.'],
+  ['Groove mineur',[[0,'m7'],[0,'m7'],[5,'m7'],[0,'m7']],'Presque un seul accord : tu as le temps de construire ta phrase.'],
+  ['Blues',[[0,'7'],[5,'7'],[0,'7'],[7,'7']],'Un blues en raccourci. La ♭3 frotte avec les accords de 7 : c\'est justement ce qui fait le son du blues.']]},
+ pmaj:{to:'Joue-la souple et chantante. Glisse vers la 3 et laisse sonner les notes, sans forcer l\'attaque.',pr:[
+  ['Pop',[[0,'maj'],[7,'maj'],[9,'m'],[5,'maj']],'La grille pop la plus connue. Aucune note de la gamme ne sonne faux dessus.'],
+  ['Country rock',[[0,'maj'],[5,'maj'],[0,'maj'],[7,'maj']],'Trois accords majeurs. Vise la 3 quand le premier accord revient.'],
+  ['Soul',[[0,'maj7'],[9,'m7'],[5,'maj7'],[7,'7sus4']],'Des accords plus doux : joue peu de notes et laisse-les respirer.']]},
+ blues:{to:'Parle avec la guitare : pose une question, réponds-lui. La note bleue passe vite, comme une grimace, et la fin de phrase se tient avec du vibrato.',pr:[
+  ['Blues',[[0,'7'],[5,'7'],[0,'7'],[7,'7']],'Un blues en raccourci : la même gamme sert sur les trois accords.'],
+  ['Blues mineur',[[0,'m7'],[5,'m7'],[0,'m7'],[7,'7']],'Plus sombre et plus lent. Tiens les notes plus longtemps.'],
+  ['Funk rock',[[0,'7s9'],[0,'7s9'],[5,'9'],[0,'7s9']],'L\'accord 7♯9 contient la 3 et la ♭3 : il est fait pour cette gamme.']]},
+ bmaj:{to:'Garde un ton joyeux et rebondi. La ♭3 ne reste jamais : elle glisse tout de suite vers la 3.',pr:[
+  ['Blues majeur',[[0,'7'],[5,'7'],[0,'7'],[7,'7']],'Le blues joyeux. La gamme brille surtout sur le premier accord.'],
+  ['Rock\'n\'roll',[[0,'6'],[0,'6'],[5,'6'],[7,'7']],'Des accords de sixte, typiques des années 50 : la 6 de la gamme est dans l\'accord.']]},
+ ion:{to:'Pense à une mélodie qu\'on pourrait chanter. Pose-toi sur la 3, et laisse la 7 monter vers la fondamentale.',pr:[
+  ['Pop',[[0,'maj'],[7,'maj'],[9,'m'],[5,'maj']],'Tous les accords sortent de la gamme : change de note d\'appui à chaque accord.'],
+  ['Ballade',[[0,'maj7'],[9,'m7'],[2,'m7'],[7,'7']],'Le dernier accord ramène au premier : finis ta phrase en suspens.'],
+  ['Jazz (II-V-I)',[[2,'m7'],[7,'7'],[0,'maj7'],[0,'maj7']],'La tension monte pendant deux mesures, puis se pose sur le troisième accord.']]},
+ dor:{to:'Reste souple et groovy. Tiens la 6 sans la presser : c\'est elle qui éclaire le mineur.',pr:[
+  ['Latin rock',[[0,'m7'],[5,'7'],[0,'m7'],[5,'7']],'La boucle dorienne par excellence : la 6 de la gamme est la tierce du deuxième accord.'],
+  ['Funk',[[0,'m9'],[0,'m9'],[5,'9'],[0,'m9']],'Joue court et en rythme, puis tiens la 6 quand l\'accord change.'],
+  ['Doux',[[0,'m7'],[2,'m7'],[3,'maj7'],[5,'7']],'Les accords montent par la gamme : suis-les avec ta phrase.']]},
+ phr:{to:'Joue sombre et tendu : peu de notes, bien appuyées. Pose la ♭2, laisse-la frotter un instant, puis retombe d\'une case sur la fondamentale.',pr:[
+  ['Espagnol',[[0,'m'],[1,'maj'],[0,'m'],[1,'maj']],'Deux accords à une case d\'écart. La ♭2 est la fondamentale du deuxième accord : elle y sonne parfaitement juste.'],
+  ['Métal',[[0,'5'],[1,'5'],[0,'5'],[10,'5']],'En power chords, étouffés avec la paume. Le riff peut suivre exactement les fondamentales.'],
+  ['Descente andalouse',[[5,'m'],[3,'maj'],[1,'maj'],[0,'m']],'Les accords descendent jusqu\'à la fondamentale : fais descendre ta phrase avec eux.']]},
+ lyd:{to:'Laisse flotter : des notes longues, peu d\'attaque. Tiens la ♯4 sans te presser de la résoudre.',pr:[
+  ['Rêveur',[[0,'maj7'],[2,'maj'],[0,'maj7'],[2,'maj']],'La ♯4 de la gamme est la tierce du deuxième accord : tiens-la à ce moment-là.'],
+  ['Musique de film',[[0,'maj'],[2,'maj'],[11,'m'],[0,'maj']],'Une montée lumineuse, puis un accord mineur avant de rentrer.']]},
+ mixo:{to:'Joue décontracté, un peu en arrière du temps. Appuie la ♭7, puis redescends vers la 5 ou remonte à la fondamentale.',pr:[
+  ['Rock classique',[[0,'maj'],[10,'maj'],[5,'maj'],[0,'maj']],'La ♭7 de la gamme est la fondamentale du deuxième accord.'],
+  ['Funk',[[0,'9'],[0,'9'],[5,'6'],[0,'9']],'L\'accord 9 contient toute la couleur de la gamme.'],
+  ['Groove de 7',[[0,'7'],[0,'7'],[10,'maj'],[0,'7']],'Presque un seul accord : parfait pour chercher tes phrases.']]},
+ aeo:{to:'Joue mélancolique et lié. Pose la ♭6, puis laisse-la tomber sur la 5 : c\'est le soupir de la gamme.',pr:[
+  ['Rock mineur',[[0,'m'],[8,'maj'],[3,'maj'],[10,'maj']],'La grille mineure la plus jouée. La ♭6 est la fondamentale du deuxième accord.'],
+  ['Métal',[[0,'5'],[8,'5'],[10,'5'],[0,'5']],'En power chords. La phrase peut monter avec les accords et retomber à la fin.'],
+  ['Ballade',[[0,'m7'],[5,'m7'],[8,'maj7'],[7,'m7']],'Des accords doux : tiens les notes longues avec du vibrato.']]},
+ loc:{to:'Cherche l\'inconfort : la phrase ne se repose jamais vraiment. Joue court, appuie la ♭5, et n\'essaie pas de la résoudre.',pr:[
+  ['Tension',[[0,'m7b5'],[1,'maj7'],[0,'m7b5'],[1,'maj7']],'Deux accords de la gamme, sans vrai repos.'],
+  ['Sombre',[[0,'dim'],[3,'m'],[1,'maj'],[0,'dim']],'Trois accords de la gamme, pour une ambiance inquiétante.']]},
+ harm:{to:'Joue dramatique et précis. Fais entendre la 7 juste sous la fondamentale, puis résous d\'une case vers le haut.',pr:[
+  ['Néoclassique',[[0,'m'],[5,'m'],[7,'7'],[0,'m']],'La 7 de la gamme est la tierce du troisième accord : elle tire vers le retour.'],
+  ['Dramatique',[[0,'m'],[8,'maj'],[7,'7'],[0,'m']],'L\'accord sur la ♭6 descend d\'une case vers le 7 : suis ce mouvement.'],
+  ['Jazz mineur (II-V-I)',[[2,'m7b5'],[7,'7b9'],[0,'m'],[0,'m']],'Deux mesures de tension, deux mesures de repos.']]},
+ mel:{to:'Joue lisse et fluide, sans accent brutal. Fais monter la phrase par la 6 et la 7 jusqu\'à la fondamentale.',pr:[
+  ['Mystérieux',[[0,'m6'],[0,'m6'],[5,'7'],[0,'m6']],'La 6 de la gamme est dans tous les accords.'],
+  ['Film noir',[[0,'mmaj7'],[5,'9'],[0,'mmaj7'],[5,'9']],'L\'accord m(maj7) contient la 7 : tiens-la dessus, elle ne frotte pas.'],
+  ['Jazz (II-V-I)',[[2,'m7'],[7,'7'],[0,'mmaj7'],[0,'mmaj7']],'La tension se résout sur un mineur lumineux.']]},
+ phd:{to:'Joue orné, comme une voix : tourne autour de la fondamentale. Fais entendre le grand écart entre la ♭2 et la 3.',pr:[
+  ['Flamenco',[[0,'maj'],[1,'maj'],[0,'maj'],[1,'maj']],'Deux accords majeurs à une case d\'écart : tout le son espagnol est là.'],
+  ['Cadence orientale',[[5,'m'],[10,'m'],[1,'maj'],[0,'maj']],'La phrase descend vers la fondamentale et se pose sur l\'accord majeur.'],
+  ['Transe',[[0,'7'],[0,'7'],[1,'maj7'],[0,'7']],'Presque un seul accord : prends ton temps et répète le même motif.']]}
+};
+const PHS=[['chant','Chantante'],['riff','Rythmée'],['vite','Rapide']];
+/* one bar = 8 eighth notes; a negative number is a rest */
+const PHR={chant:[[3,1,2,2],[2,2,4],[3,1,4],[1,1,2,4],[2,1,1,4]],riff:[[1,1,2,1,1,2],[2,1,1,2,-2],[3,3,2],[1,1,1,1,2,-2],[2,1,1,1,1,2]],vite:[[1,1,1,1,1,1,1,1],[1,1,1,1,1,1,2],[2,1,1,1,1,1,1]]};
+const PHE=[[2,1,1,4],[1,1,2,4],[1,1,1,1,4]];
+P.set.ph={st:'chant',bpm:80,lp:true,pr:{},...(P.set.ph||{})};
+const PH={ph:null,sig:'',on:'',t:0,bar:0,iv:0,tm:[],src:[],cs:null};
+const rnd=L=>L[Math.floor(Math.random()*L.length)];
+/* bars: [{pool, cs: pitch classes of the chord, root, col: colour notes, blue}]. Many phrases are drawn, the most musical one is kept. */
+function phMake(bars,st,fix){fix=fix||{};let best=null,bs=-1e9;
+  for(let k=0;k<400;k++){const r1=rnd(PHR[st]),rs=[r1,rnd(PHR[st]),r1,rnd(PHE)],out=[];let last=Math.floor(bars[0].pool.length*(.4+Math.random()*.35)),st1=null;
+    for(let b=0;b<4;b++){const B=bars[b],pool=B.pool,n=rs[b].filter(d=>d>0).length,mid=out.length?out[out.length-1].p.m:pool[Math.min(last,pool.length-1)].m;
+      const near=(m,ok)=>{const c=pool.map((p,i)=>[i,Math.abs(p.m-m)]).filter(x=>ok(pool[x[0]].m%12)).sort((x,y)=>x[1]-y[1]).slice(0,3);return c.length?rnd(c)[0]:pool.reduce((a,p,i)=>Math.abs(p.m-m)<Math.abs(pool[a].m-m)?i:a,0)};
+      const ct=pc=>B.cs.has(pc),f=fix[b]||{};let i0=near(mid,f.a!=null?pc=>pc===f.a:ct),i1=near(pool[i0].m,f.b!=null?pc=>pc===f.b:b===3&&ct(B.root)?pc=>pc===B.root:ct),ix;
+      if(b===2&&st1&&!fix[2]){let i=i0;ix=st1.map(d=>i=Math.max(0,Math.min(pool.length-1,i+d)))}
+      else ix=lkWalk(pool,n,i0,i1).map(p=>pool.indexOf(p));
+      if(b===0)st1=ix.map((x,j)=>j?x-ix[j-1]:0);
+      let t=b*8,j=0;for(const d of rs[b]){if(d>0){out.push({p:pool[ix[j]],i:ix[j],t,d,b});j++}t+=Math.abs(d)}}
+    const sc=phScore(out,bars,fix);if(sc>bs){bs=sc;best=out}}
+  best.forEach((n,i)=>{const q=best[i-1],B=bars[n.b];n.co=B.col.includes((n.p.m-B.root+120)%12);n.mk=n.d>=3?'~':'';
+    if(q&&q.t+q.d===n.t&&q.d===1&&n.t%2&&q.p.s===n.p.s&&q.p.f!==n.p.f&&(n.p.f>q.p.f||n.p.f>0))n.mk=n.p.f>q.p.f?'h':'p'});
+  return best}
+function phScore(o,bars,fix){let s=0,co=0;const L=o.length;
+  o.forEach((n,i)=>{const B=bars[n.b],pc=n.p.m%12,iv=(pc-B.root+12)%12,ct=B.cs.has(pc),isB=iv===B.blue,isC=B.col.includes(iv),q=o[i-1],x=o[i+1];
+    if(n.t%8===0)s+=ct?2:isC&&!isB?0:-4;else if(n.t%2===0&&ct)s+=.5;
+    if(n.d>=3&&!ct)s-=isC&&!isB?1:6;
+    if(isC){co++;s+=x&&x.b===n.b&&Math.abs(x.i-n.i)===1?2:-1}
+    if(isB){if(n.d>1)s-=25;if(!x||!q||Math.abs(x.i-n.i)!==1||Math.abs(q.i-n.i)!==1)s-=12}
+    if(q){const d=Math.abs(n.p.m-q.p.m);if(d>12)s-=10;else if(d>7)s-=3;if(!d)s-=o[i-2]&&o[i-2].p.m===n.p.m?6:1.5;if(q.d===1&&Math.abs(q.p.s-n.p.s)>1)s-=2}});
+  const e=o[L-1],E=bars[3],ms=o.map(n=>n.p.m);s+=e.p.m%12===E.root&&E.cs.has(E.root)?6:E.cs.has(e.p.m%12)?3:-12;
+  s+=co?6:-10;if(co>5)s-=(co-5)*2;if(Math.max(...ms)-Math.min(...ms)>17)s-=3;if(new Set(ms).size<4)s-=5;
+  for(const b in fix){const r=o.filter(n=>n.b===+b);if(fix[b].a!=null&&r[0].p.m%12!==fix[b].a)s-=20;if(fix[b].b!=null&&r[r.length-1].p.m%12!==fix[b].b)s-=20}
+  return s}
+const chPcs=(root,c)=>new Set(tById(c[1]).iv.map(i=>(root+c[0]+i)%12));
+const chIn=(root,c,sc)=>{const T=tById(c[1]);return sc.iv.includes(c[0])?spellX(root,c[0],sc)+(T.sym&&P.set.nt==='fr'?' ':'')+T.sym:chName((root+c[0])%12,T)};
+const phBar=(root,sc,box,c,cr)=>({pool:lkPool(box),cs:chPcs(cr==null?root:cr,c),root,col:sc.nk?sc.nk[0]:[],blue:sc.blue});
+const phProg=()=>{const L=SCP[scs().id].pr;return L[P.set.ph.pr[scs().id]||0]||L[0]};
+const phPos=()=>Math.max(0,scs().box);
+const phMid=b=>b.reduce((a,p)=>a+p.f,0)/b.length;
+/* tab in eighth notes: chord name, strings, role of each note, count */
+function phTab(ph,names,lab){const at={};ph.forEach(n=>at[n.t]=n);let h='';
+  for(let a=0;a<32;a+=16){h+='<div class="sh-tab" style="--n:16"><span class="sh-sl"><i></i>'+ALLS.map(s=>'<i>'+nm(OPEN[s])+'</i>').join('')+'<i></i><i></i></span>';
+    for(let k=a;k<a+16;k++){const n=at[k];h+='<span class="sh-c'+(k%8===0?' pt-br':k%2===0?' bt':'')+'" data-k="'+k+'"><i class="pk pt-tp">'+(k%8===0?names[k/8]:'')+'</i>'+ALLS.map(s=>'<i>'+(n&&n.p.s===s?(n.mk==='h'||n.mk==='p'?n.mk:'')+n.p.f+(n.mk==='~'?'~':''):'')+'</i>').join('')+'<i class="pk pt-dg'+(n&&n.co?' pt-co':'')+'">'+(n?lab(n):'')+'</i><i class="pk pt-ct">'+(k%2?'et':k%8/2+1)+'</i></span>'}
+    h+='</div>'}
+  return h}
+const phMark=(id,k)=>$$(id+' .sh-c').forEach(c=>c.classList.toggle('now',+c.dataset.k===k));
+/* a held note gets a light vibrato */
+function phVib(src,t,d,L){if(!src||!src.detune)return;const a=ac(),o=a.createOscillator(),g=a.createGain();o.frequency.value=5.4;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(20,t+d*.6);o.connect(g).connect(src.detune);o.start(t);o.stop(t+d);L.push(o)}
+function phNotes(L,ns,t0,e8){for(const n of ns){const d=n.d*e8*.97,x=pluck(n.p.m,t0+(n.t%8)*e8,n.mk==='h'||n.mk==='p'?.36:.5,d);L.push(x);if(n.mk==='~')phVib(x,t0+(n.t%8)*e8,d,L)}}
+function phComp(L,v,pc,t0,spb){const ev=[];if(v){strumEv(ev,v,'d',t0,spb*2,.9);strumEv(ev,v,'d',t0+2*spb,spb*1.4,.7);strumEv(ev,v,'u',t0+3.5*spb,spb*.5,.6)}ev.push({t:t0,m:36+pc%12,v:.3,d:spb*1.8});ev.forEach(e=>L.push(pluck(e.m,e.t,e.v,e.d)))}
+
+function drawPh(){const c=scs(),sc=scOf(c.id),S=SCP[c.id],o=P.set.ph,pr=phProg(),n=phPos(),box=boxOf(c.root,sc,n),mid=phMid(box);
+  $('#ph-to').innerHTML=S.to;
+  $('#ph-pr').innerHTML=S.pr.map(x=>'<button type="button" data-x="'+S.pr.indexOf(x)+'" aria-pressed="'+(x===pr)+'">'+x[0]+'</button>').join('');
+  $('#ph-d').textContent=pr[2];
+  const names=pr[1].map(x=>chIn(c.root,x,sc)),uq=pr[1].filter((x,i)=>names.indexOf(names[i])===i);
+  $('#ph-bars').innerHTML=names.map((x,i)=>'<span data-b="'+i+'"'+(PH.on&&PH.cb===i?' class="on"':'')+'>'+x+'</span>').join('');
+  $('#ph-ch').innerHTML=uq.map(x=>{const T=tById(x[1]),r=(c.root+x[0])%12,v=pickNear(r,T,mid);return v?'<button type="button" class="sh" data-c="'+x[0]+'|'+x[1]+'" aria-label="Écouter '+chIn(c.root,x,sc)+'">'+diag(v,r,T)+'<span class="cap">'+chIn(c.root,x,sc)+'</span><span class="cap2">'+(v.pos?'case '+v.pos:'position ouverte')+'</span></button>':''}).join('');
+  $('#ph-st').innerHTML=PHS.map(([k,t])=>'<button type="button" data-x="'+k+'" aria-pressed="'+(k===o.st)+'">'+t+'</button>').join('');
+  $('#ph-bpm').value=o.bpm;$('#ph-lp').checked=o.lp;
+  const sig=[c.root,c.id,n,pr[0],o.st].join('|');if(sig!==PH.sig){PH.sig=sig;PH.ph=phMake(pr[1].map(x=>phBar(c.root,sc,box,x)),o.st)}
+  const lab=x=>labX((x.p.m-c.root+120)%12,sc);
+  $('#ph-t').innerHTML=phTab(PH.ph,names,lab);
+  const RN={R:'la fondamentale',t:'la tierce',q:'la quinte',s:'la septième'};
+  $('#ph-ex').innerHTML=pr[1].map((x,b)=>{const T=tById(x[1]),ns=PH.ph.filter(y=>y.b===b),a=ns[0],e=ns[ns.length-1],r=(c.root+x[0])%12,w=y=>'<b>'+spellX(c.root,(y.p.m-c.root+120)%12,sc)+'</b>';
+    const i=ivOf(r,T,e.p.m%12),ro=i==null?(e.co?'la note de couleur de la gamme : elle appelle la suite':'une note hors de l\'accord : elle appelle la suite'):(i===9?'la sixte':i>11?'une note ajoutée':i===5||i===2?'la note suspendue':RN[role(i)]||'une note')+' de l\'accord',k=ns.find(y=>y.co);
+    return '<li>Sur '+names[b]+' : tu pars de '+w(a)+(k&&k!==a&&k!==e?', tu passes par '+w(k)+', la note de couleur,':'')+' et tu finis sur '+w(e)+', '+ro+'.</li>'}).join('')+(c.box<0?'<li class="mut" style="list-style:none">La phrase est écrite en position 1. Choisis une position plus haut pour la jouer ailleurs.</li>':'');
+  drawPhBtn()}
+function drawPhBtn(){$('#ph-play').textContent=PH.on==='ph'?'Arrêter':'Écouter la phrase';$('#ph-bk').textContent=PH.on==='bk'?'Arrêter':'Accords seuls en boucle';$$('#ph-bars span').forEach(x=>x.classList.toggle('on',!!PH.on&&+x.dataset.b===PH.cb))}
+function phStop(){if(!PH.on)return;clearInterval(PH.iv);PH.tm.forEach(clearTimeout);PH.tm=[];silence(PH.src);PH.on='';PH.cs=null;PH.cb=-1;SR.cur=null;phMark('#ph-t',-1);if(view()==='gammes')drawScBoard()}
+function phGo(m){const same=PH.on===m;phStop();if(same){drawPhBtn();return}scRunStop();scStopPlay();soloOnly('ph');PH.on=m;PH.t=ac().currentTime+.15;PH.bar=0;drawSc();PH.iv=setInterval(phTick,60);phTick()}
+function phTick(){const a=ac(),c=scs(),sc=scOf(c.id),pr=phProg(),mid=phMid(boxOf(c.root,sc,phPos()));
+  while(PH.on&&PH.t<a.currentTime+.5){const spb=60/P.set.ph.bpm,e8=spb/2,b=PH.bar%4,w=(PH.t-a.currentTime)*1000,later=(f,ms)=>PH.tm.push(setTimeout(f,Math.max(0,ms)));
+    if(PH.on==='ph'&&PH.bar>=4&&!P.set.ph.lp){clearInterval(PH.iv);later(()=>{phStop();drawPhBtn()},w+250);return}
+    const x=pr[1][b],r=(c.root+x[0])%12;
+    if(P.set.snd)phComp(PH.src,pickNear(r,tById(x[1]),mid),r,PH.t,spb);
+    later(()=>{PH.cb=b;PH.cs=chPcs(c.root,x);drawPhBtn();if(PH.on==='bk')drawScBoard()},w);
+    if(PH.on==='ph'){const ns=PH.ph.filter(n=>n.b===b);if(P.set.snd)phNotes(PH.src,ns,PH.t,e8);
+      for(const n of ns)later(()=>{SR.cur=n.p;phMark('#ph-t',n.t);drawScBoard()},w+(n.t%8)*e8*1000+5)}
+    PH.t+=4*spb;PH.bar++}
+  if(PH.src.length>200)PH.src.splice(0,PH.src.length-140);if(PH.tm.length>120)PH.tm.splice(0,PH.tm.length-80)}
+function setPh(o){phStop();Object.assign(P.set.ph,o);save();drawSc()}
+$('#ph-pr').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b)setPh({pr:{...P.set.ph.pr,[scs().id]:+b.dataset.x}})});
+$('#ph-st').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b)setPh({st:b.dataset.x})});
+$('#ph-ch').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const [i,t]=b.dataset.c.split('|');strum(pickNear((scs().root+ +i)%12,tById(t),phMid(boxOf(scs().root,scOf(scs().id),phPos()))))});
+$('#ph-play').onclick=()=>phGo('ph');$('#ph-bk').onclick=()=>phGo('bk');
+$('#ph-new').onclick=()=>{phStop();PH.sig='';drawSc()};
+$('#ph-bpm').onchange=e=>{P.set.ph.bpm=+e.target.value;save()};$('#ph-lp').onchange=e=>{P.set.ph.lp=e.target.checked;save()};
 
 $('#sc-roots').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)setSc({root:+b.dataset.r})});
 $('#sc-list').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)setSc({id:b.dataset.id,box:0})});
@@ -3289,7 +3423,7 @@ REM_SRV.then(async ok=>{BK.srv=ok;if(!ok){bkDraw();return}
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&BK.t)bkSend()});
 /* start delay: time to get both hands back on the guitar before an exercise starts */
 P.set.cd=P.set.cd||0;
-const CD_IDS=new Set(['sc-play','lk-play','lk-drill','sh-play','sh-met','m-go','so-all','so-play','so-ph-play','rp-play']);
+const CD_IDS=new Set(['ph-play','ph-bk','sc-play','lk-play','lk-drill','sh-play','sh-met','m-go','so-all','so-play','so-ph-play','rp-play']);
 const CD={b:null,tm:[],src:[]};let cdPass=false;
 (()=>{const d=document.createElement('div');d.id='cd';d.className='cd';d.hidden=true;d.setAttribute('role','status');d.setAttribute('aria-live','assertive');
   d.innerHTML='<b id="cd-n"></b><span id="cd-l"></span><button type="button" class="btn" id="cd-x">Annuler</button>';document.body.appendChild(d)})();
