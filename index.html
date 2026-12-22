@@ -519,10 +519,14 @@ input[type=range]{accent-color:var(--acc);width:min(220px,100%)}
 .pg-s:hover{border-color:var(--mut)}.pg-x{margin-left:auto;color:var(--mut)}
 .pg-m{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--mut)}
 .pg-m button{width:32px;height:32px;border-radius:50%;border:2px solid #3a3d44;background:var(--bg);font:800 18px/1 var(--disp)}
+.pg-sg{margin-top:16px;border:2px solid #2c2f36;border-radius:12px;padding:0 16px}.pg-sg[open]{padding-bottom:16px}.pg-sg.cur{border-color:var(--acc)}
+.pg-sg>summary{cursor:pointer;padding:16px 0;font:800 26px/1.15 var(--disp);letter-spacing:.03em;text-transform:uppercase}.pg-sg .pg-sa{gap:10px;margin:0 0 14px}
+.pg-sg .pg-b+.pg-b{margin-top:12px}
+.pg-fin{padding:18px 20px;margin:0 0 20px;border-radius:10px;border:2px solid var(--ok);background:var(--pan2)}.pg-fin b{display:block;font:800 26px/1.15 var(--disp);letter-spacing:.03em;text-transform:uppercase;color:var(--ok)}.pg-fin p{margin:6px 0 0;max-width:72ch}
 .pg-foot{gap:12px;margin-top:22px;align-items:center}
 .pg-rem{margin-top:34px;padding-top:4px;border-top:1px solid var(--line)}
 .rm-row{gap:14px 22px;align-items:center;flex-wrap:wrap}
-.pg-sn{font:600 15px/1 var(--body,inherit);letter-spacing:0;text-transform:none;color:var(--mut);margin-left:14px}
+.pg-sn{font:600 15px/1.3 Barlow,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--mut);margin-left:14px}
 .pw-ps{display:block;margin-top:6px}
 .pg-new{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:16px 18px;margin:0 0 22px;border-radius:8px;border:2px solid var(--acc);background:var(--pan2)}
 .pg-new div{flex:1 1 380px;display:grid;gap:4px}.pg-new b{font:800 20px/1.2 var(--disp);letter-spacing:.03em;text-transform:uppercase;color:var(--acc)}.pg-new span{color:var(--mut)}
@@ -720,6 +724,7 @@ button.nn-row:hover{border-color:var(--mut)}
       </div>
       <div class="pg-wk" id="pg-wk"></div>
       <div class="pg-xp" id="pg-xp"></div>
+      <div class="pg-fin" id="pg-fin" role="status" hidden></div>
       <div class="row pg-top"><button class="btn p" type="button" id="pg-go">Lancer la séance</button><p id="pg-sum" class="mut"></p></div>
       <div id="pg-list"></div>
       <div class="row pg-foot"><select class="s" id="pg-add" aria-label="Ajouter un bloc"></select><button class="btn" type="button" id="pg-edit">Changer d'objectif ou de temps</button></div>
@@ -3553,7 +3558,7 @@ const SC_PATH={deb:['pmin','pmaj','blues','ion','aeo'],int:['pmin','blues','pmaj
 const SC_SPD={deb:[60,90],int:[90,120],adv:[120,160]},SPDN={60:'lente',90:'moyenne',120:'rapide',160:'très rapide'};
 const SH_BY={deb:['spider','trem','legato','penta6'],int:['spider','twostr','penta6','legato','scale4','sweep3'],adv:['twostr','scale4','sweep5','skip','legato','burst']};
 const ST0={notes:{deb:0,int:2,adv:3},jouer:{deb:0,int:2,adv:3},chords:{deb:0,int:2,adv:3},scale:{deb:0,int:0,adv:0},song:{deb:0,int:2,adv:5},rep:{deb:0,int:4,adv:6},comp:{deb:0,int:2,adv:4}};
-const PG={cur:null,t0:0,tmr:0,wiz:null,beeped:false};
+const PG={fin:null,op:{},cur:null,t0:0,tmr:0,wiz:null,beeped:false};
 const PCMP=[['shred','Échauffement technique (shred)','Un exercice au métronome : le tempo monte avec toi.'],['notes','Notes du manche','Quiz à l\'écran : nommer et retrouver les notes.'],['jouer','Notes à la guitare','Le micro vérifie la note que tu joues.'],['chords','Accords','Le micro vérifie tes accords, de plus en plus variés.'],['comp','Suites d\'accords','Une grille en boucle à accompagner, de plus en plus riche.'],['scale','Gammes','Une position à jouer au micro, de plus en plus vite.'],['song','Solo sur un morceau','Une phrase de solo puis de l\'impro, du débutant au rapide.'],['rep','Morceau du répertoire','Un morceau appris partie par partie.']];
 const pickMin=pk=>Object.values(pk||{}).reduce((a,b)=>a+b,0);
 function scLad(lv){const L=[];for(const id of SC_PATH[lv]||SC_PATH.int){const sc=scOf(id),nb=nbOf(sc);for(let b=0;b<nb;b++)for(const spd of SC_SPD[lv]||SC_SPD.int)L.push({id,box:b,spd})}return L}
@@ -3622,11 +3627,16 @@ function drawPg(){const p=P.prog,w=!p||PG.wiz;$('#pg-wiz').hidden=!w;$('#pg-main
   const st=pgStreak();$('#pg-st').innerHTML='<b>'+st+'</b><span>jour'+(st>1?'s':'')+' complet'+(st>1?'s':'')+' de suite</span>';
   const t=new Date(today()+'T12:00');$('#pg-wk').innerHTML=Array.from({length:7},(_,i)=>{const d=new Date(t-(6-i)*864e5),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),f=pgDayFrac(k);
     return '<span class="'+(f>=1?'full':f>0?'part':'')+(i===6?' now':'')+'" title="'+Math.round(f*100)+' %"><i style="--f:'+(f*100).toFixed(0)+'%"></i>'+d.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')+'</span>'}).join('');
-  const all=p.blocks,done=all.filter(b=>pgDone(b.id)).length,mins=all.reduce((a,b)=>a+b.min,0);
-  $('#pg-sum').textContent=done===all.length&&all.length?'Séance du jour terminée. Bravo, à demain !':done+' bloc'+(done>1?'s':'')+' fait'+(done>1?'s':'')+' sur '+all.length+' · '+mins+' min au total';
-  $('#pg-go').textContent=done?'Continuer la séance':'Lancer la séance';$('#pg-go').hidden=done===all.length;
-  let h='';const sn=SESN(p.ses),cs=pgNowSes();for(let s=0;s<p.ses;s++){if(p.ses>1){const bs=all.filter(b=>b.s===s),dn=bs.filter(b=>pgDone(b.id)).length;h+='<h2 class="pg-ses">'+sn[s]+'<span class="pg-sn">'+bs.reduce((a,b)=>a+b.min,0)+' min'+(dn===bs.length&&bs.length?' · terminée':s===cs?' · maintenant':'')+'</span></h2>'}
-    h+=all.map((b,i)=>b.s!==s?'':pgCard(b,i)).join('')}
+  const all=p.blocks,done=all.filter(b=>pgDone(b.id)).length,mins=all.reduce((a,b)=>a+b.min,0),sn=SESN(p.ses),cs=pgNowSes(),many=p.ses>1,cur=pgSes(cs),cd=cur.filter(b=>pgDone(b.id)).length,low=k=>sn[k].charAt(0).toLowerCase()+sn[k].slice(1),fin=cur.length&&cd===cur.length;
+  $('#pg-sum').textContent=done===all.length&&all.length?'Séance du jour terminée. Bravo, à demain !':many?(fin?sn[cs]+' terminée. ':sn[cs]+' : '+cd+' sur '+cur.length+' blocs faits. ')+'Sur la journée : '+done+' sur '+all.length+'.':done+' bloc'+(done>1?'s':'')+' fait'+(done>1?'s':'')+' sur '+all.length+' · '+mins+' min au total';
+  $('#pg-go').textContent=(cd?'Continuer la ':'Lancer la ')+(many?low(cs):'séance');$('#pg-go').hidden=!cur.length||fin;
+  {if(PG.fin!=null&&!pgSes(PG.fin).every(b=>pgDone(b.id)))PG.fin=null;const F=$('#pg-fin'),f=PG.fin;F.hidden=f==null;if(f!=null){const nx=[...Array(p.ses).keys()].find(k=>k>f&&pgSes(k).some(b=>!pgDone(b.id)));
+    F.innerHTML='<b>'+(many?sn[f]:'Séance')+' terminée</b><p>Bravo, tu peux poser la guitare.'+(nx!=null?' La '+low(nx)+' est à part : elle ne démarre que si tu la lances, plus tard dans la journée.':' À demain !')+'</p>'}}
+  /* each session is its own folding block, with its own start button */
+  let h='';for(let k=0;k<p.ses;k++){const bs=pgSes(k),dn=bs.filter(b=>pgDone(b.id)).length,full=bs.length&&dn===bs.length,cards=all.map((b,i)=>b.s!==k?'':pgCard(b,i)).join('');if(!many){h=cards;break}
+    const op=PG.op[k]!=null?PG.op[k]:k===cs;
+    h+='<details class="pg-sg'+(k===cs?' cur':'')+'" data-k="'+k+'"'+(op?' open':'')+'><summary>'+sn[k]+'<span class="pg-sn">'+bs.reduce((a,b)=>a+b.min,0)+' min · '+(full?'terminée':(dn?dn+' sur '+bs.length+' faits':bs.length+' blocs')+(k===cs?' · maintenant':''))+'</span></summary>'+
+      '<div class="row pg-sa">'+(full||!bs.length?'':'<button class="btn'+(k===cs?' p':'')+'" type="button" data-go="'+k+'">'+(dn?'Continuer la ':'Lancer la ')+low(k)+'</button>')+(dn?'<button class="pg-s" type="button" data-zero="'+k+'">Tout décocher</button>':'')+'</div>'+cards+'</details>'}
   $('#pg-list').innerHTML=h;
   if(typeof remKick==='function')remKick();
   $('#pg-add').innerHTML='<option value="">Ajouter un bloc…</option>'+Object.entries(PGK).map(([k,v])=>'<option value="'+k+'">'+v.n+'</option>').join('')}
@@ -3652,17 +3662,20 @@ function drawWiz(){const w=PG.wiz||(PG.wiz=P.prog?{goal:P.prog.goal,lvl:P.prog.l
   $('#pw-pv').innerHTML=ns>1?'<b>Aperçu</b>, avec 2 minutes d\'accordage au début de chaque séance :'+SESN(ns).map((n,s)=>'<span class="pw-ps"><b>'+n+'</b> : '+pv.filter(b=>b.s===s&&b.k!=='tune').map(lab).join(' · ')+'</span>').join(''):'<b>Aperçu :</b> '+pv.filter(b=>b.k!=='tune').map(lab).join(' · ')+', après 2 minutes d\'accordage.'}
 
 /* guided session: a bar that follows you in each tool */
-function pgNext(after){const p=P.prog;if(!p)return null;const L=p.blocks;if(!after&&p.ses>1){const cs=pgNowSes(),b=L.find(x=>x.s===cs&&!pgDone(x.id));if(b)return b}const start=after?L.findIndex(b=>b.id===after)+1:0;for(let i=start;i<L.length;i++)if(!pgDone(L[i].id))return L[i];for(let i=0;i<L.length;i++)if(!pgDone(L[i].id))return L[i];return null}
-function pgStart(b){pbRate(false);if(!b){PG.cur=null;drawBar();go('programme');return}PG.cur=b.id;PG.t0=Date.now();PG.beeped=false;pgOpen(b);drawBar();clearInterval(PG.tmr);PG.tmr=setInterval(drawBar,1000)}
+const pgSes=k=>P.prog.blocks.filter(b=>P.prog.ses<2||b.s===k);
+/* next block of ONE session: a finished session never runs into the next one */
+function pgNext(k,after){const L=pgSes(k),i=after?L.findIndex(b=>b.id===after)+1:0;return L.slice(i).concat(L.slice(0,i)).find(b=>!pgDone(b.id))||null}
+function pgAdv(id){const b=P.prog.blocks.find(x=>x.id===id),k=b&&P.prog.ses>1?b.s:0,n=pgNext(k,id);if(n){pgStart(n);return}PG.fin=k;PG.op={};pgStart(null);scrollTo(0,0)}
+function pgStart(b){pbRate(false);if(!b){PG.cur=null;drawBar();if(view()==='programme')drawPg();else go('programme');return}PG.fin=null;PG.cur=b.id;PG.t0=Date.now();PG.beeped=false;pgOpen(b);drawBar();clearInterval(PG.tmr);PG.tmr=setInterval(drawBar,1000)}
 function drawBar(){const bar=$('#pg-bar'),p=P.prog,b=p&&PG.cur&&p.blocks.find(x=>x.id===PG.cur);
   if(!b||view()==='programme'){bar.hidden=true;if(!b)clearInterval(PG.tmr);return}
-  bar.hidden=false;const left=b.min*60-Math.floor((Date.now()-PG.t0)/1000),i=p.blocks.indexOf(b)+1,f=pgInfo(b);
-  $('#pb-t').textContent='Bloc '+i+' sur '+p.blocks.length+' · '+f.t;
+  bar.hidden=false;const left=b.min*60-Math.floor((Date.now()-PG.t0)/1000),L=pgSes(p.ses>1?b.s:0),i=L.indexOf(b)+1,f=pgInfo(b),end=!L.some(x=>x!==b&&!pgDone(x.id));
+  $('#pb-t').textContent=(p.ses>1?SESN(p.ses)[b.s]+' · bloc ':'Bloc ')+i+' sur '+L.length+' · '+f.t;$('#pb-done').textContent=end?'Fait, terminer la séance':'Fait, bloc suivant';
   $('#pb-c').textContent=left>0?Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):'Temps écoulé';$('#pb-c').classList.toggle('over',left<=0);
   if(left<=0&&!PG.beeped){PG.beeped=true;try{const a=ac();tick(a.currentTime+.02,true);tick(a.currentTime+.3,true)}catch(e){}}}
 function pbRate(on){$('#pb-done').hidden=on;$('#pb-rate').hidden=!on}
-$('#pb-done').onclick=()=>{const id=PG.cur;if(!id)return;const b=P.prog.blocks.find(x=>x.id===id);if(b&&b.k!=='tune'){pbRate(true);return}pgMark(id,true);pgStart(pgNext(id))};
-$('#pb-rate').addEventListener('click',e=>{const r=e.target.closest('[data-r]');if(!r)return;const id=PG.cur,b=P.prog.blocks.find(x=>x.id===id);pbRate(false);if(b){pgMark(id,true);pgRate(b,r.dataset.r)}pgStart(pgNext(id))});
+$('#pb-done').onclick=()=>{const id=PG.cur;if(!id)return;const b=P.prog.blocks.find(x=>x.id===id);if(b&&b.k!=='tune'){pbRate(true);return}pgMark(id,true);pgAdv(id)};
+$('#pb-rate').addEventListener('click',e=>{const r=e.target.closest('[data-r]');if(!r)return;const id=PG.cur,b=P.prog.blocks.find(x=>x.id===id);pbRate(false);if(b){pgMark(id,true);pgRate(b,r.dataset.r)}pgAdv(id)});
 $('#pb-back').onclick=()=>go('programme');
 $('#pb-x').onclick=()=>{PG.cur=null;drawBar()};
 
@@ -3673,7 +3686,9 @@ $('#pg-wiz').addEventListener('click',e=>{const k=e.target.closest('[data-k]');i
 $('#pw-go').onclick=()=>{const w=PG.wiz;pgCreate(w.goal,w.lvl,w.min,w.ses,w.pick);scrollTo(0,0)};
 $('#pw-cancel').onclick=()=>{PG.wiz=null;drawPg()};
 $('#pg-edit').onclick=()=>{PG.wiz=null;PG.wiz={goal:P.prog.goal,lvl:P.prog.lvl,min:P.prog.min,ses:P.prog.ses,pick:{...(P.prog.pick||{shred:5,notes:10})}};drawPg();scrollTo(0,0)};
-$('#pg-go').onclick=()=>pgStart(pgNext());
+$('#pg-go').onclick=()=>pgStart(pgNext(pgNowSes()));
+$('#pg-list').addEventListener('click',e=>{const g=e.target.closest('[data-go]'),z=e.target.closest('[data-zero]');if(g)pgStart(pgNext(+g.dataset.go));else if(z){pgSes(+z.dataset.zero).forEach(b=>pgMark(b.id,false));PG.fin=null;drawPg()}});
+$('#pg-list').addEventListener('click',e=>{const m=e.target.closest('summary'),d=m&&m.closest('.pg-sg');if(d)PG.op[d.dataset.k]=!d.open});
 $('#pg-new-go').onclick=()=>{if(!confirm('Remplacer ton programme actuel par le programme complet (3 séances de 30 min) ?'))return;pgCreate('parfait',P.prog.lvl||'int',90,3);scrollTo(0,0)};
 $('#pg-new-x').onclick=()=>{P.set.pfHide=1;save();drawPg()};
 $('#pg-add').onchange=e=>{const k=e.target.value;if(!k)return;const p=P.prog,b={id:pgId(),k,min:k==='tune'?2:5,s:p.ses>1?1:0};if(ST0[k])b.d=ST0[k][p.lvl]||0;if(k==='shred')b.x=SH_BY[p.lvl][0];p.blocks.push(b);save();drawPg()};
@@ -3699,7 +3714,7 @@ $('#snd').onclick=()=>{P.set.snd=!P.set.snd;save();drawPrefs();if(P.set.snd)play
 const VIEWS=['programme','entrainement','jouer','gammes','shred','outils','repertoire','cours','methode','explorer','accords','morceaux','progression'];
 function view(){const h=location.hash.slice(1);return VIEWS.includes(h)?h:'programme'}
 function route(){const v=view();for(const x of VIEWS)$('#v-'+x).hidden=x!==v;$$('nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'));
-  if(v==='methode')drawSteps();if(v==='explorer')drawEx();if(v==='progression'){drawProg();drawGt()}if(v==='jouer'){drawGcfg();drawG()}else tempoStop();if(G.on&&!['jouer','gammes','outils','repertoire'].includes(v))gStop();if(v==='repertoire')drawRp();else{rpStop();rpRunStop()}if(v==='cours')drawNN();else nnStop();if(v==='gammes'){drawSc();drawLk()}else{scStop();lkAll()}if(v==='outils')drawTools();if(v==='shred')drawShred();else shStopPlay();if(M.on&&!['outils','shred'].includes(v))mtStop();micUI();if(v==='programme')drawPg();drawBar();{const a=$('nav a[aria-current=page]'),n=a&&a.parentElement;if(n&&n.scrollWidth>n.clientWidth)n.scrollLeft=a.offsetLeft-n.clientWidth/2+a.clientWidth/2}if(v==='accords')drawCh();if(v==='morceaux')drawSo();else stopPB();if(v==='entrainement'){setPrompt();drawT()}}
+  if(v!=='programme'){PG.fin=null;PG.op={}}if(v==='methode')drawSteps();if(v==='explorer')drawEx();if(v==='progression'){drawProg();drawGt()}if(v==='jouer'){drawGcfg();drawG()}else tempoStop();if(G.on&&!['jouer','gammes','outils','repertoire'].includes(v))gStop();if(v==='repertoire')drawRp();else{rpStop();rpRunStop()}if(v==='cours')drawNN();else nnStop();if(v==='gammes'){drawSc();drawLk()}else{scStop();lkAll()}if(v==='outils')drawTools();if(v==='shred')drawShred();else shStopPlay();if(M.on&&!['outils','shred'].includes(v))mtStop();micUI();if(v==='programme')drawPg();drawBar();{const a=$('nav a[aria-current=page]'),n=a&&a.parentElement;if(n&&n.scrollWidth>n.clientWidth)n.scrollLeft=a.offsetLeft-n.clientWidth/2+a.clientWidth/2}if(v==='accords')drawCh();if(v==='morceaux')drawSo();else stopPB();if(v==='entrainement'){setPrompt();drawT()}}
 function refreshAll(){drawPrefs();drawMast();syncCfg();route()}
 addEventListener('hashchange',route);
 
