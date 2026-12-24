@@ -635,6 +635,10 @@ body:has(.pg-bar:not([hidden])){padding-bottom:110px}
 .ph-bars span{padding:10px 12px;border-left:2px solid #878b93;background:var(--pan);font:800 19px/1.2 var(--disp);letter-spacing:.02em}.ph-bars span:last-child{border-right:2px solid #878b93}
 .ph-bars span.on{background:var(--acc);color:var(--acc-ink)}
 .ph-ch{display:flex;flex-wrap:wrap;gap:12px}.ph-ch .sh{width:168px}
+.ry-st{max-width:620px;margin:8px 0 14px}.ry-st svg{display:block;width:100%;height:auto;overflow:hidden}
+.ry-g{display:grid;grid-template-columns:repeat(var(--n),minmax(38px,1fr));max-width:920px;padding-bottom:6px}.ry-c{display:grid;justify-items:center;grid-template-rows:38px 18px 22px;align-items:center;padding:6px 0;border-left:1px solid #3a3d44}.ry-c.bt{border-left:2px solid #878b93}
+.ry-c svg{height:26px;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.ry-c.acc svg{color:var(--acc);height:35px;stroke-width:5}.ry-c.mu svg,.ry-c.mu i{color:#e58673}.ry-c.air svg{opacity:.22;height:20px}.ry-c i{font:700 13px/1 var(--body,inherit);color:var(--mut)}.ry-c.mu i{font-size:18px}.ry-c em{font-style:normal;font-size:14px;color:var(--mut)}.ry-c.bt em{color:var(--ink);font-weight:700}
+.ry-c.now{background:var(--acc)}.ry-c.now svg,.ry-c.now i,.ry-c.now em{color:var(--acc-ink);opacity:1}.ry-w{margin:10px 0;line-height:1.7}.ry-w b{color:var(--acc)}
 .ph-t{display:grid;gap:18px;padding:6px 0 10px}
 .ph-t .sh-sl,.ph-t .sh-c{grid-template-rows:28px repeat(6,24px) 26px 20px}
 .ph-t .sh-tab{grid-template-columns:34px repeat(16,minmax(34px,1fr));max-width:920px}
@@ -986,6 +990,15 @@ button.nn-row:hover{border-color:var(--mut)}
       <p class="ph-d" id="ph-d"></p>
       <div class="ph-bars" id="ph-bars"></div>
       <div class="ph-ch" id="ph-ch"></div>
+      <h3>La rythmique de main droite</h3>
+      <div class="row sc-opts"><div class="seg" id="ry-f" role="group" aria-label="Style de rythmique"></div><div class="seg" id="ry-l" role="group" aria-label="Niveau"></div></div>
+      <p class="ph-d"><b id="ry-n"></b>. <span id="ry-t"></span></p>
+      <div class="row sc-opts"><button class="btn p" type="button" id="ry-play">Écouter la rythmique</button><label class="ck" style="margin:0"><input type="checkbox" id="ry-sl"> Au ralenti</label></div>
+      <p class="hint" id="ry-m" aria-live="polite"></p>
+      <div class="ry-st" id="ry-st"></div>
+      <div class="scroll"><div class="ry-g" id="ry-g"></div></div>
+      <p class="ry-w" id="ry-w"></p>
+      <p class="hint">Les flèches pâles : la main passe sans toucher les cordes, elle ne s'arrête jamais. × : accord étouffé, main gauche relâchée. P.M. : paume posée près du chevalet. Vu comme quand tu regardes ta guitare en jouant : un bas va du Mi grave au Mi aigu.</p>
       <h3>Une phrase d'exemple</h3>
       <div class="row sc-opts"><div class="seg" id="ph-st"></div></div>
       <div class="row sc-opts">
@@ -2880,6 +2893,7 @@ function drawPh(){const c=scs(),sc=scOf(c.id),S=SCP[c.id],o=P.set.ph,pr=phProg()
   const names=pr[1].map(x=>chIn(c.root,x,sc)),uq=pr[1].filter((x,i)=>names.indexOf(names[i])===i);
   $('#ph-bars').innerHTML=names.map((x,i)=>'<span data-b="'+i+'"'+(PH.on&&PH.cb===i?' class="on"':'')+'>'+x+'</span>').join('');
   $('#ph-ch').innerHTML=uq.map(x=>{const T=tById(x[1]),r=(c.root+x[0])%12,v=pickNear(r,T,mid);return v?'<button type="button" class="sh" data-c="'+x[0]+'|'+x[1]+'" aria-label="Écouter '+chIn(c.root,x,sc)+'">'+diag(v,r,T)+'<span class="cap">'+chIn(c.root,x,sc)+'</span><span class="cap2">'+(v.pos?'case '+v.pos:'position ouverte')+'</span></button>':''}).join('');
+  drawRy();
   $('#ph-st').innerHTML=PHS.map(([k,t])=>'<button type="button" data-x="'+k+'" aria-pressed="'+(k===o.st)+'">'+t+'</button>').join('');
   $('#ph-bpm').value=o.bpm;$('#ph-lp').checked=o.lp;
   const sig=[c.root,c.id,n,pr[0],o.st].join('|');if(sig!==PH.sig){PH.sig=sig;PH.ph=phMake(pr[1].map(x=>phBar(c.root,sc,box,x)),o.st)}
@@ -2890,19 +2904,20 @@ function drawPh(){const c=scs(),sc=scOf(c.id),S=SCP[c.id],o=P.set.ph,pr=phProg()
     const i=ivOf(r,T,e.p.m%12),ro=i==null?(e.co?'la note de couleur de la gamme : elle appelle la suite':'une note hors de l\'accord : elle appelle la suite'):(i===9?'la sixte':i>11?'une note ajoutée':i===5||i===2?'la note suspendue':RN[role(i)]||'une note')+' de l\'accord',k=ns.find(y=>y.co);
     return '<li>Sur '+names[b]+' : tu pars de '+w(a)+(k&&k!==a&&k!==e?', tu passes par '+w(k)+', la note de couleur,':'')+' et tu finis sur '+w(e)+', '+ro+'.</li>'}).join('')+(c.box<0?'<li class="mut" style="list-style:none">La phrase est écrite en position 1. Choisis une position plus haut pour la jouer ailleurs.</li>':'');
   drawPhBtn()}
-function drawPhBtn(){$('#ph-play').textContent=PH.on==='ph'?'Arrêter':'Écouter la phrase';$('#ph-bk').textContent=PH.on==='bk'?'Arrêter':'Accords seuls en boucle';$$('#ph-bars span').forEach(x=>x.classList.toggle('on',!!PH.on&&+x.dataset.b===PH.cb))}
+function drawPhBtn(){if(RY.el){const x=PH.on&&PH.cb>=0?$('#ph-bars [data-b="'+PH.cb+'"]'):null;RY.el.c.textContent=x?x.textContent:''}$('#ry-play').textContent=PH.on==='ry'?'Arrêter':'Écouter la rythmique';$('#ph-play').textContent=PH.on==='ph'?'Arrêter':'Écouter la phrase';$('#ph-bk').textContent=PH.on==='bk'?'Arrêter':'Accords seuls en boucle';$$('#ph-bars span').forEach(x=>x.classList.toggle('on',!!PH.on&&+x.dataset.b===PH.cb))}
 function phStop(){if(!PH.on)return;clearInterval(PH.iv);PH.tm.forEach(clearTimeout);PH.tm=[];silence(PH.src);PH.on='';PH.cs=null;PH.cb=-1;SR.cur=null;phMark('#ph-t',-1);if(view()==='gammes')drawScBoard()}
-function phGo(m){const same=PH.on===m;phStop();if(same){drawPhBtn();return}scRunStop();scStopPlay();soloOnly('ph');PH.on=m;PH.t=ac().currentTime+.15;PH.bar=0;drawSc();PH.iv=setInterval(phTick,60);phTick()}
+function phGo(m){const same=PH.on===m;phStop();if(same){drawPhBtn();return}scRunStop();scStopPlay();soloOnly('ph');PH.on=m;PH.t=ac().currentTime+.15;PH.bar=0;RY.q=[];drawSc();if(!RY.raf)RY.raf=requestAnimationFrame(ryFrame);PH.iv=setInterval(phTick,60);phTick()}
 function phTick(){const a=ac(),c=scs(),sc=scOf(c.id),pr=phProg(),mid=phMid(boxOf(c.root,sc,phPos()));
-  while(PH.on&&PH.t<a.currentTime+.5){const spb=60/P.set.ph.bpm,e8=spb/2,b=PH.bar%4,w=(PH.t-a.currentTime)*1000,later=(f,ms)=>PH.tm.push(setTimeout(f,Math.max(0,ms)));
+  while(PH.on&&PH.t<a.currentTime+.5){const spb=60/P.set.ph.bpm/(PH.on==='ry'&&P.set.ry.slow?.6:1),e8=spb/2,b=PH.bar%4,w=(PH.t-a.currentTime)*1000,later=(f,ms)=>PH.tm.push(setTimeout(f,Math.max(0,ms)));
     if(PH.on==='ph'&&PH.bar>=4&&!P.set.ph.lp){clearInterval(PH.iv);later(()=>{phStop();drawPhBtn()},w+250);return}
     const x=pr[1][b],r=(c.root+x[0])%12;
-    if(P.set.snd)phComp(PH.src,pickNear(r,tById(x[1]),mid),r,PH.t,spb);
-    later(()=>{PH.cb=b;PH.cs=chPcs(c.root,x);drawPhBtn();if(PH.on==='bk')drawScBoard()},w);
+    RY.q.push({t:PH.t,spb});
+    if(P.set.snd){const ev=[];ryEv(ev,pickNear(r,tById(x[1]),mid),ryPat(),PH.t,spb);if(PH.on==='ry')for(let k=0;k<4;k++)PH.src.push(tick(PH.t+k*spb,!k));else ev.push({t:PH.t,m:36+r%12,v:.3,d:spb*1.8});ev.forEach(e=>PH.src.push(pluck(e.m,e.t,e.v,e.d,1)))}
+    later(()=>{PH.cb=b;PH.cs=chPcs(c.root,x);drawPhBtn();if(PH.on!=='ph')drawScBoard()},w);
     if(PH.on==='ph'){const ns=PH.ph.filter(n=>n.b===b);if(P.set.snd)phNotes(PH.src,ns,PH.t,e8);
       for(const n of ns)later(()=>{SR.cur=n.p;phMark('#ph-t',n.t);drawScBoard()},w+(n.t%8)*e8*1000+5)}
     PH.t+=4*spb;PH.bar++}
-  if(PH.src.length>200)PH.src.splice(0,PH.src.length-140);if(PH.tm.length>120)PH.tm.splice(0,PH.tm.length-80)}
+  if(PH.src.length>400)PH.src.splice(0,PH.src.length-260);if(PH.tm.length>120)PH.tm.splice(0,PH.tm.length-80)}
 function setPh(o){phStop();Object.assign(P.set.ph,o);save();drawSc()}
 $('#ph-pr').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b)setPh({pr:{...P.set.ph.pr,[scs().id]:+b.dataset.x}})});
 $('#ph-st').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b)setPh({st:b.dataset.x})});
@@ -2922,6 +2937,61 @@ $('#sc-ud').onchange=e=>setSc({ud:e.target.checked});
 $('#sc-play').onclick=scListen;
 $('#sc-mic').onclick=async()=>{if(SR.run){scRunStop();drawSc();return}if(!G.on)await gStart('#sc-err');if(G.on)scRunStart()};
 $('#sc-stop').onclick=()=>{scRunStop();drawSc()};
+
+/* ---------- right hand: strumming patterns by style and level ----------
+   one character per slot, 8 (eighths) or 16 (sixteenths) per bar. Even slots go down, odd slots go up, unless dn (all down).
+   d/D down (accent), u/U up, x/y muted down/up, p/P palm mute down, q palm mute up, s/S short down, . the hand passes without touching */
+const RYF={
+ blues:{n:'Blues',sw:1,p:[['Quatre bas','d.D.d.D.','Un coup par temps, un peu plus fort sur 2 et 4. Installe d\'abord ce balancement.'],['Shuffle','duDuduDu','Long, court, long, court : le « et » arrive en retard, comme un cœur qui bat.'],['Shuffle claqué','duxu.uxu','Sur 2 et 4, relâche la main gauche et frappe : le « tchac » remplace la caisse claire.']]},
+ rock:{n:'Rock',p:[['Tout en bas','DpppDppp','Que des coups vers le bas, paume posée près du chevalet. Lève-la un peu sur les accents.',1],['Rock ouvert','D.duD.Du','Laisse sonner le premier accord, puis relance avec bas-haut.'],['Rock syncopé','D..ux.du.u.ux.du','La main tourne en doubles croches et ne touche que certaines : c\'est là que naît le rebond.']]},
+ pop:{n:'Pop',p:[['Quatre bas','D.d.D.d.','Un bas par temps, régulier. Change d\'accord sans arrêter la main droite.'],['La rythmique feu de camp','D.du.udu','Bas, bas-haut, haut-bas-haut : la plus utile de toutes. Sur le 3, la main descend sans toucher.'],['Pop en doubles','D.d.dudu.udud.du','La même idée, deux fois plus serrée. Garde le poignet très souple.']]},
+ ballade:{n:'Ballade',p:[['Deux bas','D...d...','Laisse sonner chaque accord en entier. Le silence fait partie du rythme.'],['Ballade','D..u.ud.','Doucement, du bout du médiator. Les hauts ne touchent que les cordes aiguës.'],['Ballade en arpège battu','D.....d.d.du.ud.','Longue tenue, puis un petit élan qui amène l\'accord suivant.']]},
+ funk:{n:'Funk',p:[['Accord, tchac','D.x.D.x.','Joue l\'accord sur 1 et 3, étouffe sur 2 et 4 en relâchant la main gauche sans la décoller.'],['Funk léger','D.xyx.DyxyD.x.xy','La main droite ne s\'arrête jamais. C\'est la main gauche qui décide si ça sonne ou si ça claque.'],['Funk serré','DyxuxyDuxyDyxuDu','Accords très courts : appuie juste au moment du coup, relâche aussitôt.']]},
+ soul:{n:'Soul',p:[['Deux et quatre','..D...D.','Rien sur 1 et 3 : la main passe sans toucher. Tape du pied pour ne pas te perdre.'],['Soul','D..u.ux.','Un accord posé, deux petits hauts, puis un étouffé.'],['Groove R&B','D..u.ud.x.d..u.u','Joue en retenant : le groove vient des trous autant que des notes.']]},
+ jazz:{n:'Jazz',sw:1,p:[['Quatre à la mesure','s.S.s.S.','Des accords courts : relâche la main gauche juste après chaque coup. Léger appui sur 2 et 4.'],['Charleston','S..u....','Un accord sur 1, un autre sur le « et » de 2, puis du silence. La figure la plus jouée du jazz.'],['Anticipations','.u.uS..u','Les accords tombent entre les temps. Compte à voix haute au début.']]},
+ latin:{n:'Latin',p:[['Cha-cha','D.x.d.du','Accord, étouffé, accord, puis bas-haut pour relancer.'],['Latin rock','D..ux.d..u.ux.d.','Les accents tombent autour des temps, avec un étouffé sur 2 et 4.'],['Bossa','D..u..d...d..u..','Cinq coups bien placés, tout en douceur. Le motif doit tourner sans effort.']]},
+ metal:{n:'Metal',p:[['Croches étouffées','PpppPppp','Tout en bas, paume sur le chevalet, sur les deux ou trois cordes graves.',1],['Galop','P.pqP.pqP.pqP.pq','Un long, deux courts : « ta, ta-ka ». Garde un geste minuscule.'],['Accents déplacés','DqpqpqDqpqpqDqpq','Des doubles croches étouffées, avec un accord ouvert sur chaque accent.']]},
+ flam:{n:'Flamenco',p:[['Marche','D.d.D.du','Régulier et sec, avec un petit élan sur le dernier temps.'],['Rumba','D.xu.uxu','L\'étouffé se fait en posant la main à plat sur les cordes. Ça doit claquer.'],['Rumba en doubles','D...x.dudu.ux.du','Un temps posé, puis une petite rafale. Détends le poignet avant la rafale.']]}};
+const RYM={'Rock mineur':['rock','pop'],'Groove mineur':['funk','soul'],'Blues':['blues','rock'],'Pop':['pop','ballade'],'Country rock':['pop','rock'],'Soul':['soul','ballade'],'Blues mineur':['blues','soul'],'Funk rock':['funk','rock'],'Blues majeur':['blues','rock'],'Rock\'n\'roll':['rock','blues'],'Ballade':['ballade','pop'],'Jazz (II-V-I)':['jazz','latin'],'Latin rock':['latin','funk'],'Funk':['funk','soul'],'Doux':['ballade','soul'],'Espagnol':['flam','rock'],'Métal':['metal','rock'],'Descente andalouse':['flam','latin'],'Rêveur':['ballade','pop'],'Musique de film':['ballade','pop'],'Rock classique':['rock','pop'],'Groove de 7':['funk','blues'],'Tension':['metal','jazz'],'Sombre':['metal','ballade'],'Néoclassique':['metal','flam'],'Dramatique':['ballade','flam'],'Jazz mineur (II-V-I)':['jazz','latin'],'Mystérieux':['latin','jazz'],'Film noir':['jazz','latin'],'Flamenco':['flam','latin'],'Cadence orientale':['flam','latin'],'Transe':['latin','funk']};
+const RYL=['Débutant','Intermédiaire','Avancé'];
+P.set.ry={lv:0,f:{},slow:true,...(P.set.ry||{})};
+const RY={raf:0,q:[],sig:'',el:null,s:-9};
+const ryFs=pr=>RYM[pr[0]]||['pop','rock'];
+function ryPat(){const pr=phProg(),fs=ryFs(pr),f=fs.includes(P.set.ry.f[pr[0]])?P.set.ry.f[pr[0]]:fs[0],F=RYF[f],x=F.p[P.set.ry.lv]||F.p[0];return {f,n:x[0],s:x[1],t:x[2],dn:!!x[3],sw:!!F.sw}}
+/* slot -> beats from the start of the bar (long-short when swung), and back */
+const ryBeat=(p,i)=>{const per=p.s.length/4,b=Math.floor(i/per),r=i%per;return b+(p.sw&&per===2?(r?2/3:0):r/per)};
+const rySlot=(p,b)=>{const per=p.s.length/4;if(!(p.sw&&per===2))return b*per;const k=Math.floor(b),r=b-k;return k*2+(r<2/3?r*1.5:1+(r-2/3)*3)};
+const ryUp=c=>'uUyq'.includes(c);
+function ryEv(ev,v,p,t0,spb){if(!v)return;const L=[...p.s],n=L.length;L.forEach((c,i)=>{if(c==='.')return;let j=i+1;while(j<n&&L[j]==='.')j++;const b=ryBeat(p,i),e=j<n?ryBeat(p,j):4,C=c.toUpperCase(),ac=c===C?1:.72,d=(e-b)*spb*.96,k=C==='X'||C==='Y'?'x':C==='P'||C==='Q'?'p':ryUp(c)?'u':'d';strumEv(ev,v,k,t0+b*spb,C==='S'?Math.min(d,spb*.4):d,k==='x'?1.25:ac)})}
+/* count under each slot */
+const ryCt=(n,i)=>n===8?(i%2?'et':i/2+1):['','e','et','a'][i%4]||i/4+1;
+function rySay(p){const w=c=>'xX'.includes(c)?'étouffé':'yY'.includes(c)?'étouffé en haut':ryUp(c)?'haut':'bas',per=p.s.length/4,o=[];for(let b=0;b<4;b++){const g=[...p.s.slice(b*per,b*per+per)].filter(c=>c!=='.').map(w);o.push('<b>'+(b+1)+'</b> '+(g.length?g.join('-'):'(rien)'))}return o.join(' &nbsp; ')}
+function ryStage(){const Y=i=>44+i*20;let h='<svg viewBox="0 0 520 204" role="img" aria-label="La main droite au-dessus des cordes, Mi grave en haut"><rect x="0" y="26" width="520" height="136" rx="6" fill="#1d1613"/><circle cx="150" cy="94" r="60" fill="#0f0b0a" stroke="#75695f" stroke-width="3"/>';
+  for(let i=0;i<6;i++)h+='<path data-s="'+i+'" d="M0 '+Y(i)+' L520 '+Y(i)+'" fill="none" stroke="#a9acb3" stroke-width="'+(3.4-i*.4).toFixed(1)+'"/>';
+  h+='<text x="8" y="17" font-size="13" font-weight="700" fill="#a9acb3">Mi grave</text><text x="8" y="182" font-size="13" font-weight="700" fill="#a9acb3">Mi aigu</text><text data-c x="512" y="19" text-anchor="end" font-size="19" font-weight="800" fill="#f2d633"></text>';
+  /* forearm, hand, curled fingers, thumb, pick */
+  h+='<g data-h><path d="M560 60 Q430 40 330 74" stroke="#c98f6b" stroke-width="54" stroke-linecap="round" fill="none"/><path d="M352 48 Q292 44 268 74 Q258 100 284 116 Q330 128 366 102Z" fill="#d9a07c"/><path d="M270 82 Q256 98 270 110 M284 92 Q270 108 286 119 M302 98 Q290 114 306 123" stroke="#a86f4e" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M346 62 Q300 52 264 80" stroke="#e6b18f" stroke-width="20" stroke-linecap="round" fill="none"/><path d="M244 72 L270 74 L256 98 Q248 100 246 92Z" fill="#f2d633" stroke="#17181b" stroke-width="2"/></g>';
+  h+='<g data-a><path d="M0 -34 V26 M-15 10 L0 30 L15 10" fill="none" stroke="#f2d633" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>';
+  const b=$('#ry-st');b.innerHTML=h;RY.el={s:[...b.querySelectorAll('[data-s]')],h:b.querySelector('[data-h]'),a:b.querySelector('[data-a]'),c:b.querySelector('[data-c]')}}
+/* s: position in slots. Down strokes cross the strings on even slots, up strokes on odd ones: the hand swings like a pendulum. */
+function ryPose(p,s){const el=RY.el;if(!el)return;const n=p.s.length,run=s>=0,near=((Math.round(run?s:0)%n)+n)%n,c=p.s[near],hit=c!=='.',calm=gxCalm(),A=58,w=run&&!calm?(p.dn?Math.sin(2*Math.PI*s):Math.sin(Math.PI*s)):0,back=p.dn&&run&&Math.cos(2*Math.PI*s)<0,air=run&&(!hit||back);
+  const dy=run&&!calm?w*A+8:-62;el.h.setAttribute('transform','translate('+(air?20:0)+' '+dy.toFixed(1)+')');el.h.setAttribute('opacity',air?.5:1);
+  const i=((Math.floor(run?s:0)%n)+n)%n,u=run?s-Math.floor(s):1,k=p.s[i],on=run&&k!=='.',up=ryUp(k),mu='xXyY'.includes(k),pm='pPqQ'.includes(k);
+  el.a.setAttribute('transform','translate(150 94)'+(up?' rotate(180)':''));el.a.setAttribute('opacity',on?Math.max(.15,1-u).toFixed(2):0);
+  el.s.forEach((x,j)=>{const inn=on&&(up?j>=2:pm?j<=2:true),am=inn&&!calm?(mu?1.2:pm?2.5:5)*(1-u)*Math.cos(u*22+j):0,y=44+j*20;x.setAttribute('d','M0 '+y+' Q260 '+(y+am*2).toFixed(1)+' 520 '+y);x.setAttribute('stroke',inn?(mu?'#d9705c':'#f2d633'):'#a9acb3')});
+  if(RY.s!==i||!run){RY.s=run?i:-9;$$('#ry-g .ry-c').forEach((e,j)=>e.classList.toggle('now',run&&j===i))}}
+function ryFrame(){if(!PH.on||view()!=='gammes'){RY.raf=0;RY.q=[];ryPose(ryPat(),-1);return}RY.raf=requestAnimationFrame(ryFrame);const t=ac().currentTime-(AC.outputLatency||0);while(RY.q.length>1&&RY.q[1].t<=t)RY.q.shift();const e=RY.q[0],p=ryPat();if(!e||e.t>t||t>e.t+4.2*e.spb){ryPose(p,-1);return}ryPose(p,Math.min(p.s.length-.001,rySlot(p,(t-e.t)/e.spb)))}
+function drawRy(){const pr=phProg(),fs=ryFs(pr),p=ryPat(),o=P.set.ry;
+  $('#ry-f').innerHTML=fs.map(k=>'<button type="button" data-x="'+k+'" aria-pressed="'+(k===p.f)+'">'+RYF[k].n+'</button>').join('');
+  $('#ry-l').innerHTML=RYL.map((t,i)=>'<button type="button" data-x="'+i+'" aria-pressed="'+(i===o.lv)+'">'+t+'</button>').join('');
+  $('#ry-n').textContent=p.n;$('#ry-t').textContent=p.t+(p.sw?' Ici les croches sont ternaires : la première dure deux fois plus longtemps que la deuxième.':'');$('#ry-w').innerHTML=rySay(p);$('#ry-sl').checked=o.slow;
+  const sig=p.f+p.s;if(sig!==RY.sig){RY.sig=sig;RY.s=-9;const n=p.s.length;$('#ry-g').style.setProperty('--n',n);$('#ry-g').innerHTML=[...p.s].map((c,i)=>{const C=c.toUpperCase(),up=c==='.'?!p.dn&&i%2===1:ryUp(c),mu=C==='X'||C==='Y',pm=C==='P'||C==='Q';return '<span class="ry-c'+(i%(n/4)?'':' bt')+(c==='.'?' air':'')+(c!=='.'&&c===C&&!mu?' acc':'')+(mu?' mu':'')+'"><svg viewBox="0 0 24 34" aria-hidden="true"><path d="M12 3V29M3 20L12 30L21 20"'+(up?' transform="rotate(180 12 17)"':'')+'/></svg><i>'+(mu?'×':pm?'P.M.':C==='S'?'court':'')+'</i><em>'+ryCt(n,i)+'</em></span>'}).join('')}
+  if(!RY.el)ryStage();if(!RY.raf)ryPose(p,-1)}
+function setRy(o){Object.assign(P.set.ry,o);save();drawRy()}
+$('#ry-f').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b)setRy({f:{...P.set.ry.f,[phProg()[0]]:b.dataset.x}})});
+$('#ry-l').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b)setRy({lv:+b.dataset.x})});
+$('#ry-sl').onchange=e=>{const on=PH.on==='ry';setRy({slow:e.target.checked});if(on){phStop();phGo('ry')}};
+$('#ry-play').onclick=()=>{if(!P.set.snd&&PH.on!=='ry')$('#ry-m').textContent='Le son est coupé : la main bouge, mais tu n\'entendras rien.';else $('#ry-m').textContent='';phGo('ry')};
 
 /* ---------- sing, then play: hear the phrase first, then find it on the neck ---------- */
 P.set.ct={root:9,id:'pmin',pr:0,bpm:75,lv:0,mode:'moi',own:'Am F C G',aid:'ear',...(P.set.ct||{})};
@@ -3805,7 +3875,7 @@ REM_SRV.then(async ok=>{BK.srv=ok;if(!ok){bkDraw();return}
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&BK.t)bkSend()});
 /* start delay: time to get both hands back on the guitar before an exercise starts */
 P.set.cd=P.set.cd||0;
-const CD_IDS=new Set(['ct-alt','ph-play','ph-bk','sc-play','lk-play','lk-drill','sh-play','sh-met','m-go','so-all','so-play','so-ph-play','rp-play']);
+const CD_IDS=new Set(['ct-alt','ry-play','ph-play','ph-bk','sc-play','lk-play','lk-drill','sh-play','sh-met','m-go','so-all','so-play','so-ph-play','rp-play']);
 const CD={b:null,tm:[],src:[]};let cdPass=false;
 (()=>{const d=document.createElement('div');d.id='cd';d.className='cd';d.hidden=true;d.setAttribute('role','status');d.setAttribute('aria-live','assertive');
   d.innerHTML='<b id="cd-n"></b><span id="cd-l"></span><button type="button" class="btn" id="cd-x">Annuler</button>';document.body.appendChild(d)})();
