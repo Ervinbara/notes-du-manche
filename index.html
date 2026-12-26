@@ -634,7 +634,7 @@ body:has(.pg-bar:not([hidden])){padding-bottom:110px}
 .ph-bars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:620px;margin-bottom:14px}
 .ph-bars span{padding:10px 12px;border-left:2px solid #878b93;background:var(--pan);font:800 19px/1.2 var(--disp);letter-spacing:.02em}.ph-bars span:last-child{border-right:2px solid #878b93}
 .ph-bars span.on{background:var(--acc);color:var(--acc-ink)}
-.ph-ch{display:flex;flex-wrap:wrap;gap:12px}.ph-ch .sh{width:168px}
+.ct-st .ph-ch{margin-top:14px}.ph-ch{display:flex;flex-wrap:wrap;gap:12px}.ph-ch .sh{width:168px}
 .ry-st{max-width:620px;margin:8px 0 14px}.ry-st svg{display:block;width:100%;height:auto;overflow:hidden}
 .ry-g{display:grid;grid-template-columns:repeat(var(--n),minmax(38px,1fr));max-width:920px;padding-bottom:6px}.ry-c{display:grid;justify-items:center;grid-template-rows:38px 18px 22px;align-items:center;padding:6px 0;border-left:1px solid #3a3d44}.ry-c.bt{border-left:2px solid #878b93}
 .ry-c svg{height:26px;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.ry-c.acc svg{color:var(--acc);height:35px;stroke-width:5}.ry-c.mu svg,.ry-c.mu i{color:#e58673}.ry-c.air svg{opacity:.22;height:20px}.ry-c i{font:700 13px/1 var(--body,inherit);color:var(--mut)}.ry-c.mu i{font-size:18px}.ry-c em{font-style:normal;font-size:14px;color:var(--mut)}.ry-c.bt em{color:var(--ink);font-weight:700}
@@ -946,7 +946,7 @@ button.nn-row:hover{border-color:var(--mut)}
   <div class="band"><div class="in">
     <p class="hint" id="ct-err" aria-live="polite"></p>
     <ol class="ct-st">
-      <li><h2>Écoute la boucle</h2><p>Laisse-la tourner sans jouer, jusqu'à ce qu'une mélodie te vienne.</p><div class="ph-bars" id="ct-bars"></div><div class="row"><button class="btn p" type="button" id="ct-loop"></button></div><p class="hint" id="ct-ma" aria-live="polite"></p></li>
+      <li><h2>Écoute la boucle</h2><p>Laisse-la tourner sans jouer, jusqu'à ce qu'une mélodie te vienne.</p><div class="ph-bars" id="ct-bars"></div><div class="row"><button class="btn p" type="button" id="ct-loop"></button></div><p class="hint" id="ct-ma" aria-live="polite"></p><h3 class="ct-ah">Comment jouer ces accords</h3><p>L'accord en cours s'allume pendant la boucle. Touche un diagramme pour l'entendre.</p><div class="ph-ch" id="ct-dg"></div></li>
       <li id="ct-s2"><h2 id="ct-h2"></h2><p id="ct-p2"></p><div class="row"><button class="btn" type="button" id="ct-hear"></button><button class="btn" type="button" id="ct-rec"></button><span class="ct-live" id="ct-recs" hidden><i></i><span id="ct-live">J'attends ta voix</span></span></div><p class="ct-m" id="ct-mb" aria-live="polite"></p><div class="ct-sh" id="ct-shape"></div></li>
       <li><h2>Trouve-la sur le manche</h2><p>Note par note, en la rechantant autant que tu veux. Chercher fait partie de l'exercice.</p>
         <div class="ph-bars ct-b2" id="ct-bars2"></div><div class="row"><button class="btn" type="button" id="ct-loop2"></button></div>
@@ -3007,7 +3007,7 @@ function ctLoop(alt){const w=alt?'alt':'bk',same=CT.on===w;ctStop();if(!same){if
 function ctTick(){const a=ac(),L=ctChs();while(CT.on&&CT.t<a.currentTime+.5){const spb=60/cts().bpm,b=CT.bar%L.length,k=CT.bar,x=L[b],w=(CT.t-a.currentTime)*1000;
     phComp(CT.src,pickNear(x.r,x.T,5),x.r,CT.t,spb);CT.tm.push(setTimeout(()=>{CT.cb=b;CT.k=k;ctBars()},Math.max(0,w)));CT.t+=4*spb;CT.bar++}
   if(CT.src.length>200)CT.src.splice(0,CT.src.length-140);if(CT.tm.length>60)CT.tm.splice(0,CT.tm.length-30)}
-function ctBars(){$$('#ct-bars span,#ct-bars2 span').forEach(e=>e.classList.toggle('on',+e.dataset.b===CT.cb&&!!CT.on));const c=$('#ct-cue'),alt=CT.on==='alt'&&CT.cb>=0;c.hidden=!alt;if(alt){const j=CT.k%4,sg=j<2;c.textContent=sg?(j?'Chante…':'Chante ta phrase'):(j===2?'Joue-la à la guitare':'Joue…');c.classList.toggle('pl',!sg)}if(cts().aid==='full')ctNeck()}
+function ctBars(){{const x=CT.on&&CT.on!=='ph'&&CT.cb>=0?ctChs()[CT.cb]:null;$$('#ct-dg .sh').forEach(b=>b.setAttribute('aria-pressed',!!x&&b.dataset.c===x.r+'|'+x.T.id))}$$('#ct-bars span,#ct-bars2 span').forEach(e=>e.classList.toggle('on',+e.dataset.b===CT.cb&&!!CT.on));const c=$('#ct-cue'),alt=CT.on==='alt'&&CT.cb>=0;c.hidden=!alt;if(alt){const j=CT.k%4,sg=j<2;c.textContent=sg?(j?'Chante…':'Chante ta phrase'):(j===2?'Joue-la à la guitare':'Joue…');c.classList.toggle('pl',!sg)}if(cts().aid==='full')ctNeck()}
 /* a phrase from the app: starts on a note of the first chord, ends on a resting note */
 function ctGen(){const c=ctKey(),[,n,mx]=CTL[c.lv]||CTL[0],sc=scOf(c.id),iv=sc.iv.filter(i=>i!==sc.blue),pcs=new Set(iv.map(i=>(c.root+i)%12)),b=50+((c.root-2+12)%12),pool=[];for(let m=b-5;m<=b+12;m++)if(pcs.has(m%12))pool.push(m);
   const ch=ctChs()[0],cp=new Set(ch.T.iv.map(i=>(ch.r+i)%12)),st=pool.map((m,i)=>i).filter(i=>cp.has(pool[i]%12)&&pool[i]>=b-3&&pool[i]<=b+8);
@@ -3051,6 +3051,8 @@ function drawCt(){const c=cts(),app=c.mode==='app',sc=scOf(c.id),L=SCP[c.id].pr;
   $('#ct-pr').innerHTML=L.map((x,i)=>'<option value="'+i+'"'+(i===c.pr?' selected':'')+'>'+x[0]+'</option>').join('')+'<option value="-1"'+(c.pr===-1?' selected':'')+'>Ma propre boucle…</option>';
   $('#ct-ownl').hidden=c.pr!==-1;if(document.activeElement!==$('#ct-own'))$('#ct-own').value=c.own;const o=c.pr===-1?ctOwn():null;$('#ct-ownm').hidden=!o;if(o)$('#ct-ownm').textContent=o.bad.length?'Accord non reconnu : '+o.bad.join(', ')+'.':!o.out.length?'Écris au moins un accord. En attendant, c\'est la boucle « '+L[0][0]+' » qui joue.':'Un accord par mesure, 8 au maximum. Écris-les collés : Am, Lam, C7, Solm7…';
   $('#ct-bpm').value=c.bpm;$('#ct-lvl').hidden=!app;$('#ct-lv').innerHTML=CTL.map((x,i)=>'<option value="'+i+'"'+(i===c.lv?' selected':'')+'>'+x[0]+'</option>').join('');
+  /* same shapes as the ones played by the loop */
+  $('#ct-dg').innerHTML=ctChs().filter((x,i,A)=>A.findIndex(y=>y.r===x.r&&y.T===x.T)===i).map(x=>{const v=pickNear(x.r,x.T,5);return v?'<button type="button" class="sh" data-c="'+x.r+'|'+x.T.id+'" aria-label="Écouter '+x.n+'">'+diag(v,x.r,x.T)+'<span class="cap">'+x.n+'</span><span class="cap2">'+(v.pos?'case '+v.pos:'position ouverte')+'</span></button>':''}).join('');
   const ch=ctChs();for(const q of ['#ct-bars','#ct-bars2']){$(q).style.gridTemplateColumns='repeat('+Math.min(4,ch.length)+',minmax(0,1fr))';$(q).innerHTML=ch.map((x,i)=>'<span data-b="'+i+'">'+x.n+'</span>').join('')}
   $('#ct-loop').textContent=$('#ct-loop2').textContent=CT.on==='bk'?'Arrêter':'Lancer la boucle';$('#ct-alt').textContent=CT.on==='alt'?'Arrêter':'Lancer : chante, puis joue';$('#ct-ma').textContent=CT.msg.a||'';
   $('#ct-h2').textContent=app?'Écoute, puis chante la phrase':'Chante une phrase courte';
@@ -3105,6 +3107,7 @@ function drawCtAid(){const aid=cts().aid,ear=aid==='ear';$$('#ct-aid button').fo
   const w=$('#ct-nk').parentElement,c=$('#ct-nk .c[data-s="0"][data-f="'+Z.a+'"]'),k=x.r+x.id+Z.n;if(c&&CT.vz!==k&&w.clientWidth){CT.vz=k;w.scrollLeft=Math.max(0,c.offsetLeft-30)}}
 $('#ct-aid').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){P.set.ct.aid=b.dataset.a;save();drawCtAid()}});
 $('#ct-sg').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){CT.sg=b.dataset.k;CT.bx=null;drawCtAid()}});
+$('#ct-dg').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const [r,t]=b.dataset.c.split('|');strum(pickNear(+r,tById(t),5))});
 $('#ct-zn').onchange=e=>{CT.bx=+e.target.value;drawCtAid()};
 $('#ct-nk').addEventListener('click',e=>{const b=e.target.closest('.c');if(b)play(+b.dataset.s,+b.dataset.f,.5)});
 $('#ct-mode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)setCt({mode:b.dataset.m})});
