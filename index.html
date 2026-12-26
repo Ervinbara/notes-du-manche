@@ -613,7 +613,7 @@ body:has(.pg-bar:not([hidden])){padding-bottom:110px}
 .ct-st li>.ct-ear{display:flex;align-items:center;gap:16px;margin-top:20px;color:var(--mut)}.ct-st li>.ct-ear[hidden]{display:none}.ct-ear svg{width:44px;height:44px;stroke-width:1.6;color:var(--acc)}
 .ct-key{font-weight:600;max-width:68ch;margin:16px 0 0}.ct-key:empty{display:none}.ct-hr{gap:12px 20px;margin:16px 0 8px}.ct-ht{display:grid;gap:8px;max-width:70ch;margin-top:12px}.ct-ht p{margin:0}.c.ct-z{background:rgba(242,214,51,.17)}
 .ct-m{font-weight:600;min-height:1.5em;margin-top:12px}.ct-m.ok{color:var(--ok)}.ct-sh svg{width:100%;height:auto;display:block}
-.ct-live{display:inline-flex;align-items:center;gap:10px;font-weight:600}.ct-live[hidden]{display:none}.ct-live i{width:14px;height:14px;border-radius:50%;background:var(--ko);animation:ctb 1s infinite alternate}@keyframes ctb{to{opacity:.25}}
+.ct-st .row .ck{margin:0}.ct-st li>#ct-hp{margin-top:8px}.ct-live{display:inline-flex;align-items:center;gap:10px;font-weight:600}.ct-live[hidden]{display:none}.ct-live i{width:14px;height:14px;border-radius:50%;background:var(--ko);animation:ctb 1s infinite alternate}@keyframes ctb{to{opacity:.25}}
 .ct-cue{font:800 clamp(34px,6vw,60px)/1.1 var(--disp)!important;color:var(--acc);margin:14px 0}.ct-cue.pl{color:var(--ok)}
 @media(max-width:600px){.ct-st li{padding-left:0}.ct-st li::before{position:static;display:block;margin-bottom:6px}}
 .imp-ex{font:13px/1.5 ui-monospace,Consolas,monospace;background:var(--pan);padding:12px 14px;border-radius:8px;overflow:auto;white-space:pre;margin:10px 0}
@@ -947,7 +947,7 @@ button.nn-row:hover{border-color:var(--mut)}
     <p class="hint" id="ct-err" aria-live="polite"></p>
     <ol class="ct-st">
       <li><h2>Écoute la boucle</h2><p>Laisse-la tourner sans jouer, jusqu'à ce qu'une mélodie te vienne.</p><div class="ph-bars" id="ct-bars"></div><div class="row"><button class="btn p" type="button" id="ct-loop"></button></div><p class="hint" id="ct-ma" aria-live="polite"></p><h3 class="ct-ah">Comment jouer ces accords</h3><p>L'accord en cours s'allume pendant la boucle. Touche un diagramme pour l'entendre.</p><div class="ph-ch" id="ct-dg"></div></li>
-      <li id="ct-s2"><h2 id="ct-h2"></h2><p id="ct-p2"></p><div class="row"><button class="btn" type="button" id="ct-hear"></button><button class="btn" type="button" id="ct-rec"></button><span class="ct-live" id="ct-recs" hidden><i></i><span id="ct-live">J'attends ta voix</span></span></div><p class="ct-m" id="ct-mb" aria-live="polite"></p><div class="ct-sh" id="ct-shape"></div></li>
+      <li id="ct-s2"><h2 id="ct-h2"></h2><p id="ct-p2"></p><div class="row" id="ct-rr"><button class="btn" type="button" id="ct-rec"></button><label class="ck"><input type="checkbox" id="ct-bkr"> Accords pendant que je chante</label><span class="ct-live" id="ct-recs" hidden><i></i><span id="ct-live" aria-live="polite">J'attends ta voix</span></span></div><p class="hint" id="ct-hp">Mets un casque si tu peux : sans casque, le micro entend aussi les accords et reconnaît moins bien ta voix.</p><div class="row" id="ct-lr"><button class="btn" type="button" id="ct-voice"></button><button class="btn" type="button" id="ct-hear"></button><label class="ck"><input type="checkbox" id="ct-bkp"> Avec les accords</label></div><p class="ct-m" id="ct-mb" aria-live="polite"></p><div class="ct-sh" id="ct-shape"></div></li>
       <li><h2>Trouve-la sur le manche</h2><p>Note par note, en la rechantant autant que tu veux. Chercher fait partie de l'exercice.</p>
         <div class="ph-bars ct-b2" id="ct-bars2"></div><div class="row"><button class="btn" type="button" id="ct-loop2"></button></div>
         <h3 class="ct-ah">Ton aide sur le manche</h3>
@@ -2328,15 +2328,15 @@ async function micSwitch(id){P.set.micId=id;save();document.querySelectorAll('.m
 document.querySelectorAll('.mic-in').forEach(s=>s.addEventListener('change',e=>micSwitch(e.target.value)));
 if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.mediaDevices.addEventListener('devicechange',()=>micList());
 micList();
-function gStop(){G.on=false;cancelAnimationFrame(G.raf);tempoStop();if(G.stream){G.stream.getTracks().forEach(t=>t.stop());G.stream=null}G.an=null;SR.run=null;if($('#v-jouer'))drawG();micUI();CT.rec=null;if(view()==='gammes')drawSc();if(view()==='chante')drawCt()}
+function gStop(){G.on=false;cancelAnimationFrame(G.raf);tempoStop();if(G.stream){G.stream.getTracks().forEach(t=>t.stop());G.stream=null}G.an=null;SR.run=null;if($('#v-jouer'))drawG();micUI();if(CT.rec)ctStop();if(view()==='gammes')drawSc();if(view()==='chante')drawCt()}
 
-function loopG(){if(!G.on)return;G.raf=requestAnimationFrame(loopG);const a=AC,buf=G.buf;G.an.getFloatTimeDomainData(buf);
+function loopG(){if(!G.on)return;G.raf=requestAnimationFrame(loopG);const a=AC,buf=G.buf;(CT.rec&&CT.rec.an||G.an).getFloatTimeDomainData(buf);
   let r=0;for(let i=0;i<buf.length;i+=2)r+=buf[i]*buf[i];r=Math.sqrt(r/(buf.length/2));
   $('#g-vol').style.width=Math.min(100,r*600).toFixed(0)+'%';
   const thr=SENS[gs().sens]||SENS.mid,now=performance.now();
   const why=(k,t)=>{if(now-(G.whyT||0)<180&&G.whyK===k)return;G.whyT=now;G.whyK=k;const e=$('#g-why');if(e){e.textContent=t;e.dataset.k=k}};
   $('#g-vm')&&$('#g-vm').style.setProperty('--thr',Math.min(100,thr*600).toFixed(1)+'%');
-  if(view()==='chante'&&CT.rec){const y=r<thr*.5?null:yin(buf,a.sampleRate,G.d);ctFeed(now,y&&y.cl>=.8?69+12*Math.log2(y.hz/440):null);G.armed=false;return}
+  if(view()==='chante'&&CT.rec){if(ctPre(now,r))return;const y=r<Math.max(thr*.5,CT.rec.fl)?null:yin(buf,a.sampleRate,G.d);ctFeed(now,y&&y.cl>=.8?69+12*Math.log2(y.hz/440):null);G.armed=false;return}
   if(r<thr){G.cnt=0;G.lastM=null;G.armed=true;G.env=r;G.onset=0;G.cs=null;heard(null);why('low',r>thr*.4?'Son trop faible : joue plus fort, rapproche l\'ampli ou mets la sensibilité sur Haute.':'J\'attends une note.');if(view()==='outils')tuIdle();return}if(!G.onset)G.onset=now;
   if(r>G.env*1.7&&r>thr*2&&now-G.lastFire>300){G.armed=true;G.onset=now}G.env=G.env*.85+r*.15;
   if(now<G.mute)return;
@@ -2994,30 +2994,38 @@ $('#ry-sl').onchange=e=>{const on=PH.on==='ry';setRy({slow:e.target.checked});if
 $('#ry-play').onclick=()=>{if(!P.set.snd&&PH.on!=='ry')$('#ry-m').textContent='Le son est coupé : la main bouge, mais tu n\'entendras rien.';else $('#ry-m').textContent='';phGo('ry')};
 
 /* ---------- sing, then play: hear the phrase first, then find it on the neck ---------- */
-P.set.ct={root:9,id:'pmin',pr:0,bpm:75,lv:0,mode:'moi',own:'Am F C G',aid:'ear',...(P.set.ct||{})};
+P.set.ct={root:9,id:'pmin',pr:0,bpm:75,lv:0,mode:'moi',own:'Am F C G',aid:'ear',bkr:true,bkp:true,...(P.set.ct||{})};
 const CTL=[['3 notes voisines',3,1,'pmin'],['4 notes',4,1,'pmin'],['5 notes, petits sauts',5,2,'pmin'],['5 notes, gamme entière',5,2,'aeo'],['6 notes, grands sauts',6,3,'pmin'],['7 notes, gamme entière',7,3,'dor']];
 const CT={on:'',t:0,bar:0,cb:-1,iv:0,tm:[],src:[],tgt:null,i:0,er:0,rec:null,show:false,msg:{},snap:0,end:0};
 const cts=()=>P.set.ct;
 function ctOwn(){const out=[],bad=[];for(const x of cts().own.split(/[\s|,]+/).filter(Boolean).slice(0,8)){const p=parseCh(x);if(p)out.push({r:p.root,T:tById(p.type)});else bad.push(x)}return {out,bad}}
 function ctChs(){const c=cts();if(c.pr===-1){const o=ctOwn().out;if(o.length)return o.map(x=>({...x,n:chName(x.r,x.T)}))}const L=SCP[c.id].pr;return (L[c.pr]||L[0])[1].map(x=>({r:(c.root+x[0])%12,T:tById(x[1]),n:chIn(c.root,x,scOf(c.id))}))}
 const ctPcs=()=>{const c=ctKey();return new Set(scOf(c.id).iv.map(i=>(c.root+i)%12))};
-function ctStop(){clearInterval(CT.iv);CT.tm.forEach(clearTimeout);CT.tm=[];silence(CT.src);CT.on='';CT.cb=-1;CT.rec=null}
+function ctStop(){clearInterval(CT.iv);CT.tm.forEach(clearTimeout);CT.tm=[];silence(CT.src);CT.on='';CT.cb=-1;ctDrop()}
 /* the loop; alt = two bars to sing, two bars to play */
 function ctLoop(alt){const w=alt?'alt':'bk',same=CT.on===w;ctStop();if(!same){if(!P.set.snd){CT.msg.a='Le son est coupé : réactive-le en haut de la page.';drawCt();return}CT.msg.a='';soloOnly('ct');CT.on=w;CT.t=ac().currentTime+.15;CT.bar=0;CT.iv=setInterval(ctTick,60);ctTick()}drawCt()}
-function ctTick(){const a=ac(),L=ctChs();while(CT.on&&CT.t<a.currentTime+.5){const spb=60/cts().bpm,b=CT.bar%L.length,k=CT.bar,x=L[b],w=(CT.t-a.currentTime)*1000;
-    phComp(CT.src,pickNear(x.r,x.T,5),x.r,CT.t,spb);CT.tm.push(setTimeout(()=>{CT.cb=b;CT.k=k;ctBars()},Math.max(0,w)));CT.t+=4*spb;CT.bar++}
+function ctTick(){const a=ac(),L=ctChs();while(CT.on&&CT.t<a.currentTime+.5){const spb=60/cts().bpm,b=(CT.bar+L.length)%L.length,k=CT.bar,x=L[b],w=(CT.t-a.currentTime)*1000;
+    phComp(CT.src,pickNear(x.r,x.T,5),x.r,CT.t,spb);if(CT.bar<0)for(let j=0;j<4;j++)CT.src.push(tick(CT.t+j*spb,!j));CT.tm.push(setTimeout(()=>{CT.cb=b;CT.k=k;ctBars()},Math.max(0,w)));CT.t+=4*spb;CT.bar++}
   if(CT.src.length>200)CT.src.splice(0,CT.src.length-140);if(CT.tm.length>60)CT.tm.splice(0,CT.tm.length-30)}
-function ctBars(){{const x=CT.on&&CT.on!=='ph'&&CT.cb>=0?ctChs()[CT.cb]:null;$$('#ct-dg .sh').forEach(b=>b.setAttribute('aria-pressed',!!x&&b.dataset.c===x.r+'|'+x.T.id))}$$('#ct-bars span,#ct-bars2 span').forEach(e=>e.classList.toggle('on',+e.dataset.b===CT.cb&&!!CT.on));const c=$('#ct-cue'),alt=CT.on==='alt'&&CT.cb>=0;c.hidden=!alt;if(alt){const j=CT.k%4,sg=j<2;c.textContent=sg?(j?'Chante…':'Chante ta phrase'):(j===2?'Joue-la à la guitare':'Joue…');c.classList.toggle('pl',!sg)}if(cts().aid==='full')ctNeck()}
+function ctBars(){{const x=CT.on&&CT.cb>=0?ctChs()[CT.cb]:null;$$('#ct-dg .sh').forEach(b=>b.setAttribute('aria-pressed',!!x&&b.dataset.c===x.r+'|'+x.T.id))}$$('#ct-bars span,#ct-bars2 span').forEach(e=>e.classList.toggle('on',+e.dataset.b===CT.cb&&!!CT.on));const c=$('#ct-cue'),alt=CT.on==='alt'&&CT.cb>=0;c.hidden=!alt;if(alt){const j=CT.k%4,sg=j<2;c.textContent=sg?(j?'Chante…':'Chante ta phrase'):(j===2?'Joue-la à la guitare':'Joue…');c.classList.toggle('pl',!sg)}if(cts().aid==='full')ctNeck()}
 /* a phrase from the app: starts on a note of the first chord, ends on a resting note */
 function ctGen(){const c=ctKey(),[,n,mx]=CTL[c.lv]||CTL[0],sc=scOf(c.id),iv=sc.iv.filter(i=>i!==sc.blue),pcs=new Set(iv.map(i=>(c.root+i)%12)),b=50+((c.root-2+12)%12),pool=[];for(let m=b-5;m<=b+12;m++)if(pcs.has(m%12))pool.push(m);
   const ch=ctChs()[0],cp=new Set(ch.T.iv.map(i=>(ch.r+i)%12)),st=pool.map((m,i)=>i).filter(i=>cp.has(pool[i]%12)&&pool[i]>=b-3&&pool[i]<=b+8);
   for(let z=0;z<300;z++){let i=st.length?rnd(st):2;const L=[i];while(L.length<n){const d=(1+Math.floor(Math.random()*mx))*(Math.random()<.5?-1:1);i+=d;if(i<0||i>=pool.length)i-=2*d;L.push(Math.max(0,Math.min(pool.length-1,i)))}
     const e=pool[L[n-1]]%12;if(new Set(L).size>=Math.min(3,n)&&(e===c.root||cp.has(e))&&JSON.stringify(L.map(x=>pool[x]))!==JSON.stringify(CT.tgt))return L.map(x=>pool[x])}
   return [b,b+(iv[1]||3),b]}
-function ctNew(){ctStop();CT.tgt=cts().mode==='app'?ctGen():null;CT.rh=CT.tgt&&CT.tgt.map((_,i,a)=>i===a.length-1?2:rnd([.5,1,1]));CT.i=0;CT.er=0;CT.show=false;CT.ok=false;CT.msg={};CT.snap=0}
-function ctPlay(){ctStop();if(!CT.tgt)return;if(!P.set.snd){CT.msg.b='Le son est coupé : réactive-le en haut de la page.';drawCt();return}soloOnly('ct');const a=ac(),spb=60/cts().bpm,x=ctChs()[0];let t=a.currentTime+.1;CT.on='ph';
-  if(cts().mode==='app'){const ev=[],v=pickNear(x.r,x.T,5);if(v)strumEv(ev,v,'d',t,spb*1.8,.9);ev.forEach(e=>CT.src.push(pluck(e.m,e.t,e.v,e.d,1)));t+=spb*2}
-  const at=ctUp();CT.tgt.forEach((m,i)=>{const d=((CT.rh||[])[i]||1)*spb;CT.src.push(pluck(m+at,t,.5,d*.97));t+=d});CT.end=performance.now()+(t-a.currentTime)*1000+350;G.mute=Math.max(G.mute||0,CT.end);CT.tm.push(setTimeout(()=>{CT.on='';drawCt()},(t-a.currentTime)*1000+200));drawCt()}
+function ctNew(){ctStop();CT.tgt=cts().mode==='app'?ctGen():null;CT.rh=CT.tgt&&CT.tgt.map((_,i,a)=>i===a.length-1?2:rnd([.5,1,1]));CT.nb=CT.vo=null;CT.i=0;CT.er=0;CT.show=false;CT.ok=false;CT.msg={};CT.snap=0}
+/* where each note of the phrase falls, in beats: as it was sung over the loop, or one after the other */
+function ctBeats(){if(CT.nb&&CT.nb.length===CT.tgt.length)return CT.nb;let b=0;return CT.tgt.map((_,i)=>{const d=(CT.rh||[])[i]||1,o={b,d};b+=d;return o})}
+/* v = the recorded voice, otherwise the phrase on the guitar; the chords follow underneath if wanted */
+function ctPlay(v){ctStop();if(v?!CT.vo:!CT.tgt)return;if(!P.set.snd){CT.msg.b='Le son est coupé : réactive-le en haut de la page.';drawCt();return}soloOnly('ct');const a=ac(),c=cts(),V=CT.vo,bk=c.bkp,spb=60/(v&&V.bpm||c.bpm),L=ctChs();let t=a.currentTime+.12,end;CT.on=v?'vo':'ph';
+  const N=v?null:ctBeats(),s0=v?V.on/spb:N[0].b,b0=bk?Math.floor((s0+.5)/4)*4:s0,ld=Math.max(0,b0-s0)*spb;
+  if(!v&&!bk&&c.mode==='app'){const x=L[0],ev=[],w=pickNear(x.r,x.T,5);if(w)strumEv(ev,w,'d',t,spb*1.8,.9);ev.forEach(e=>CT.src.push(pluck(e.m,e.t,e.v,e.d,1)));t+=spb*2}
+  t+=ld;const at=b=>t+(b-b0)*spb;
+  if(v){const n=a.createBufferSource(),g=a.createGain(),st=at(s0)-.12,sk=Math.max(0,V.on-.12-V.off),d=Math.min(V.buf.duration-sk,V.end+.35-V.on+.12),w=Math.max(st,a.currentTime+.02);n.buffer=V.buf;g.gain.setValueAtTime(0,w);g.gain.linearRampToValueAtTime(V.g,w+.02);g.gain.setValueAtTime(V.g,w+Math.max(.03,d-.08));g.gain.linearRampToValueAtTime(0,w+d);n.connect(g).connect(OUT);n.start(w,sk+w-st,d);CT.src.push(n);end=w+d}
+  else{const up=ctUp();CT.tgt.forEach((m,i)=>{const x=N[i];CT.src.push(pluck(m+up,Math.max(at(x.b),a.currentTime+.02),.5,x.d*spb*.97));end=at(x.b+x.d)})}
+  if(bk){const n=Math.max(1,Math.ceil((end-t)/spb/4-.12));for(let k=0;k<n;k++){const b=((b0/4+k)%L.length+L.length)%L.length,x=L[b],w=t+k*4*spb;phComp(CT.src,pickNear(x.r,x.T,5),x.r,w,spb);CT.tm.push(setTimeout(()=>{CT.cb=b;ctBars()},Math.max(0,(w-a.currentTime)*1000)))}end=t+n*4*spb}
+  CT.end=performance.now()+(end-a.currentTime)*1000+350;G.mute=Math.max(G.mute||0,CT.end);CT.tm.push(setTimeout(()=>{CT.on='';CT.cb=-1;drawCt()},(end-a.currentTime)*1000+200));drawCt()}
 /* octave shift that brings a sung phrase into the middle of the neck */
 function ctUp(){if(cts().mode==='app'||!CT.tgt)return 0;const s=[...CT.tgt].sort((a,b)=>a-b),md=s[s.length>>1];let k=0;while(md+k<57)k+=12;while(md+k>69)k-=12;while(s[0]+k<40)k+=12;return k}
 /* voice: frames {t,m} -> notes. m is a decimal MIDI pitch, or null when nothing is sung */
@@ -3025,13 +3033,31 @@ function ctSeg(F,pcs){const V=F.filter(f=>f.m!=null);if(V.length<4)return {n:[],
   for(const f of F){if(f.m==null){if(gap==null)gap=f.t;continue}const x=f.m-off,cut=gap!=null&&f.t-gap>70;gap=null;if(q==null||cut||Math.abs(x-q)>.75)q=Math.round(x);const r=runs[runs.length-1];if(r&&!cut&&r.q===q){r.e=f.t;r.s+=x;r.c++}else runs.push({q,a:f.t,e:f.t,s:x,c:1,cut})}
   const L=[];for(const r of runs){if(r.e-r.a<110)continue;const p=L[L.length-1];if(p&&p.q===r.q&&r.a-p.e<130&&!r.cut){p.e=r.e;continue}L.push(r)}
   let snap=0;return {n:L.slice(0,12).map(r=>{if(!pcs||pcs.has(((r.q%12)+12)%12))return r.q;const x=r.s/r.c;let b=r.q,bd=9;for(let d=-2;d<=2;d++)if(pcs.has((r.q+d+12)%12)&&Math.abs(r.q+d-x)<bd){bd=Math.abs(r.q+d-x);b=r.q+d}snap++;return b}),snap,L}}
-async function ctRec(){if(CT.rec){ctRecEnd();return}ctStop();soloOnly('ct');CT.msg.b='';if(!G.on)await gStart('#ct-err');if(!G.on||view()!=='chante')return;CT.rec={F:[],t0:performance.now(),v:0,last:0};drawCt()}
-function ctFeed(now,m){const R=CT.rec;if(!R||now<(G.mute||0)){if(R)R.t0=now;return}R.F.push({t:now,m});if(m!=null){R.v++;R.last=now}const lv=$('#ct-live');if(lv)lv.textContent=m!=null?'Je t\'entends':R.v>5?'…':'J\'attends ta voix';
-  if(R.v>8&&now-R.last>1500||now-R.t0>15000||R.v<=8&&now-R.t0>9000)ctRecEnd()}
-function ctRecEnd(){const R=CT.rec;CT.rec=null;if(!R)return;const c=cts(),s=ctSeg(R.F,c.pr===-1&&c.mode==='moi'?null:ctPcs());
-  if(!s.n.length)CT.msg.b='Je n\'ai pas réussi à suivre ta voix. Chante « la la la » assez fort, près du micro, une note bien tenue après l\'autre, sans siffler.';
+/* frees what a recording holds; the microphone of the page stays open */
+function ctDrop(){const R=CT.rec;CT.rec=null;if(!R)return null;for(const n of [R.nd,R.z,R.an])try{n.disconnect()}catch(e){}if(R.nd)R.nd.onaudioprocess=null;if(R.st)R.st.getTracks().forEach(t=>t.stop());else if(R.src)for(const n of [R.nd,R.an])try{R.src.disconnect(n)}catch(e){}return R}
+/* over the chords, a second input with echo cancellation removes most of what the speakers play */
+async function ctRec(){if(CT.rec){ctRecEnd();return}if(CT.wait)return;CT.wait=true;try{ctStop();soloOnly('ct');CT.msg.b='';const lp=cts().bkr&&P.set.snd;if(!G.on)await gStart('#ct-err');if(!G.on||view()!=='chante')return;
+  let st=null;if(lp)try{const id=G.stream.getAudioTracks()[0].getSettings().deviceId;st=await navigator.mediaDevices.getUserMedia({audio:{...MIC_C,echoCancellation:true,...(id?{deviceId:{exact:id}}:{})}})}catch(e){}
+  if(!G.on||view()!=='chante'||CT.on){if(st)st.getTracks().forEach(t=>t.stop());return}
+  const a=ac(),R={F:[],t0:performance.now(),v:0,last:0,fl:0,q:[],pre:0,st,pcm:[],ts:Infinity,bpm:cts().bpm,b0:null,dt:performance.now()-a.currentTime*1000};
+  R.src=st?a.createMediaStreamSource(st):G.src;R.an=a.createAnalyser();R.an.fftSize=4096;R.src.connect(R.an);
+  const K=4096;R.nd=a.createScriptProcessor(K,1,1);R.z=a.createGain();R.z.gain.value=0;R.nd.onaudioprocess=e=>{R.ts=Math.min(R.ts,e.playbackTime-(2+R.pcm.length)*K/a.sampleRate);R.pcm.push(new Float32Array(e.inputBuffer.getChannelData(0)))};R.src.connect(R.nd);R.nd.connect(R.z).connect(a.destination);
+  const tk=(st||G.stream).getAudioTracks()[0],ts=tk&&tk.getSettings?tk.getSettings():{};R.lat=Math.min(.4,(lp?a.outputLatency||a.baseLatency||0:0)+(ts.latency||.01));
+  CT.rec=R;if(lp){const spb=60/R.bpm;CT.on='rec';CT.t=a.currentTime+.15;CT.bar=-1;R.b0=CT.t+4*spb;R.t0=R.b0*1000+R.dt;R.pre=R.t0-spb*1000;CT.iv=setInterval(ctTick,60);ctTick()}}
+  finally{CT.wait=false;drawCt()}}
+/* count-in bar: measures how much of the chords reaches the microphone, to tell them from the voice */
+function ctPre(now,r){const R=CT.rec;if(!R.pre)return false;if(now<R.pre){R.q.push(r);const lv=$('#ct-live'),n=Math.min(4,Math.ceil((R.t0-now)/60000*R.bpm));if(lv)lv.textContent='Chante dans '+n;return true}
+  if(R.q.length){R.q.sort((x,y)=>x-y);R.fl=Math.min(.06,R.q[Math.floor(R.q.length*.9)]*1.5);R.q=[]}return false}
+function ctFeed(now,m){const R=CT.rec;if(!R||now<(G.mute||0)&&R.b0==null){if(R)R.t0=now;return}R.F.push({t:now,m});if(m!=null){R.v++;R.last=now}const lv=$('#ct-live');if(lv)lv.textContent=m!=null?'Je t\'entends':R.v>5?'…':R.b0!=null?now<R.t0?'Chante dans 1':'À toi, chante':'J\'attends ta voix';
+  const lp=R.b0!=null,q=lp?Math.max(2000,180000/R.bpm):1500;if(R.v>8&&now-R.last>q||now-R.t0>(lp?24000:15000)||R.v<=8&&now-R.t0>(lp?14000:9000))ctRecEnd()}
+/* the recording itself, placed on the beat of the loop. It stays in memory only and is never saved */
+function ctVoice(R){const V=R.F.filter(f=>f.m!=null);if(!R.pcm.length||V.length<4)return null;const a=ac(),K=R.pcm[0].length,b=a.createBuffer(1,K*R.pcm.length,a.sampleRate),o=b.getChannelData(0);R.pcm.forEach((x,i)=>o.set(x,i*K));
+  const lp=R.b0!=null,at=t=>(t-R.dt)/1000-R.lat-.04,z=lp?R.b0:at(V[0].t),off=R.ts-R.lat-z,on=at(V[0].t)-z,end=at(V[V.length-1].t)-z;let k=0;for(let i=Math.max(0,Math.floor((on-off)*a.sampleRate)),e=Math.min(o.length,(end-off)*a.sampleRate);i<e;i++)k=Math.max(k,Math.abs(o[i]));
+  return {buf:b,off,on,end,bpm:lp?R.bpm:0,g:Math.min(12,.55/Math.max(k,.01))}}
+function ctRecEnd(){const R=ctDrop();if(!R)return;ctStop();const vo=ctVoice(R);if(vo)CT.vo=vo;const c=cts(),s=ctSeg(R.F,c.pr===-1&&c.mode==='moi'?null:ctPcs());
+  if(!s.n.length)CT.msg.b='Je n\'ai pas réussi à suivre ta voix. Chante « la la la » assez fort, près du micro, une note bien tenue après l\'autre, sans siffler.'+(R.b0!=null?' Si tu n\'as pas de casque, essaie aussi sans les accords.':'');
   else if(c.mode==='app'){const A=CT.tgt,k=Math.round((A[0]-s.n[0])/12)*12;let g=0;A.forEach((m,i)=>{if(s.n[i]!=null&&(s.n[i]-m)%12===0)g++});CT.msg.b=s.n.length!==A.length?'J\'ai entendu '+s.n.length+' note'+(s.n.length>1?'s':'')+', la phrase en a '+A.length+'. Réécoute-la et détache bien chaque note.':g===A.length?'Ta voix est juste, note pour note. Cherche-la maintenant sur le manche.':g+' note'+(g>1?'s':'')+' juste'+(g>1?'s':'')+' sur '+A.length+'. Réécoute, puis rechante. Ce n\'est pas grave si ta voix n\'est pas parfaite : ce qui compte, c\'est d\'entendre la phrase dans ta tête.'}
-  else{CT.tgt=s.n;CT.rh=s.L.slice(0,12).map((r,i,L)=>Math.max(.4,Math.min(2,((L[i+1]?L[i+1].a:r.e+150)-r.a)/1000*c.bpm/60)));CT.i=0;CT.er=0;CT.show=false;CT.ok=false;CT.msg.c='';CT.msg.b='J\'ai entendu '+s.n.length+' note'+(s.n.length>1?'s':'')+(s.snap?', dont '+s.snap+' que j\'ai ramenée'+(s.snap>1?'s':'')+' sur la gamme':'')+'. Réécoute : si ce n\'est pas ta phrase, chante-la de nouveau.'}
+  else{CT.tgt=s.n;CT.rh=s.L.slice(0,12).map((r,i,L)=>Math.max(.4,Math.min(2,((L[i+1]?L[i+1].a:r.e+150)-r.a)/1000*c.bpm/60)));const at=t=>((t-R.dt)/1000-R.lat-.04-R.b0)*R.bpm/60;CT.nb=R.b0==null?null:s.L.slice(0,12).map((r,i,L)=>({b:at(r.a),d:Math.max(.25,Math.min(4,at(L[i+1]?Math.min(L[i+1].a,r.e+250):r.e+150)-at(r.a)))}));CT.i=0;CT.er=0;CT.show=false;CT.ok=false;CT.msg.c='';CT.msg.b='J\'ai entendu '+s.n.length+' note'+(s.n.length>1?'s':'')+(s.snap?', dont '+s.snap+' que j\'ai ramenée'+(s.snap>1?'s':'')+' sur la gamme':'')+'. Réécoute : si ce n\'est pas ta phrase, chante-la de nouveau.'}
   drawCt()}
 /* guitar: any octave is accepted, since a voice and a guitar do not share the same range */
 function ctHeard(m){if(!CT.tgt||CT.on||CT.rec||CT.ok||performance.now()<CT.end)return;const e=CT.tgt[CT.i];if((m-e)%12===0){CT.i++;if(CT.i>=CT.tgt.length){ctWin();return}CT.msg.c='Oui ! Note '+(CT.i+1)+' maintenant.'}
@@ -3057,7 +3083,9 @@ function drawCt(){const c=cts(),app=c.mode==='app',sc=scOf(c.id),L=SCP[c.id].pr;
   $('#ct-loop').textContent=$('#ct-loop2').textContent=CT.on==='bk'?'Arrêter':'Lancer la boucle';$('#ct-alt').textContent=CT.on==='alt'?'Arrêter':'Lancer : chante, puis joue';$('#ct-ma').textContent=CT.msg.a||'';
   $('#ct-h2').textContent=app?'Écoute, puis chante la phrase':'Chante une phrase courte';
   $('#ct-p2').textContent=app?'Écoute-la deux ou trois fois, puis chante-la ou fredonne-la. Tu dois l\'entendre dans ta tête avant de toucher la guitare.':'Trois ou quatre notes suffisent, « la la la » ou bouche fermée. Pas besoin de bien chanter. L\'app retient ta phrase pendant que tu la cherches.';
-  $('#ct-hear').hidden=!CT.tgt;$('#ct-hear').textContent=CT.on==='ph'?'Arrêter':app?'Écouter la phrase':'Réécouter ma phrase';$('#ct-hear').classList.toggle('p',app);
+  {const rr=$('#ct-rr'),lr=$('#ct-lr'),hp=$('#ct-hp');if(app!==!!(lr.compareDocumentPosition(rr)&4)){if(app)rr.before(lr);else hp.after(lr)}lr.hidden=!CT.tgt&&!CT.vo;hp.hidden=!c.bkr}
+  $('#ct-bkr').checked=c.bkr;$('#ct-bkp').checked=c.bkp;$('#ct-voice').hidden=!CT.vo;$('#ct-voice').textContent=CT.on==='vo'?'Arrêter':'Réécouter ma voix';
+  $('#ct-hear').hidden=!CT.tgt;$('#ct-hear').textContent=CT.on==='ph'?'Arrêter':app?'Écouter la phrase':'Réécouter à la guitare';$('#ct-hear').classList.toggle('p',app);
   $('#ct-rec').textContent=CT.rec?'J\'ai fini':app?'Vérifier ma voix':CT.tgt?'Chanter une autre phrase':'Enregistrer ma voix';$('#ct-rec').classList.toggle('p',!app);$('#ct-recs').hidden=!CT.rec;
   $('#ct-mb').textContent=CT.msg.b||'';$('#ct-shape').innerHTML=CT.tgt?ctShape():'';
   $('#ct-mic').textContent=G.on?'Le micro écoute':'Activer le micro';$('#ct-mic').disabled=G.on;$('#ct-mic').hidden=!CT.tgt;$('#ct-show').hidden=!CT.tgt;$('#ct-show').textContent=CT.show?'Cacher la réponse':'Montrer la réponse';$('#ct-got').hidden=CT.ok;
@@ -3113,9 +3141,11 @@ $('#ct-nk').addEventListener('click',e=>{const b=e.target.closest('.c');if(b)pla
 $('#ct-mode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)setCt({mode:b.dataset.m})});
 $('#ct-root').onchange=e=>setCt({root:+e.target.value});$('#ct-sc').onchange=e=>setCt({id:e.target.value,pr:cts().pr===-1?-1:0});$('#ct-lv').onchange=e=>setCt({lv:+e.target.value});
 /* the loop and the tempo do not erase the phrase that was sung */
-$('#ct-pr').onchange=e=>{ctStop();CT.sg=null;CT.bx=null;P.set.ct.pr=+e.target.value;save();if(cts().mode==='app')ctNew();drawCt()};$('#ct-bpm').onchange=e=>{P.set.ct.bpm=+e.target.value;save()};$('#ct-own').oninput=e=>{ctStop();CT.sg=null;CT.bx=null;P.set.ct.own=e.target.value.slice(0,80);save();if(cts().mode==='app')ctNew();drawCt()};
+$('#ct-pr').onchange=e=>{ctStop();CT.sg=null;CT.bx=null;P.set.ct.pr=+e.target.value;save();if(cts().mode==='app')ctNew();drawCt()};$('#ct-bpm').onchange=e=>{if(CT.on&&CT.on!=='bk'&&CT.on!=='alt'){ctStop();drawCt()}P.set.ct.bpm=+e.target.value;save()};$('#ct-own').oninput=e=>{ctStop();CT.sg=null;CT.bx=null;P.set.ct.own=e.target.value.slice(0,80);save();if(cts().mode==='app')ctNew();drawCt()};
 $('#ct-loop').onclick=$('#ct-loop2').onclick=()=>ctLoop(false);$('#ct-alt').onclick=()=>ctLoop(true);$('#ct-rec').onclick=ctRec;$('#ct-new').onclick=()=>{ctNew();drawCt();$('#ct-s2').scrollIntoView({behavior:'smooth',block:'center'});if(cts().mode==='app')ctPlay()};
-$('#ct-hear').onclick=()=>{if(CT.on==='ph'){ctStop();drawCt()}else ctPlay()};$('#ct-show').onclick=()=>{CT.show=!CT.show;drawCt()};$('#ct-got').onclick=()=>{CT.er=0;ctWin()};
+$('#ct-hear').onclick=()=>{if(CT.on==='ph'){ctStop();drawCt()}else ctPlay()};$('#ct-voice').onclick=()=>{if(CT.on==='vo'){ctStop();drawCt()}else ctPlay(true)};
+$('#ct-bkr').onchange=e=>{if(CT.rec)ctStop();P.set.ct.bkr=e.target.checked;save();drawCt()};$('#ct-bkp').onchange=e=>{const on=CT.on;P.set.ct.bkp=e.target.checked;save();if(on==='ph'||on==='vo')ctPlay(on==='vo');else drawCt()};
+$('#ct-show').onclick=()=>{CT.show=!CT.show;drawCt()};$('#ct-got').onclick=()=>{CT.er=0;ctWin()};
 $('#ct-mic').onclick=async()=>{ctStop();if(!G.on)await gStart('#ct-err');drawCt()};
 
 /* ---------- tools: tuner ---------- */
