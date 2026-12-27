@@ -496,7 +496,7 @@ input[type=range]{accent-color:var(--acc);width:min(220px,100%)}
 .sh-trk{display:block;height:8px;margin:10px 0 14px;border-radius:4px;background:#2a2c32;overflow:hidden}.sh-trk i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s var(--ease)}
 .sh-log{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.sh-log:empty{display:none}
 .sh-log span{display:grid;justify-items:center;padding:6px 10px;border-radius:6px;background:var(--pan2);font-size:12px;color:var(--mut)}.sh-log b{font:800 18px/1.1 var(--disp);color:var(--ink)}
-.sh-zh{margin:4px 0 6px}.sh-zn span{min-width:84px}.sh-zn span.on{box-shadow:inset 0 0 0 1px var(--acc)}.sh-zn span.on b{color:var(--acc)}
+.sh-cp{margin:14px 0 0}.sh-cp button{display:grid;line-height:1.2;text-align:left}.sh-cp small{font-size:13px;font-weight:500;opacity:.8}#sh-ci{margin:8px 0 12px}.sh-zh{margin:4px 0 6px}.sh-zn span{min-width:84px}.sh-zn span.on{box-shadow:inset 0 0 0 1px var(--acc)}.sh-zn span.on b{color:var(--acc)}
 .sh-za{margin:0 0 12px;max-width:56ch}.sh-za:empty{display:none}
 .sh-msg{min-height:1.4em;margin-top:12px;font-weight:600;color:var(--ok)}
 .sh-m h2{margin-bottom:6px}
@@ -1074,6 +1074,7 @@ button.nn-row:hover{border-color:var(--mut)}
       <label class="row" style="gap:8px">Gamme <select class="s" id="sh-sc"></select></label>
       <label class="row" style="gap:8px">Tonalité <select class="s" id="sh-key"></select></label>
       <label class="row" style="gap:8px">Position <select class="s" id="sh-pos"></select></label>
+      <label class="row" style="gap:8px">Parcours <select class="s" id="sh-cl"><option value="0">Une seule position</option><option value="2">Escalade : 2 positions</option><option value="3">Escalade : 3 positions</option><option value="9">Escalade : tout le manche</option></select></label>
       <label class="row" style="gap:8px">Sens <select class="s" id="sh-dir"><option value="d">Descendant</option><option value="u">Montant</option><option value="du">Descendant puis montant</option></select></label>
       <p class="hint" id="sh-vi" style="flex-basis:100%;margin:0"></p>
     </div>
@@ -1083,6 +1084,7 @@ button.nn-row:hover{border-color:var(--mut)}
       <p class="hint" id="sh-fi" style="flex-basis:100%;margin:0"></p>
     </div>
     <div class="row sh-act"><button class="btn p" type="button" id="sh-play">Écouter</button><button class="btn" type="button" id="sh-met">Métronome</button><label class="row" style="gap:8px">Répéter <select class="s" id="sh-rep"><option value="0">En continu</option><option value="1">1 fois</option><option value="2">2 fois</option><option value="4">4 fois</option><option value="8">8 fois</option><option value="16">16 fois</option></select></label><label class="row" style="gap:8px">Départ <select class="s cd-s" aria-label="Délai avant le départ"><option value="0">Immédiat</option><option value="3">Dans 3 s</option><option value="5">Dans 5 s</option><option value="10">Dans 10 s</option></select></label><span class="mut" id="sh-cnt" aria-live="polite"></span></div>
+    <div id="sh-cw" hidden><div class="seg sh-cp" id="sh-cp" role="group" aria-label="Étapes de l'escalade"></div><p class="hint" id="sh-ci"></p></div>
     <div class="scroll"><div id="sh-tabs"></div></div>
     <p class="hint">Tablature : la ligne du haut est la corde de Mi aigu. ↓ coup de médiator vers le bas, ↑ vers le haut, h hammer-on, p pull-off. Un trait plus clair marque chaque temps.</p>
     <section class="gx" aria-labelledby="gx-h">
@@ -2640,7 +2642,7 @@ const SR={play:null,run:null,cur:null,src:[]};
 const spellX=(root,i,sc)=>spell(root,i,{iv:sc.iv,deg:{1:1,8:5,...(sc.deg||{})}});
 const labX=(i,sc)=>(sc.lab&&sc.lab[i])||SLAB[i];
 const nbOf=sc=>sc.iv.filter(i=>i!==sc.blue).length;
-function scSeq(){const c=scs(),sc=scOf(c.id);if(c.box<0)return [];const seen=new Set(),up=[];
+function scSeq(){const c=scs(),sc=scOf(c.id);if(c.box<0){const B=Array.from({length:nbOf(sc)},(_,i)=>boxOf(c.root,sc,i)).filter(b=>b.length&&b.every(q=>q.f>=0&&q.f<=15)).map(b=>{const z=new Set();return b.sort((p,q)=>p.m-q.m||q.s-p.s).filter(q=>!z.has(q.m)&&z.add(q.m))}).sort((p,q)=>p[0].m-q[0].m),r=B.flatMap((b,i)=>i%2?b.slice().reverse():b);return c.ud?r.concat(r.slice(0,-1).reverse()):r}const seen=new Set(),up=[];
   for(const p of boxOf(c.root,sc,c.box).sort((a,b)=>a.m-b.m||b.s-a.s))if(!seen.has(p.m)){seen.add(p.m);up.push(p)}
   return c.ud?up.concat(up.slice(0,-1).reverse()):up}
 
@@ -2654,10 +2656,10 @@ function drawSc(){const c=scs(),sc=scOf(c.id),root=c.root,nb=nbOf(sc);if(c.box>=
   $('#sc-lab').value=c.lab;$('#sc-spd').value=c.spd;$('#sc-ud').checked=c.ud;
   {const nk=sc.nk?'la note qui fait tout ici : '+sc.nk[0].map(i=>'<i>'+spellX(root,i,sc)+'</i> ('+labX(i,sc)+')').join(' et ')+'. '+sc.nk[1].charAt(0).toUpperCase()+sc.nk[1].slice(1):'';
   $('#sc-doc').innerHTML='<b>Le son</b><p>'+sc.c+'</p><b>Styles</b><p>'+sc.s+(sc.gt?' Pour l\'entendre : '+sc.gt:'')+'</p><b>Sur quels accords</b><p>'+sc.u+'</p>'+(sc.av?'<b>À éviter</b><p class="av">'+sc.av+'</p>':'')+(nk?'<b>Pour bien sonner</b><p>'+nk.charAt(0).toUpperCase()+nk.slice(1)+'</p>':'')+'<b>Astuce</b><p>'+sc.t+'</p>'+(sc.br?'<b>Pont</b><p>'+sc.br+'</p>':'');drawScCtx()}
-  const off=c.box<0;$('#sc-play').disabled=off;$('#sc-mic').disabled=off;
+  const off=c.box<0;
   $('#sc-play').textContent=SR.play?'Arrêter':'Écouter';$('#sc-mic').textContent=SR.run?'Arrêter':'Jouer avec le micro';
   const best=P.gt.scb[root+'-'+sc.id+'-'+c.box+(c.ud?'-ud':'')];
-  $('#sc-bh').textContent=off?'Choisis une position pour l\'écouter ou la jouer avec le micro.':'Fondamentale en rouge'+(sc.blue!=null?', note bleue en violet':'')+'. Joue de la corde grave à la corde aiguë'+(c.ud?', puis redescends':'')+'.'+(best?' Ton record sans faute : '+fmt(best)+'.':'');
+  $('#sc-bh').textContent=off?'Escalade du manche : tu montes dans la position la plus grave, tu redescends dans la suivante, et ainsi de suite jusqu\'en haut'+(c.ud?', puis tu reviens par le même chemin':'')+'.'+(best?' Ton record sans faute : '+fmt(best)+'.':''):'Fondamentale en rouge'+(sc.blue!=null?', note bleue en violet':'')+'. Joue de la corde grave à la corde aiguë'+(c.ud?', puis redescends':'')+'.'+(best?' Ton record sans faute : '+fmt(best)+'.':'');
   drawPh();drawScBoard()}
 function drawScBoard(){const c=scs(),sc=scOf(c.id),root=c.root,bx=c.box>=0?boxOf(root,sc,c.box):null,inB=new Set(bx?bx.map(p=>p.s+'-'+p.f):[]);
   const run=SR.run,seq=run?run.seq:null,exp=run&&run.i<seq.length?seq[run.i]:null,cur=SR.cur;
@@ -2680,7 +2682,7 @@ function scRunStop(){SR.run=null;const r=$('#sc-run');if(r)r.hidden=true}
 function scFb(t,cls){const r=$('#sc-run');r.hidden=false;const e=$('#sc-fb');e.textContent=t;e.className=cls||'';const R=SR.run;$('#sc-p').style.width=R?(R.i/R.seq.length*100).toFixed(1)+'%':'100%'}
 function scHeard(m){const R=SR.run;if(!R)return;const e=R.seq[R.i];if(!e)return;const now=performance.now();
   if(mEq(m,e.m)){if(!R.i)R.t0=now;R.done.add(e.s+'-'+e.f);R.bad=null;R.i++;
-    if(R.i>=R.seq.length){const c=scs(),sc=scOf(c.id),ms=now-R.t0,key=c.root+'-'+sc.id+'-'+c.box+(c.ud?'-ud':''),best=P.gt.scb[key];let msg='Position jouée en '+fmt(ms)+(R.errs?', avec '+R.errs+' erreur'+(R.errs>1?'s':'')+'.':', sans faute.');
+    if(R.i>=R.seq.length){const c=scs(),sc=scOf(c.id),ms=now-R.t0,key=c.root+'-'+sc.id+'-'+c.box+(c.ud?'-ud':''),best=P.gt.scb[key];let msg=(c.box<0?'Manche parcouru en ':'Position jouée en ')+fmt(ms)+(R.errs?', avec '+R.errs+' erreur'+(R.errs>1?'s':'')+'.':', sans faute.');
       if(!R.errs&&(!best||ms<best)){P.gt.scb[key]=Math.round(ms);save();msg+=best?' Nouveau record !':' Premier record.'}else if(best)msg+=' Record : '+fmt(best)+'.';
       SR.run=null;scFb(msg,R.errs?'':'ok');$('#sc-p').style.width='100%';drawSc();return}
     const n=R.seq[R.i];scFb('Juste. Suivante : '+nm(n.m%12)+', corde '+(n.s+1)+', case '+n.f+'.','ok')}
@@ -3236,10 +3238,10 @@ const SHX=[
   h:['Trois notes par corde : une corde commence par un coup vers le bas, la suivante par un coup vers le haut.','Après la dernière note d\'une corde, laisse le médiator sortir un peu du plan des cordes : il passe au-dessus de la corde suivante au lieu de l\'accrocher.','Accentue la première note de chaque groupe de 6 pour garder le repère du temps.']},
  {id:'penta6',t:'Picking alterné',n:'Cascades de 6 : toutes les positions',sub:6,a:60,z:130,get ev(){return cascEv(6,0,'penta6')},var:1,
   g:'Le grand classique du rock : une cascade qui sonne très vite sans être très difficile. Choisis la gamme, la tonalité et la position.',
-  h:['Pentatoniques : deux notes par corde, chaque corde commence par un coup vers le bas. Gammes à 7 notes : trois notes par corde, le sens du médiator change à chaque corde.','Chaque groupe de 6 tient sur un temps et repart une corde plus loin (pentatonique) ou deux cordes plus loin (gammes à 7 notes).','Fais les positions dans l\'ordre, 1 puis 2, 3…, au même tempo : c\'est le meilleur moyen de relier tout le manche.','Quand une position est propre en descendant, passe en « Descendant puis montant ».']},
+  h:['Pentatoniques : deux notes par corde, chaque corde commence par un coup vers le bas. Gammes à 7 notes : trois notes par corde, le sens du médiator change à chaque corde.','Chaque groupe de 6 tient sur un temps et repart une corde plus loin (pentatonique) ou deux cordes plus loin (gammes à 7 notes).','Fais les positions dans l\'ordre, 1 puis 2, 3…, au même tempo : c\'est le meilleur moyen de relier tout le manche.','Quand une position est propre en descendant, passe en « Descendant puis montant ».','Étape suivante : « Parcours », avec l\'escalade sur 2 positions, puis 3, puis tout le manche. Baisse le tempo d\'une dizaine de bpm au début : le passage d\'une position à l\'autre est le vrai exercice.']},
  {id:'scale4',t:'Gammes rapides',n:'Gamme en groupes de 4 : toutes les positions',sub:4,a:60,z:140,get ev(){return cascEv(4,1,'scale4')},var:1,
   g:'Courir dans une gamme sans réfléchir : la base des traits rapides. Choisis la gamme, la tonalité et la position.',
-  h:['Séquence 1-2-3-4, 2-3-4-5, 3-4-5-6… : chaque groupe repart de la note suivante de la gamme.','Avec trois notes par corde, le sens du médiator change à chaque corde : c\'est voulu.','Compte les groupes de 4 dans ta tête pour ne pas te perdre.','Quand c\'est propre, fais la séquence en descendant.']},
+  h:['Séquence 1-2-3-4, 2-3-4-5, 3-4-5-6… : chaque groupe repart de la note suivante de la gamme.','Avec trois notes par corde, le sens du médiator change à chaque corde : c\'est voulu.','Compte les groupes de 4 dans ta tête pour ne pas te perdre.','Quand c\'est propre, fais la séquence en descendant.','Ensuite, choisis une escalade dans « Parcours » : la main relie les positions en glissant sur une seule corde. Regarde la case d\'arrivée avant de bouger.']},
  {id:'trem',t:'Trémolo',n:'Trémolo picking',sub:4,a:80,z:180,ev:[10,8,6,5].flatMap(f=>Array(8).fill([B_,f])),
   g:'Un picking très rapide sur une seule corde : endurance et régularité.',
   h:['Le mouvement vient du poignet, pas du bras ; le médiator ne fait que frôler la corde.','Volume égal entre coups vers le bas et vers le haut.','Si l\'avant-bras se crispe, arrête dix secondes et secoue la main : la tension est l\'ennemie de la vitesse.']},
@@ -3291,14 +3293,14 @@ function shWalk(x){const a=shStart(x),r=[];if(a<12){for(let i=a;i<=12;i++)r.push
 const shWalkOn=x=>!!(x.walk&&P.set.shx.walk);
 const ZN=[['g','Grave','cases 1 à 4','le grave','dans le grave'],['m','Milieu','cases 5 à 9','le milieu','au milieu'],['a','Aigu','cases 10 et plus','l\'aigu','dans l\'aigu']];
 const znF=f=>f<=4?'g':f<=9?'m':'a',znOf=E=>znF(Math.min(...E.filter(Boolean).map(e=>e[1]))),znN=k=>ZN.find(z=>z[0]===k);
-const shZk=x=>shWalkOn(x)?[...new Set(shWalk(x).map(a=>znOf(shEv(x,a))))]:[znOf(x.ev)];
+const shZk=x=>shWalkOn(x)?[...new Set(shWalk(x).map(a=>znOf(shEv(x,a))))]:shClimb(x)?[...new Set(shClimb(x).map(o=>znF(o.lo)))]:[znOf(x.ev)];
 function shZ(x,st){if(!st.z){st.z={};if(st.best)st.z[znOf(x.ev)]=st.best}return st.z}
 function drawShFx(x){const v=$('#sh-fx');v.hidden=!!x.var;if(x.var)return;const a=shStart(x),mx=20-(x.f1-x.f0);
   $('#sh-f0').innerHTML=Array.from({length:mx},(_,i)=>'<option value="'+(i+1)+'"'+(i+1===a?' selected':'')+'>Case '+(i+1)+(i+1===x.f0?' (conseillée)':'')+'</option>').join('');
   $('#sh-wl').hidden=!x.walk;$('#sh-walk').checked=!!P.set.shx.walk;
   const E=x.ev,fs=E.filter(Boolean).map(e=>e[1]),z=znN(znOf(E));
   $('#sh-fi').textContent=(x.ar!=null?'Arpège de '+nm(((x.ar+a-x.f0)%12+12)%12)+' mineur, ':'')+'cases '+Math.min(...fs)+' à '+Math.max(...fs)+' : '+z[4]+' du manche ('+z[2]+').'+(shWalkOn(x)?' En promenade, la forme monte d\'une case à chaque passage jusqu\'à la case 12, puis redescend.':'')}
-function drawShZn(x,st){const z=shZ(x,st),cz=shWalkOn(x)?null:znOf(x.ev);
+function drawShZn(x,st){const z=shZ(x,st),cz=shWalkOn(x)||shClimb(x)?null:znOf(x.ev);
   $('#sh-zn').innerHTML=ZN.map(([k,n,r])=>'<span'+(k===cz?' class="on"':'')+' title="'+r+'"><b>'+(z[k]||'–')+'</b>'+n+'</span>').join('');
   const got=ZN.filter(q=>z[q[0]]),miss=ZN.filter(q=>!z[q[0]]).map(q=>q[3]);let t='';
   if(got.length===1)t='Joue aussi cet exercice dans une autre zone ('+(x.var?'change de position ou de tonalité':'change la case de départ')+') : la comparaison montre où ta main est le moins à l\'aise.';
@@ -3317,15 +3319,31 @@ const shc=id=>P.set.shv[id||P.set.shx.id]||P.set.shc;
 function cascBox(root,sc,n){const iv=sc.iv,pcs=new Set(iv.map(i=>(root+i)%12));let lo=(root+8)%12+iv[n%iv.length];if(lo>12)lo-=12;
   const mk=base=>{const seq=[];for(let m=base;seq.length<6*sc.k;m++)if(pcs.has(m%12))seq.push(m);const out=[];let i=0;for(let s=5;s>=0;s--)for(let j=0;j<sc.k;j++){const m=seq[i++];out.push({s,f:m-MIDI[s],m})}return out};
   let b=mk(40+lo);if(Math.max(...b.map(x=>x.f))>20||b.some(x=>x.f<0))b=mk(40+lo-12);if(b.some(x=>x.f<0))b=mk(40+lo);return b}
-function cascEv(size,step,id){const c=shc(id),sc=SCL[c.sc]||SCL.pmin,bx=cascBox(c.key,sc,c.pos).map(x=>[x.s,x.f]),k=sc.k,N=bx.length,sz=size||6,st=step||k,run=seq=>{const r=[];for(let i=0;i+sz<=N;i+=st)r.push(...seq.slice(i,i+sz));return r};
-  const down=bx.slice().reverse();return c.dir==='u'?run(bx):c.dir==='du'?run(down).concat(run(bx)):run(down)}
+function cascRun(box,sc,dir,size,step){const bx=box.map(x=>[x.s,x.f]),k=sc.k,N=bx.length,sz=size||6,st=step||k,run=seq=>{const r=[];for(let i=0;i+sz<=N;i+=st)r.push(...seq.slice(i,i+sz));return r};
+  const down=bx.slice().reverse();return dir==='u'?run(bx):dir==='du'?run(down).concat(run(bx)):run(down)}
+/* climbing the neck: one position after the other, there and back. Zigzag directions keep every shift on a single string */
+const SHK={i:0};
+function shPath(id){const c=shc(id),n=+c.cl||0;if(!n)return null;const sc=SCL[c.sc]||SCL.pmin,mn=b=>Math.min(...b.map(q=>q.f)),mx=b=>Math.max(...b.map(q=>q.f));
+  const all=sc.iv.map((_,i)=>({i,b:cascBox(c.key,sc,i)})).filter(o=>mn(o.b)>=0&&mx(o.b)<=20).sort((p,q)=>p.b[0].m-q.b[0].m),L=all.length,at=Math.max(0,all.findIndex(o=>o.i===c.pos));
+  const up=n>=L?all:at+n<=L?all.slice(at,at+n):all.slice(at-n+1<0?0:at-n+1,at+1).reverse();if(up.length<2)return null;
+  return up.concat(up.slice(1,-1).reverse()).map((o,j)=>({i:o.i,b:o.b,lo:mn(o.b),hi:mx(o.b),dir:c.dir==='du'?'du':(c.dir==='u')===(j%2===0)?'u':'d'}))}
+const shClimb=x=>x.var?shPath(x.id):null;
+function cascEv(size,step,id,j){const c=shc(id),sc=SCL[c.sc]||SCL.pmin,w=shPath(id);if(w){const o=w[(j==null?SHK.i:j)%w.length];return cascRun(o.b,sc,o.dir,size,step)}
+  return cascRun(cascBox(c.key,sc,c.pos),sc,c.dir,size,step)}
+const shStepEv=(x,j)=>cascEv(x.sub,x.id==='scale4'?1:0,x.id,j);
+function drawShCl(x){const w=shClimb(x);$('#sh-cw').hidden=!w;if(!w)return;SHK.i%=w.length;const o=w[SHK.i],n=w[(SHK.i+1)%w.length],E=shStepEv(x,SHK.i),F=shStepEv(x,SHK.i+1),a=E[E.length-1],b=F[0];
+  $('#sh-cp').innerHTML=w.map((q,j)=>'<button type="button" data-j="'+j+'" aria-pressed="'+(j===SHK.i)+'">Position '+(q.i+1)+'<small>cases '+q.lo+' à '+q.hi+'</small></button>').join('');
+  $('#sh-ci').textContent='Ici, '+(o.dir==='d'?'tu vas de l\'aigu vers le grave':o.dir==='u'?'tu vas du grave vers l\'aigu':'tu descends vers le grave, puis tu remontes vers l\'aigu')+'. Ensuite, position '+(n.i+1)+' : la main glisse de la case '+a[1]+' à la case '+b[1]+(a[0]===b[0]?' sur la corde de '+gxSn(a[0]):'')+'.'}
 function drawShVar(x){const v=$('#sh-var');v.hidden=!x.var;if(!x.var)return;const c=shc(),sc=SCL[c.sc]||SCL.pmin,np=sc.iv.length;if(c.pos>=np)c.pos=0;
   $('#sh-sc').innerHTML=CASC_SC.map(id=>'<option value="'+id+'"'+(id===c.sc?' selected':'')+'>'+SCL[id].n+'</option>').join('');
   $('#sh-key').innerHTML=Array.from({length:12},(_,r)=>'<option value="'+r+'"'+(r===c.key?' selected':'')+'>'+nm(r)+'</option>').join('');
   $('#sh-pos').innerHTML=Array.from({length:np},(_,i)=>'<option value="'+i+'"'+(i===c.pos?' selected':'')+'>Position '+(i+1)+'</option>').join('');
-  $('#sh-dir').value=c.dir;const bx=cascBox(c.key,sc,c.pos),fs=bx.map(b=>b.f);
+  const w=shPath();$('#sh-cl').value=c.cl||0;$('#sh-pos').disabled=+c.cl===9;
+  [['d','Descendant','Zigzag, départ en descendant'],['u','Montant','Zigzag, départ en montant'],['du','Descendant puis montant','Descendre puis monter, dans chaque position']].forEach(([v,p,z])=>{$('#sh-dir option[value="'+v+'"]').textContent=w?z:p});
+  $('#sh-dir').value=c.dir;if(w){const k=w.length/2+1;$('#sh-vi').textContent=sc.n+' de '+nm(c.key)+' : '+k+' positions reliées, cases '+Math.min(...w.map(o=>o.lo))+' à '+Math.max(...w.map(o=>o.hi))+', aller-retour'+(w[1].b[0].m<w[0].b[0].m?'. Cette position est tout en haut du manche : l\'escalade part donc vers le grave':'')+'.'+(c.dir==='du'?'':' En zigzag, tu descends dans une position et tu montes dans la suivante.');return}
+  const bx=cascBox(c.key,sc,c.pos),fs=bx.map(b=>b.f);
   $('#sh-vi').textContent=sc.n+' de '+nm(c.key)+', position '+(c.pos+1)+' sur '+np+' : cases '+Math.min(...fs)+' à '+Math.max(...fs)+', '+znN(znF(Math.min(...fs)))[4]+' du manche.'}
-const shVar=o=>{shStopPlay();Object.assign(shc(),o);save();drawShred()};
+const shVar=o=>{shStopPlay();SHK.i=0;Object.assign(shc(),o);save();drawShred()};
 const silence=L=>{for(const x of L){try{x.stop()}catch(e){}}L.length=0};
 const shOf=id=>SHX.find(x=>x.id===id)||SHX[0],shSt=x=>P.gt.sh[x.id]||(P.gt.sh[x.id]={bpm:x.a,best:0,log:{}});
 function picks(E){let d=true;return E.map(ev=>{if(!ev){d=true;return ''}const k=ev[2];if(k==='h'||k==='p'){d=true;return k}if(k==='d'){d=false;return '↓'}if(k==='u'){d=true;return '↑'}const r=d?'↓':'↑';d=!d;return r})}
@@ -3339,7 +3357,7 @@ function drawShred(){const c=P.set.shx,x=shOf(c.id),st=shSt(x);
   $('#sh-list').innerHTML=ts.map(t=>'<div class="tgp"><span class="gl">'+t+'</span><div class="seg">'+SHX.filter(y=>y.t===t).map(y=>'<button type="button" data-id="'+y.id+'" aria-pressed="'+(y.id===x.id)+'">'+y.n+'</button>').join('')+'</div></div>').join('');
   $('#sh-n').textContent=x.n;$('#sh-g').textContent=x.g;$('#sh-w').innerHTML=x.w?'<p><b>Ce que ça développe</b>'+x.w[0]+'</p><p><b>Sur le manche</b>'+x.w[1]+'</p>':'';
   $('#sh-meta').textContent=x.t+' · '+(x.sub===6?'6 notes par temps (sextolets)':x.sub===4?'4 notes par temps (doubles croches)':x.sub+' notes par temps')+' · départ conseillé '+x.a+' bpm, objectif '+x.z+' bpm';
-  drawShVar(x);drawShFx(x);$('#sh-tabs').innerHTML=tabOf(x);
+  drawShVar(x);drawShFx(x);drawShCl(x);$('#sh-tabs').innerHTML=tabOf(x);
   $('#sh-h').innerHTML=x.h.map(t=>'<li>'+t+'</li>').join('');
   $('#sh-bpm').textContent=st.bpm;$('#sh-rep').value=c.rep;
   $('#sh-play').textContent=SHP.tm.length?'Arrêter':'Écouter';$('#sh-met').textContent=M.on?'Couper le métronome':'Métronome';
@@ -3435,22 +3453,23 @@ $('#gx-go').onclick=()=>{if(GX.mode==='play'){gxStop();gxDraw(GX.k,0);gxSay(GX.k
 $('#gx-pv').onclick=()=>gxStep(-1);$('#gx-nx').onclick=()=>gxStep(1);
 $('#gx-sp').onchange=e=>{P.set.shx.gs=+e.target.value;save();if(GX.mode==='play'){GX.dt=gxDt();GX.t=performance.now();if(GX.dt<350)gxSay(0,true)}};
 function shStopPlay(){if(GX.mode)gxStop();SHP.tm.forEach(clearTimeout);SHP.tm=[];if($('#sh-cnt'))$('#sh-cnt').textContent='';silence(SHP.src);SHP.col=-1;$$('#sh-tabs .sh-c.now').forEach(c=>c.classList.remove('now'))}
-function shPlay(){if(SHP.tm.length){shStopPlay();drawShred();return}if(GX.mode)gxStop();soloOnly('sh');const x=shOf(P.set.shx.id),st=shSt(x),a=ac(),dt=60/st.bpm/x.sub,t0=a.currentTime+.1,L=x.ev.length,wk=shWalkOn(x)?shWalk(x):null;
+function shPlay(){if(SHP.tm.length){shStopPlay();drawShred();return}if(GX.mode)gxStop();soloOnly('sh');const x=shOf(P.set.shx.id),st=shSt(x),a=ac(),dt=60/st.bpm/x.sub,t0=a.currentTime+.1,L=x.ev.length,wk=shWalkOn(x)?shWalk(x):null,cl=shClimb(x),j0=cl?SHK.i%cl.length:0;
   const run=(off,E)=>{E.forEach((ev,k)=>{if(ev)SHP.src.push(pluck(MIDI[ev[0]]+ev[1],t0+off+k*dt,ev[2]==='h'||ev[2]==='p'?.28:.4,dt*1.3));
       SHP.tm.push(setTimeout(()=>{SHP.col=k;gxFollow(x,E,k,dt);$$('#sh-tabs .sh-c').forEach(c=>c.classList.toggle('now',+c.dataset.k===k))},Math.max(0,(t0+off+k*dt-a.currentTime)*1000)))})};
-  const reps=+P.set.shx.rep||0,per=wk?wk.length:1,total=reps*per,len=L*dt,cnt=$('#sh-cnt');
-  const pass=i=>{if(i)SHP.tm=SHP.tm.slice(-L-6),SHP.src=SHP.src.slice(-L-4);const off=t0+i*len-a.currentTime,E=wk?shEv(x,wk[i%per]):x.ev;run(i*len,E);
-    const lab=wk?'Cases '+wk[i%per]+' à '+(wk[i%per]+x.f1-x.f0)+(reps?' · aller-retour '+(Math.floor(i/per)+1)+' sur '+reps:''):reps===1?'':'Passage '+(i+1)+(reps?' sur '+reps:'');
-    if(wk)SHP.tm.push(setTimeout(()=>{$('#sh-tabs').innerHTML=tabOf(x,E);cnt.textContent=lab},Math.max(0,off*1000)));else cnt.textContent=lab;
+  const reps=+P.set.shx.rep||0,per=wk?wk.length:cl?cl.length:1,total=reps*per,len=L*dt,cnt=$('#sh-cnt');
+  const pass=i=>{if(i)SHP.tm=SHP.tm.slice(-L-6),SHP.src=SHP.src.slice(-L-4);const off=t0+i*len-a.currentTime,J=(j0+i)%per,E=wk?shEv(x,wk[i%per]):cl?shStepEv(x,J):x.ev;run(i*len,E);
+    const lab=wk?'Cases '+wk[i%per]+' à '+(wk[i%per]+x.f1-x.f0)+(reps?' · aller-retour '+(Math.floor(i/per)+1)+' sur '+reps:''):cl?'Position '+(cl[J].i+1)+(reps?' · aller-retour '+(Math.floor(i/per)+1)+' sur '+reps:''):reps===1?'':'Passage '+(i+1)+(reps?' sur '+reps:'');
+    if(wk||cl)SHP.tm.push(setTimeout(()=>{if(cl){SHK.i=J;drawShCl(x)}$('#sh-tabs').innerHTML=tabOf(x,E);cnt.textContent=lab},Math.max(0,off*1000)));else cnt.textContent=lab;
     if(!total||i+1<total)SHP.tm.push(setTimeout(()=>{if(SHP.tm.length)pass(i+1)},Math.max(0,(off+len-.25)*1000)));
-    else SHP.tm.push(setTimeout(()=>{SHP.tm=[];SHP.col=-1;gxStop();cnt.textContent='';drawShred()},(off+len+.3)*1000))};
-  pass(0);if(wk)$('#sh-play').textContent='Arrêter';else drawShred()}
+    else SHP.tm.push(setTimeout(()=>{SHP.tm=[];SHP.col=-1;SHK.i=j0;gxStop();cnt.textContent='';drawShred()},(off+len+.3)*1000))};
+  pass(0);if(wk||cl)$('#sh-play').textContent='Arrêter';else drawShred()}
 function shBpm(v){const x=shOf(P.set.shx.id),st=shSt(x);st.bpm=Math.max(30,Math.min(260,v));save();if(M.on){P.set.mt.bpm=st.bpm;drawMtVal()}if(SHP.tm.length){shStopPlay();shPlay()}else drawShred()}
-$('#sh-list').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;shStopPlay();P.set.shx.id=b.dataset.id;save();drawShred()});
+$('#sh-list').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;shStopPlay();SHK.i=0;P.set.shx.id=b.dataset.id;save();drawShred()});
 $('#sh-dn').onclick=()=>shBpm(shSt(shOf(P.set.shx.id)).bpm-2);$('#sh-up').onclick=()=>shBpm(shSt(shOf(P.set.shx.id)).bpm+2);
 $('#sh-play').onclick=shPlay;
 $('#sh-sc').onchange=e=>shVar({sc:e.target.value,pos:0});$('#sh-key').onchange=e=>shVar({key:+e.target.value});
-$('#sh-pos').onchange=e=>shVar({pos:+e.target.value});
+$('#sh-pos').onchange=e=>shVar({pos:+e.target.value});$('#sh-cl').onchange=e=>shVar({cl:+e.target.value});
+$('#sh-cp').onclick=e=>{const b=e.target.closest('[data-j]');if(!b)return;const on=SHP.tm.length;shStopPlay();SHK.i=+b.dataset.j;if(on)shPlay();else{drawShred();$('#sh-cp [data-j="'+SHK.i+'"]').focus()}};
 $('#sh-f0').onchange=e=>{shStopPlay();P.set.shf[P.set.shx.id]=+e.target.value;save();drawShred()};$('#sh-walk').onchange=e=>{shStopPlay();P.set.shx.walk=e.target.checked;save();drawShred()};$('#sh-dir').onchange=e=>shVar({dir:e.target.value});
 $('#sh-rep').onchange=e=>{P.set.shx.rep=+e.target.value;P.set.shx.loop=P.set.shx.rep!==1;save();if(SHP.tm.length){shStopPlay();shPlay()}};
 $('#sh-met').onclick=()=>{if(M.on){mtStop();drawShred();return}const st=shSt(shOf(P.set.shx.id));Object.assign(P.set.mt,{bpm:st.bpm,sig:4,subd:1});save();mtStart();drawShred()};
