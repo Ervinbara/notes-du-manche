@@ -4305,10 +4305,10 @@ const PGK={
 };
 const PG_GOALS={
  perso:{n:'Sur mesure',t:'Mon programme sur mesure',d:'Je choisis moi-même mes exercices et leur durée. Exemple : échauffement shred puis notes du manche.',mix:[],sty:['blues','rock','pop','funk']},
- parfait:{n:'Le programme complet',t:'Programme complet : vitesse, manche et accords',d:'3 séances courtes (matin, après-midi, soir), sans exercice répété dans la journée : ils changent d\'un jour à l\'autre. De l\'improvisation à chaque séance, et un morceau appris mesure par mesure.',fix:{min:60,ses:3},mix:[],sty:['rock','blues','funk','pop'],
+ parfait:{n:'Le programme complet',t:'Programme complet : vitesse, manche et accords',d:'3 séances courtes (matin, après-midi, soir), sans exercice répété dans la journée : ils changent d\'un jour à l\'autre. Du chant et de l\'improvisation pour l\'oreille, et un morceau appris mesure par mesure.',fix:{min:60,ses:3},mix:[],sty:['rock','blues','funk','pop'],
   /* session, block, minutes, exercise, [every n days, which one] */
   plan:[[0,'shred',3,'spider'],[0,'shred',3,'twostr',[2,0]],[0,'shred',3,'legato',[2,1]],[0,'notes',4,'',[2,0]],[0,'jouer',4,'',[2,1]],[0,'learn',8],[0,'impro',5,'cible'],
-        [1,'shred',3,'penta6',[2,0]],[1,'shred',3,'trem',[2,0]],[1,'shred',3,'scale4',[2,1]],[1,'shred',3,'skip',[2,1]],[1,'comp',4,'',[3,0]],[1,'scale',4,'',[3,1]],[1,'chords',4,'',[3,2]],[1,'learn',8],[1,'impro',5,'qr'],
+        [1,'shred',3,'penta6',[2,0]],[1,'shred',3,'trem',[2,0]],[1,'shred',3,'scale4',[2,1]],[1,'shred',3,'skip',[2,1]],[1,'comp',4,'',[3,0]],[1,'scale',4,'',[3,1]],[1,'chords',4,'',[3,2]],[1,'sing',4],[1,'learn',8],[1,'impro',5,'qr'],
         [2,'shred',3,'sweep3',[2,0]],[2,'shred',3,'burst',[2,0]],[2,'shred',3,'sweep5',[2,1]],[2,'shred',3,'trem',[2,1]],[2,'sing',4,'',[2,0]],[2,'song',4,'',[2,1]],[2,'learn',8],[2,'impro',5,'raf']]},
  manche:{n:'Connaître le manche par cœur',d:'Nommer et retrouver chaque note, partout, sans réfléchir.',mix:[['notes',.4],['jouer',.3],['scale',.2],['shred',.1]],sty:['blues','rock','pop']},
  impro:{n:'Improviser et jouer des solos',d:'Gammes, phrases, bends : un vocabulaire à placer sur une grille.',mix:[['shred',.15],['scale',.2],['sing',.15],['impro',.2],['song',.2],['jouer',.1]],sty:['blues','rock','bluesm','funk','pop']},
@@ -4382,6 +4382,7 @@ function pgRate(b,r){const t=today();if(b.k==='tune'||b.rt===t)return;b.rt=t;con
   else{const n=pgL(b).length,d0=b.d||0;let d=d0;if(r==='easy'){d++;b.ok=0}else if(r==='ok'){b.ok=(b.ok||0)+1;if(b.ok>=2){d++;b.ok=0}}else{d--;b.ok=0}
     d=Math.max(0,Math.min(n-1,d));b.d=d;
     msg=d>d0?'Niveau suivant débloqué : niveau '+(d+1)+' sur '+n+'.':d<d0?'On redescend d\'un cran : niveau '+(d+1)+' sur '+n+'.':r==='ok'&&d<n-1?'Encore une séance « Bien » et tu passes au niveau '+(d+2)+'.':d===n-1&&r!=='hard'?'Tu es au niveau maximum de ce bloc.':'Même niveau la prochaine fois.'}
+  if(b.k==='sing')p.blocks.forEach(x=>{if(x.k==='sing'){x.d=b.d;x.ok=b.ok}});
   b.msg=msg;save();return msg}
 function pgDone(id){const l=P.prog.log[today()]||[];return l.includes(id)}
 function pgMark(id,on){const d=today(),l=P.prog.log[d]||(P.prog.log[d]=[]);const i=l.indexOf(id);if(on&&i<0)l.push(id);if(!on&&i>=0)l.splice(i,1);save()}
@@ -4440,7 +4441,9 @@ $('#rp-ln').addEventListener('click',e=>{const f=e.target.closest('[data-lnp]'),
 /* the full programme created before « Chante, puis joue » existed gets it once, in the evening, within the same 30 minutes */
 function pgSing(){const p=P.prog;if(!p||p.goal!=='parfait'||p.sg)return;p.sg=1;if(!p.blocks.some(b=>b.k==='sing')){const E=p.blocks.filter(b=>b.s===2),j=E.find(b=>b.k==='jouer'),g=E.find(b=>b.k==='song'),c=E.find(b=>b.k==='scale');
   if(j&&j.min===5)j.min=3;if(g&&g.min===6)g.min=4;if(c&&c.min===3)c.min=2;const nb={id:pgId(),k:'sing',min:5,s:2,d:ST0.sing[p.lvl]||0},i=g?p.blocks.indexOf(g):p.blocks.length;p.blocks.splice(i,0,nb)}save()}
-function drawPg(){pgSing();const p=P.prog,w=!p||PG.wiz;$('#pg-wiz').hidden=!w;$('#pg-main').hidden=!!w;if(w){drawWiz();return}
+/* and once every afternoon, for programmes that only had it one evening out of two */
+function pgSing2(){const p=P.prog;if(!p||p.goal!=='parfait'||p.sg>=2)return;const o=p.blocks.find(b=>b.k==='sing');if(o&&!p.blocks.some(b=>b.k==='sing'&&b.s===1)){p.hist=pgHist(p);let i=p.blocks.findIndex(b=>b.s===1&&b.k==='learn');if(i<0)i=p.blocks.reduce((a,b,j)=>b.s<=1?j+1:a,0);p.blocks.splice(i,0,{id:pgId(),k:'sing',min:4,s:1,d:o.d||0,ok:o.ok||0})}p.sg=2;save()}
+function drawPg(){pgSing();pgSing2();const p=P.prog,w=!p||PG.wiz;$('#pg-wiz').hidden=!w;$('#pg-main').hidden=!!w;if(w){drawWiz();return}
   const G0=PG_GOALS[p.goal],day=pgDay();$('#pg-new').hidden=p.goal==='parfait'||!!P.set.pfHide;
   $('#pg-t').textContent=G0.t||G0.n;
   {const xp=p.xp||0,lv=1+Math.floor(xp/5),r=xp%5;$('#pg-xp').innerHTML='<b>Niveau '+lv+'</b><span class="pg-tr"><i style="width:'+(r*20)+'%"></i></span><span>'+r+' / 5 vers le niveau '+(lv+1)+'. Après chaque bloc, dis comment c\'était : « Bien » deux fois de suite fait monter l\'exercice d\'un niveau, « Trop facile » tout de suite.</span>'}
