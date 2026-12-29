@@ -622,7 +622,7 @@ body:has(.pg-bar:not([hidden])){padding-bottom:110px}
 .im-why{max-width:68ch;margin:8px 0 0}.im-how{max-width:68ch;margin:16px 0 28px;padding-left:22px;display:grid;gap:6px}.im-st .ph-bars{margin-bottom:14px}
 .im-cue{font:800 clamp(34px,6vw,60px)/1.1 var(--disp);color:var(--acc);margin:0;min-height:1.1em}.im-cue.me{color:var(--ok)}.im-sub{font-weight:600;font-size:18px;margin:6px 0 0;min-height:1.5em}
 .im-bt{display:flex;gap:10px;margin:14px 0 18px}.im-bt i{width:16px;height:16px;border-radius:50%;background:#3a3d44}.im-bt i.on{background:var(--acc)}
-.im-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 32px}.im-top>div:first-child{min-width:min(100%,300px)}.im-top .row{margin:0 0 18px}.im-ar{gap:12px 20px;margin:20px 0 0}.m.im-n{box-shadow:0 0 0 4px var(--ink)}#im-t{margin-top:14px}
+.im-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 32px}.im-top>div:first-child{min-width:min(100%,300px)}.im-top .row{margin:0 0 18px}.im-ar{gap:12px 20px;margin:20px 0 0}.m.im-n{box-shadow:0 0 0 4px var(--ink)}#im-t{margin-top:14px}.im-lx{margin:12px 0 0}.im-lx:empty{display:none}
 .ct-m{font-weight:600;min-height:1.5em;margin-top:12px}.ct-m.ok{color:var(--ok)}.ct-sh svg{width:100%;height:auto;display:block}
 .ct-st .row .ck{margin:0}.ct-st li>#ct-hp{margin-top:8px}.ct-live{display:inline-flex;align-items:center;gap:10px;font-weight:600}.ct-live[hidden]{display:none}.ct-live i{width:14px;height:14px;border-radius:50%;background:var(--ko);animation:ctb 1s infinite alternate}@keyframes ctb{to{opacity:.25}}
 .ct-cue{font:800 clamp(34px,6vw,60px)/1.1 var(--disp)!important;color:var(--acc);margin:14px 0}.ct-cue.pl{color:var(--ok)}
@@ -983,6 +983,7 @@ button.nn-row:hover{border-color:var(--mut)}
       <label class="row" style="gap:8px">Boucle <select class="s" id="im-pr"></select></label>
       <label class="row" style="gap:8px">Tempo <select class="s" id="im-bpm"></select></label>
       <label class="row" style="gap:8px" id="im-rnl">Rafale <select class="s" id="im-rn"><option value="8">8 notes</option><option value="16">16 notes</option></select></label>
+      <label class="row" style="gap:8px" id="im-qll">Questions <select class="s" id="im-ql"><option value="1">Simples</option><option value="2">Riches</option><option value="3">Virtuoses</option></select></label>
     </div>
   </div></div>
   <div class="band"><div class="in">
@@ -992,7 +993,7 @@ button.nn-row:hover{border-color:var(--mut)}
       <div class="row"><button class="btn p" type="button" id="im-go"></button><button class="btn" type="button" id="im-ex"></button><button class="btn" type="button" id="im-new"></button></div></div><p class="hint" id="im-err" aria-live="polite"></p></div>
     <div id="im-nb"><div class="scroll"><div id="im-nk"></div></div><p class="hint" id="im-lg"></p></div>
     <div class="row im-ar"><div class="seg" id="im-aid"><button type="button" data-a="full">Toute la gamme</button><button type="button" data-a="tgt">Notes à viser seulement</button><button type="button" data-a="ear">Sans le manche</button></div><label class="row" style="gap:8px" id="im-zl">Zone <select class="s" id="im-z"></select></label></div>
-    <div id="im-tb"><h3 class="ct-ah" id="im-th"></h3><p class="hint" id="im-tp"></p><button class="btn" type="button" id="im-show"></button><div class="scroll ph-t" id="im-t"></div></div>
+    <div id="im-tb"><h3 class="ct-ah" id="im-th"></h3><p class="hint" id="im-tp"></p><div class="row" style="gap:10px;margin-top:10px"><button class="btn" type="button" id="im-show"></button><button class="btn" type="button" id="im-slow"></button></div><div class="scroll ph-t" id="im-t"></div><ul class="im-how im-lx" id="im-lx"></ul></div>
     <h3 class="ct-ah">Les accords de la boucle</h3><p class="hint">Touche un diagramme pour l'entendre.</p><div class="ph-ch" id="im-dg"></div>
   </div></div>
 </section>
@@ -3198,14 +3199,52 @@ const IMM=[
  {k:'cible',n:'Vise la bonne note',h:'Vise la bonne note à chaque accord',w:'À quoi ça sert : quand tu te poses sur une note de l\'accord au moment où il change, tout ce que tu joues autour sonne voulu. C\'est la différence entre dérouler une gamme et faire un solo.',
   l:['Lance la boucle. Sur chaque accord, joue d\'abord une seule note : la jaune, sur le premier temps.','Quand ça tombe juste, ajoute deux ou trois notes de la gamme entre deux notes jaunes.','Deux temps avant le changement, la prochaine note à viser s\'entoure de pointillés : vas-y tranquillement.']},
  {k:'qr',n:'Question, réponse',h:'L\'app pose une question, tu réponds',w:'À quoi ça sert : tu apprends à écouter, à faire des phrases courtes et à laisser des silences. C\'est comme ça que les bluesmen improvisent.',
-  l:['Écoute la phrase de l\'app pendant deux mesures, sans jouer.','Réponds pendant les deux mesures suivantes. Reprends son rythme si rien ne te vient, avec d\'autres notes.','Finis ta réponse sur une note jaune. Chaque question passe deux fois, puis une autre arrive.']},
+  l:['Écoute la phrase de l\'app pendant deux mesures, sans jouer.','Réponds pendant les deux mesures suivantes. Pas besoin de tout refaire : attrape un détail, un bend ou un bout de rythme, et réponds avec.','Finis ta réponse sur une note jaune. Chaque question passe deux fois, puis une autre arrive.']},
  {k:'raf',n:'Chante, puis fonce',h:'Notes longues, puis une rafale',w:'À quoi ça sert : placer ta vitesse dans un vrai solo. Une rafale courte impressionne parce qu\'elle arrive après du calme et qu\'elle finit sur la bonne note.',
   l:['Pendant trois mesures, joue peu de notes, longues, avec du vibrato.','À la quatrième mesure, lance la rafale et pose-toi sur le premier accord, pile sur le temps.','Travaille d\'abord la rafale seule et lentement, avec la tablature. Ensuite, invente la tienne.']}];
 const imM=x=>IMM.find(m=>m.k===x)||IMM[0];
+/* questions: two-bar licks written by hand. Each note is "step:length:techniques": the step counts scale notes from the landing note (0), the length is in eighths
+   (T = triplet eighth). l = hammer-on or pull-off, / = slide, b = bend up to the note, br = bend and release, d = two strings together, ~ = vibrato.
+   A technique that the shape under the hand does not allow is simply picked. The two bars of a level can be swapped with one another. */
+const IMQ=[['-2 1,-1 1 l,0 2,r 1,1 1,0 1 l,-1 1,0 4 ~,r 4','0 2 ~,2 1,1 1 l,0 1,-1 1 l,-2 2,r 1,-1 1,0 3 ~,r 3','r 1,1 1,1 1,0 1 l,1 3 b~,r 1,0 1,-1 1 l,0 3 ~,r 3','-3 1,-2 1 l,-1 1,0 1 l,1 2 b,0 2,-1 1,-2 1 l,0 3 ~,r 3'],
+ ['1 2 b,1 1,2 1,1 .5,0 .5 l,-1 1,0 2 ~,r 1,-2 .5,-1 .5 l,0 .5,1 .5 l,0 3 ~,r 2','3 T,2 T l,1 T,2 T,1 T l,0 T,1 T,0 T l,-1 T,0 2 /~,r 1,-1 .5,0 .5 l,1 2 b,0 3 ~,r 1','0 1 d/,0 .5 d,r .5,0 1 d,1 1 l,0 2 ~,-1 1,-2 1 l,-1 .5,0 .5 l,1 1,-1 1,0 3 ~,r 2',
+  'r 1,2 3 br,1 1,0 1 l,-1 1,0 1,r 1,1 .5,0 .5 l,-1 1,-2 1 /,0 3 ~,r 1','-4 .5,-3 .5 l,-2 1,r 1,-3 .5,-2 .5 l,-1 1,r 2,-1 .5,0 .5 l,1 2 b,0 1,-1 1 l,0 3 ~,r 1','1 1 b,1 .5,1 .5,r 1,1 1 b,1 .5,0 .5 l,r 1,-1 1,-2 1 l,-1 1 /,0 1,1 1,0 3 ~,r 2'],
+ ['4 .5,3 .5 l,2 .5,3 .5,2 .5 l,1 .5,2 .5,1 .5 l,0 .5,1 .5,0 .5 l,-1 .5,0 2 ~,r 1,1 1 b,1 .5,2 .5,1 .5,-1 .5 l,0 3 ~,r 1','-4 .5,-3 .5 l,-2 .5,-1 .5 l,0 .5,1 .5 l,2 .5,3 .5 l,4 2 b~,2 T,1 T l,0 T,r 1,1 1,-1 1 l,0 3 ~,r 2','2 T,1 T l,0 T,2 T,1 T l,0 T,2 T,1 T l,0 T,2 2 b,1 1,0 1 l,-1 .5,0 .5 l,-1 .5,-2 .5 l,0 3 ~,r 1',
+  '3 2 b,3 .5,2 .5,1 1 l,2 2 br,1 .5,0 .5 l,-1 .5,0 .5 l,r 1,0 1 d,1 .5,0 .5 l,-1 1,0 3 ~,r 1','-3 .5,-2 .5 l,0 1,r .5,-2 .5,-1 .5 l,1 1.5 /,2 .5,3 .5 l,2 .5,1 .5 l,0 1,-1 1,1 2 b~,-1 .5,1 .5,0 3 ~,r 1']]
+ .map(L=>L.map(x=>{let t=0;const bars=[[],[]];for(const y of x.split(',')){const [a,b,c]=y.split(' '),d=b==='T'?2/3:+b;if(a!=='r')bars[t<7.99?0:1].push({o:+a,t:Math.round(t*6)/6,d,x:c||'',tr:b==='T'});t+=d}return bars}));
+const IMX={b:['Bend','pousse la corde jusqu\'à la hauteur de la case écrite après le b'],br:['Bend relâché','pousse la corde, puis redescends sans rejouer'],h:['Hammer-on','tape le doigt sur la case, sans médiator'],p:['Pull-off','retire le doigt en griffant la corde, sans médiator'],'/':['Slide','glisse jusqu\'à la case sans lâcher la corde'],d:['Double corde','joue les deux notes ensemble'],T:['Triolets','trois notes égales sur un temps'],S:['Doubles croches','quatre notes par temps'],'~':['Vibrato','fais onduler la note tenue']};
+function imLick(bars,A,B,e,t0){const pool=bars[0].pool,out=[];let sc=0;
+  for(const [h,b] of [[A[0],0],[B[1],1]])for(const n of h){const i=e+n.o,g=pool[i],q=out[out.length-1],K=bars[b],x=n.x;if(!g)return null;
+    const N={p:g,i,t:t0+n.t,d:n.d,b:b+t0/8,mk:'',vb:x.includes('~'),tr:n.tr,tm:g.m},pc=g.m%12,ct=K.cs.has(pc),tie=q&&q.mk!=='b'&&Math.abs(q.t+q.d-N.t)<.01&&q.p.s===g.s&&q.p.f!==g.f;
+    if(x.includes('l')){if(tie&&(g.f>q.p.f||g.f>0)&&Math.abs(g.f-q.p.f)<5){N.mk=g.f>q.p.f?'h':'p';sc+=.6}else sc-=.3}
+    if(x.includes('b')){const w=pool[i-1],df=w?g.m-w.m:9;if(df<3&&df>0&&w.s<3&&w.f>2){N.p=w;N.bd=df;N.mk=x.includes('r')?'br':'b';sc+=2}else{N.vb=true;sc-=1.5}}
+    if(x.includes('/')){if(tie&&Math.abs(g.f-q.p.f)<5&&g.f){N.mk='/';N.fr=q.p.f-g.f;sc+=1}else if(!tie&&g.f>2){N.mk='/';N.fr=-2;sc+=.8}}
+    if(x.includes('d')){const w=pool.filter(z=>z.s===g.s-1&&Math.abs(z.f-g.f)<3&&z.m-g.m>2&&z.m-g.m<8).sort((a,b)=>Math.abs(a.m-g.m-4.5)-Math.abs(b.m-g.m-4.5))[0];if(w){N.p2=w;sc+=1}else sc-=1}
+    if(n.t%4===0&&ct)sc+=.8;if(n.d>=2&&!ct)sc-=.8;if(n.d>=1&&K.blue!=null&&(pc-K.root+12)%12===K.blue)sc-=2;if(q&&Math.abs(q.tm-g.m)>7)sc-=1.5;
+    N.co=ct;out.push(N)}
+  return {ph:out,sc,A,B}}
+/* the best of many: two bars, a landing on the note to aim for, not the same lick as last time. like = the question that this phrase answers (same start) */
+function imAsk(bars,tg,t0,like,lv){const ql=lv||ims().ql||2,Q=IMQ[ql-1],pool=bars[0].pool;let L=pool.map((p,i)=>i).filter(i=>pool[i].m%12===tg);if(!L.length)L=pool.map((p,i)=>i).filter(i=>bars[1].cs.has(pool[i].m%12));let best=null,bs=-1e9;
+  for(const A of like?[like.A]:Q)for(const B of Q){const j=Math.random()*9;for(const e of L){const c=imLick(bars,A,B,e,t0);if(!c)continue;const v=c.sc+j+Math.random()*2-(!like&&IM.rc.includes(A)?4:0)-(IM.rc.includes(B)?2:0)-(like&&B===like.B?3:0);if(v>bs){bs=v;best=c}}}
+  if(!best&&ql>1)return imAsk(bars,tg,t0,null,ql-1);
+  if(best&&!like)IM.rc=[best.A,best.B,...IM.rc].slice(0,4);return best}
+function imNotes(L,ns,t0,e8){for(const n of ns){const t=t0+(n.t%8)*e8,d=n.d*e8*.97,soft=n.mk==='h'||n.mk==='p'||n.mk==='/'&&n.fr!==-2,x=pluck(n.p.m,t,soft?.36:n.p2?.4:.5,d),D=x.detune;L.push(x);if(n.p2)L.push(pluck(n.p2.m,t+.004,.36,d));
+  if(D&&n.mk==='/'){D.setValueAtTime(n.fr*100,t);D.linearRampToValueAtTime(0,t+Math.min(.1,d*.4))}
+  if(D&&n.bd){const c=n.bd*100,u=Math.min(.22,d*.4);D.setValueAtTime(0,t+.02);D.linearRampToValueAtTime(c,t+.02+u);if(n.mk==='br'){D.setValueAtTime(c,t+d*.58);D.linearRampToValueAtTime(0,t+d*.76)}}
+  if(n.vb||n.mk==='~')phVib(x,t,d,L)}}
+function imTech(ns){const S=new Set();for(const n of ns){if(n.mk)S.add(n.mk);if(n.p2)S.add('d');if(n.tr)S.add('T');if(n.d===.5)S.add('S');if(n.vb)S.add('~')}return Object.keys(IMX).filter(k=>S.has(k))}
+/* one column per note, as wide as the note is long */
+function imQTab(ns,names,lab){let h='';for(const b of [0,1]){const L=[];let t=b*8;const rest=to=>{while(to-t>.01){const d=Math.min(to-t,2-t%2);L.push({t,d});t+=d}};for(const n of ns.filter(n=>n.b===b)){rest(n.t);L.push(n);t=Math.round((n.t+n.d)*6)/6}rest(b*8+8);
+    const tx=n=>(n.mk==='h'||n.mk==='p'||n.mk==='/'?n.mk:'')+n.p.f+(n.bd?'b'+(n.p.f+n.bd):'')+(n.mk==='br'?'r'+n.p.f:'')+(n.vb?'~':''),ct=t=>{const x=t%2/2;return x<.01?t%8/2+1:Math.abs(x-.5)<.01?'et':Math.abs(x-.25)<.01?'e':Math.abs(x-.75)<.01?'a':x<.5?'tri':'let'};
+    h+='<div class="sh-tab" style="grid-template-columns:34px '+L.map(n=>'minmax('+(n.p?Math.max(34,12+tx(n).length*10):18)+'px,'+n.d.toFixed(2)+'fr)').join(' ')+'"><span class="sh-sl"><i></i>'+ALLS.map(s=>'<i>'+nm(OPEN[s])+'</i>').join('')+'<i></i><i></i></span>'+
+    L.map((n,k)=>'<span class="sh-c'+(!k?' pt-br':n.t%2<.01?' bt':'')+'"'+(n.p?' data-k="'+n.t+'"':'')+'><i class="pk pt-tp">'+(k?'':names[b])+'</i>'+ALLS.map(s=>'<i>'+(!n.p?'':n.p.s===s?tx(n):n.p2&&n.p2.s===s?n.p2.f:'')+'</i>').join('')+'<i class="pk pt-dg'+(n.co?' pt-co':'')+'">'+(n.p?lab(n):'')+'</i><i class="pk pt-ct">'+(n.p||n.t%2<.01?ct(n.t):'')+'</i></span>').join('')+'</div>'}return h}
+/* the question alone, without the chords, at 60 % of the tempo */
+function imSlow(){const same=IM.on==='qs';imStop();IM.msg='';if(!same){if(!P.set.snd)IM.msg='Le son est coupé : réactive-le en haut de la page.';else{soloOnly('im');IM.on='qs';const a=ac(),e8=30/(ims().bpm*.6),t0=a.currentTime+.2,ns=IM.ph.filter(n=>n.b<2),later=(g,t)=>IM.tm.push(setTimeout(g,Math.max(0,(t-a.currentTime)*1000)));
+    for(const b of [0,1])imNotes(IM.src,ns.filter(n=>n.b===b),t0+b*8*e8,e8);for(const n of ns)later(()=>{IM.cur=n;phMark('#im-t',n.t);imNeck()},t0+n.t*e8);const z=ns[ns.length-1];later(()=>{imStop();phMark('#im-t',-1);drawIm()},t0+(z.t+z.d)*e8+.1)}}drawIm()}
 /* levels: scale, loop, tempo, help on the neck, notes in the burst */
 const IML=[['pmin',1,60,'full',8],['pmin',0,60,'full',8],['pmin',2,65,'full',8],['pmaj',0,65,'full',8],['pmin',0,75,'tgt',8],['blues',1,70,'full',8],['aeo',0,75,'full',16],['dor',0,80,'full',16],['ion',1,80,'tgt',16],['harm',0,80,'full',16],['mixo',0,90,'tgt',16],['ion',2,100,'tgt',16]];
-P.set.im={m:'cible',root:9,id:'pmin',pr:1,bpm:60,aid:'full',rn:8,z:null,...(P.set.im||{})};
-const IM={on:'',t:0,bar:0,b:-1,k:0,cnt:0,iv:0,tm:[],src:[],ph:null,run:[],cur:null,sig:'',show:false,msg:'',vz:''};
+P.set.im={m:'cible',root:9,id:'pmin',pr:1,bpm:60,aid:'full',rn:8,ql:2,z:null,...(P.set.im||{})};
+const IM={on:'',t:0,bar:0,b:-1,k:0,cnt:0,iv:0,tm:[],src:[],ph:null,run:[],cur:null,sig:'',show:false,msg:'',vz:'',rc:[]};
 const ims=()=>P.set.im;
 const imPr=()=>{const L=SCP[ims().id].pr;return L[ims().pr]||L[0]};
 function imChs(){const o=ims(),sc=scOf(o.id);return imPr()[1].map(x=>({r:(o.root+x[0])%12,T:tById(x[1]),n:chIn(o.root,x,sc),x}))}
@@ -3216,6 +3255,7 @@ function imZs(){const o=ims();return ctZones({r:o.root,id:o.id})}
 function imZ(Z){const o=ims();const d=Z.find(z=>z.n===(o.id==='pmaj'||o.id==='bmaj'?4:0));return Z.find(z=>o.z!=null&&z.n===o.z)||(d&&d.a?d:Z.find(z=>z.a>0))||Z[0]}
 /* an example phrase; its first half is the question; with a burst that lands on its first note */
 function imNew(){const o=ims(),sc=scOf(o.id),Z=imZ(imZs()),C=imChs(),bars=imPr()[1].map(x=>phBar(o.root,sc,Z.b,x)),T=C.map(imTg),pool=bars[0].pool,N=pool.length,W=o.rn===16?7:8;let ph;
+  if(o.m==='qr'){const q=imAsk(bars.slice(0,2),T[1],0),a=q&&imAsk(bars.slice(2),T[3],16,q);if(a){IM.ph=[...q.ph,...a.ph];IM.run=[];return}}
   if(o.m!=='raf'){ph=phMake(bars,'chant',o.m==='cible'?{0:{a:T[0]},1:{a:T[1]},2:{a:T[2]},3:{a:T[3]}}:{1:{b:T[1]},3:{b:T[3]}});IM.ph=ph;IM.run=[];return}
   const ok=i=>i>=W||i+W<N;for(let z=0;z<6;z++){ph=phMake(bars,'chant',{0:{a:T[0]}});if(ok(ph[0].i))break}
   if(!ok(ph[0].i)){const c=pool.map((q,i)=>i).filter(i=>ok(i)&&bars[0].cs.has(pool[i].m%12));if(c.length)Object.assign(ph[0],{i:c[0],p:pool[c[0]]})}
@@ -3232,33 +3272,33 @@ function imTick(){const a=ac(),C=imChs(),o=ims(),f=RYF[(RYM[imPr()[0]]||['pop'])
     else{if(o.m==='qr'&&IM.on==='go'&&bar&&bar%8===0){imNew();later(()=>{IM.show=false;drawImTab()},w)}
       const c=C[b],ev=[];ryEv(ev,pickNear(c.r,c.T,mid),pat,IM.t,spb);ev.push({t:IM.t,m:36+c.r,v:.3,d:spb*1.8});ev.forEach(e=>IM.src.push(pluck(e.m,e.t,e.v,e.d,1)));
       for(let k=0;k<4;k++)later(()=>{IM.cnt=0;IM.b=b;IM.k=k;imNow()},w+k*spb*1000);
-      if(IM.on==='ex'||o.m==='qr'&&b<2){const ns=IM.ph.filter(n=>n.b===b);phNotes(IM.src,ns,IM.t,spb/2);for(const n of ns){const x=w+(n.t%8)*spb*500;later(()=>{IM.cur=n.p;phMark('#im-t',n.t);imNeck()},x+5);later(()=>{if(IM.cur===n.p){IM.cur=null;imNeck()}},x+n.d*spb*490)}}}
+      if(IM.on==='ex'||o.m==='qr'&&b<2){const ns=IM.ph.filter(n=>n.b===b);imNotes(IM.src,ns,IM.t,spb/2);for(const n of ns){const x=w+(n.t%8)*spb*500;later(()=>{IM.cur=n;phMark('#im-t',n.t);imNeck()},x+5);later(()=>{if(IM.cur===n){IM.cur=null;imNeck()}},x+n.d*spb*490)}}}
     IM.t+=4*spb;IM.bar++}
   if(IM.src.length>400)IM.src.splice(0,IM.src.length-260);if(IM.tm.length>160)IM.tm.splice(0,IM.tm.length-110)}
 /* what is on screen at this beat */
 function imNow(){$$('#im-bars span').forEach(e=>e.classList.toggle('on',!!IM.on&&!IM.cnt&&+e.dataset.b===IM.b));$$('#im-bt i').forEach((e,i)=>e.classList.toggle('on',!!IM.on&&i===IM.k));
   const o=ims(),C=imChs(),b=Math.max(0,IM.b),k=IM.k,T=C.map(imTg),ex=IM.on==='ex',nx=(b+1)%4;let c='',s='',me=false;
-  if(!IM.on){c='Prêt ?';s=''}else if(IM.cnt){c=String(IM.cnt);s=ex?'L\'exemple arrive':o.m==='qr'?'Écoute d\'abord la question':'Première note : '+imNm(T[0])}
+  if(!IM.on){c='Prêt ?';s=''}else if(IM.on==='qs'){c='Au ralenti';s='La question seule, à 60 % du tempo'}else if(IM.cnt){c=String(IM.cnt);s=ex?'L\'exemple arrive':o.m==='qr'?'Écoute d\'abord la question':'Première note : '+imNm(T[0])}
   else if(o.m==='cible'){const pre=k>1&&T[nx]!==T[b];c=pre?'Prépare '+imNm(T[nx]):imNm(T[b]);s=pre?'Accord suivant : '+C[nx].n:'sur l\'accord '+C[b].n;me=!pre}
   else if(o.m==='qr'){me=b>1;c=b<2?'Écoute':'Réponds';s=b<2?'Ne joue pas encore':'Finis sur '+imNm(T[3])}
   else{const r=b===3&&(o.rn===16||k>1);me=r;c=r?'Rafale !':b===3?'Prépare la rafale':'Notes longues';s=b===3?'Pose-toi sur '+imNm(T[0])+', avec '+C[0].n:'Vise '+imNm(T[b])+' sur l\'accord '+C[b].n}
   if(ex&&!IM.cnt)s='Exemple · '+s;$('#im-cue').textContent=c;$('#im-cue').classList.toggle('me',me);$('#im-sub').textContent=s||'La boucle commence après 4 clics.';imNeck()}
 function imNeck(){const o=ims(),el=$('#im-nk');if(o.aid==='ear'){el.innerHTML='';return}const sc=scOf(o.id),Z=imZ(imZs()),inB=new Set(Z.b.map(p=>p.s+'-'+p.f)),C=imChs(),b=Math.max(0,IM.b),T=C.map(imTg),cu=T[b],nx=IM.on&&!IM.cnt&&IM.k>1?T[(b+1)%4]:-1,q=IM.cur;
-  el.innerHTML=board((s,f)=>{const r={cls:f>=Z.a&&f<=Z.z?'ct-z':''},pc=pcOf(s,f),i=(pc-o.root+12)%12,now=q&&q.s===s&&q.f===f;if(!inB.has(s+'-'+f)||!sc.iv.includes(i))return r;if(o.aid==='tgt'&&pc!==cu&&pc!==nx&&!now)return r;
+  el.innerHTML=board((s,f)=>{const r={cls:f>=Z.a&&f<=Z.z?'ct-z':''},pc=pcOf(s,f),i=(pc-o.root+12)%12,now=q&&[q.p,q.p2].some(z=>z&&z.s===s&&z.f===f);if(!inB.has(s+'-'+f)||!sc.iv.includes(i))return r;if(o.aid==='tgt'&&pc!==cu&&pc!==nx&&!now)return r;
     const [bg,tx]=pc===cu?ROLE.t:i===0?ROLE.R:i===sc.blue?ROLE.x:['#f3ead8','#1d130e'];r.m='<span class="m cr'+(pc===nx&&pc!==cu?' pv':'')+(now?' im-n':'')+'" style="--rc:'+bg+';--rt:'+tx+'">'+spellX(o.root,i,sc)+'</span>';return r},15)}
 function drawImTab(){const o=ims(),sc=scOf(o.id),C=imChs(),lab=n=>labX((n.p.m-o.root+120)%12,sc);$('#im-tb').hidden=o.m==='cible';if(o.m==='cible'){$('#im-t').innerHTML='';return}
-  const qr=o.m==='qr',vis=!qr||IM.show;$('#im-th').textContent=qr?'La question':'Une rafale prête à jouer';$('#im-tp').textContent=qr?'Essaie d\'abord de la retrouver à l\'oreille.':'Médiator bas, haut, bas, haut, sans forcer. La dernière note tombe sur le premier temps de la boucle.';
-  $('#im-show').hidden=!qr;$('#im-show').textContent=IM.show?'Cacher la tablature':'Montrer la tablature';
-  if(!vis){$('#im-t').innerHTML='';return}if(qr){$('#im-t').innerHTML=phTab(IM.ph.filter(n=>n.b<2),C.map(c=>c.n),lab,16);return}
+  const qr=o.m==='qr',vis=!qr||IM.show;$('#im-th').textContent=qr?'La question':'Une rafale prête à jouer';$('#im-tp').textContent=qr?'Dans cette question : '+(imTech(IM.ph.filter(n=>n.b<2)).filter(k=>k!=='~').map(k=>IMX[k][0].toLowerCase()).join(', ')||'des notes simples')+'. Essaie d\'abord de la retrouver à l\'oreille.':'Médiator bas, haut, bas, haut, sans forcer. La dernière note tombe sur le premier temps de la boucle.';
+  $('#im-show').hidden=$('#im-slow').hidden=!qr;$('#im-slow').textContent=IM.on==='qs'?'Arrêter':'Question seule, au ralenti';$('#im-lx').innerHTML='';$('#im-show').textContent=IM.show?'Cacher la tablature':'Montrer la tablature';
+  if(!vis){$('#im-t').innerHTML='';return}if(qr){const ns=IM.ph.filter(n=>n.b<2);$('#im-t').innerHTML=imQTab(ns,C.map(c=>c.n),n=>labX(((n.tm||n.p.m)-o.root+120)%12,sc));$('#im-lx').innerHTML=imTech(ns).map(k=>'<li><b>'+IMX[k][0]+(k==='T'||k==='S'||k==='d'?'':' ('+(k==='br'?'b, r':k)+')')+'</b> : '+IMX[k][1]+'.</li>').join('');return}
   const L=[...IM.run,{...IM.ph[0],t:0}];$('#im-t').innerHTML='<div class="sh-tab" style="grid-template-columns:34px repeat('+L.length+',minmax(34px,56px))"><span class="sh-sl"><i></i>'+ALLS.map(s=>'<i>'+nm(OPEN[s])+'</i>').join('')+'<i></i><i></i></span>'+
     L.map((n,k)=>{const e=k===L.length-1;return '<span class="sh-c'+(e?' pt-br':k%4===0?' bt':'')+'" data-k="'+n.t+'"><i class="pk pt-tp">'+(e?C[0].n:k?'':C[3].n)+'</i>'+ALLS.map(s=>'<i>'+(n.p.s===s?n.p.f:'')+'</i>').join('')+'<i class="pk pt-dg'+(e?' pt-co':'')+'">'+lab(n)+'</i><i class="pk pt-ct">'+(e?1:ryCt(16,(16-o.rn+k)%16))+'</i></span>'}).join('')+'</div>'}
-function drawIm(){const o=ims(),M=imM(o.m),L=SCP[o.id].pr;if(o.pr>=L.length)o.pr=0;const Zs=imZs(),Z=imZ(Zs),sig=[o.m,o.root,o.id,o.pr,Z.n,o.rn].join();if(sig!==IM.sig){IM.sig=sig;IM.show=false;imNew()}
+function drawIm(){const o=ims(),M=imM(o.m),L=SCP[o.id].pr;if(o.pr>=L.length)o.pr=0;const Zs=imZs(),Z=imZ(Zs),sig=[o.m,o.root,o.id,o.pr,Z.n,o.rn,o.ql].join();if(sig!==IM.sig){IM.sig=sig;IM.show=false;imNew()}
   $('#im-m').innerHTML=IMM.map(m=>'<button type="button" data-m="'+m.k+'" aria-pressed="'+(m===M)+'">'+m.n+'</button>').join('');
   $('#im-root').innerHTML=Array.from({length:12},(_,r)=>'<option value="'+r+'"'+(r===o.root?' selected':'')+'>'+nm(r)+'</option>').join('');
   $('#im-sc').innerHTML=[...new Set(SCX.map(x=>x.g))].map(g=>'<optgroup label="'+g+'">'+SCX.filter(x=>x.g===g).map(x=>'<option value="'+x.id+'"'+(x.id===o.id?' selected':'')+'>'+x.n+'</option>').join('')+'</optgroup>').join('');
   $('#im-pr').innerHTML=L.map((x,i)=>'<option value="'+i+'"'+(i===o.pr?' selected':'')+'>'+x[0]+'</option>').join('');
   $('#im-bpm').innerHTML=[...new Set([50,60,65,70,75,80,90,100,110,120,o.bpm])].sort((a,b)=>a-b).map(x=>'<option'+(x===o.bpm?' selected':'')+'>'+x+'</option>').join('');
-  $('#im-rnl').hidden=o.m!=='raf';$('#im-rn').value=o.rn;
+  $('#im-rnl').hidden=o.m!=='raf';$('#im-rn').value=o.rn;$('#im-qll').hidden=o.m!=='qr';$('#im-ql').value=o.ql;
   $('#im-h').textContent=M.h;$('#im-why').textContent=M.w;$('#im-how').innerHTML=M.l.map(x=>'<li>'+x+'</li>').join('');
   const C=imChs(),mid=phMid(Z.b);$('#im-bars').innerHTML=C.map((c,i)=>'<span data-b="'+i+'">'+c.n+'</span>').join('');
   $('#im-go').textContent=IM.on==='go'?'Arrêter':'Lancer la boucle';$('#im-ex').textContent=IM.on==='ex'?'Arrêter l\'exemple':'Écouter un exemple';$('#im-new').textContent=o.m==='qr'?'Autre question':o.m==='raf'?'Autre rafale':'Autre exemple';$('#im-err').textContent=IM.msg;
@@ -3268,7 +3308,7 @@ function drawIm(){const o=ims(),M=imM(o.m),L=SCP[o.id].pr;if(o.pr>=L.length)o.pr
   drawImTab();imNow();const w=$('#im-nk').parentElement,c=$('#im-nk .c[data-s="0"][data-f="'+Z.a+'"]');if(c&&IM.vz!==sig&&w.clientWidth){IM.vz=sig;w.scrollLeft=Math.max(0,c.offsetLeft-30)}}
 function setIm(o){imStop();Object.assign(P.set.im,o);save();drawIm()}
 $('#im-m').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)setIm({m:b.dataset.m})});
-$('#im-root').onchange=e=>setIm({root:+e.target.value,z:null});$('#im-sc').onchange=e=>setIm({id:e.target.value,pr:0,z:null});$('#im-pr').onchange=e=>setIm({pr:+e.target.value});$('#im-bpm').onchange=e=>setIm({bpm:+e.target.value});$('#im-rn').onchange=e=>setIm({rn:+e.target.value});$('#im-z').onchange=e=>setIm({z:+e.target.value});
+$('#im-root').onchange=e=>setIm({root:+e.target.value,z:null});$('#im-sc').onchange=e=>setIm({id:e.target.value,pr:0,z:null});$('#im-pr').onchange=e=>setIm({pr:+e.target.value});$('#im-bpm').onchange=e=>setIm({bpm:+e.target.value});$('#im-rn').onchange=e=>setIm({rn:+e.target.value});$('#im-ql').onchange=e=>setIm({ql:+e.target.value});$('#im-slow').onclick=imSlow;$('#im-z').onchange=e=>setIm({z:+e.target.value});
 $('#im-aid').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){P.set.im.aid=b.dataset.a;save();drawIm()}});
 $('#im-go').onclick=()=>imGo('go');$('#im-ex').onclick=()=>imGo('ex');$('#im-new').onclick=()=>{imStop();IM.show=false;imNew();drawIm()};$('#im-show').onclick=()=>{IM.show=!IM.show;drawImTab()};
 $('#im-nk').addEventListener('click',e=>{const b=e.target.closest('.c');if(b)play(+b.dataset.s,+b.dataset.f,.5)});
